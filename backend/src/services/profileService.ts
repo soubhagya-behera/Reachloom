@@ -4,8 +4,12 @@ import { HttpError } from '../errors.js';
 import { extractFactsFromText, type ExtractedFact } from './extractionService.js';
 import type { CreateProfileInput, FactInput } from '../contracts.js';
 
-function normalize(label: string): string {
-  return label.trim().toLowerCase();
+function trimLabel(label: string): string {
+  return label.trim();
+}
+
+function dedupKey(kind: string, label: string): string {
+  return `${kind}:${label.trim().toLowerCase()}`;
 }
 
 export async function getProfile(sessionId: string) {
@@ -18,15 +22,17 @@ export async function getProfile(sessionId: string) {
   return profile;
 }
 
+type FactWithConfidence = FactInput & { confidence?: number };
+
 export async function createProfile(
   sessionId: string,
-  input: CreateProfileInput,
+  input: Omit<CreateProfileInput, 'facts'> & { facts: FactWithConfidence[] },
   source: ProfileSource = 'manual',
   extracted = false,
 ) {
   const seen = new Set<string>();
   const facts = input.facts.filter((fact) => {
-    const key = `${fact.kind}:${normalize(fact.label)}`;
+    const key = dedupKey(fact.kind, fact.label);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -40,11 +46,11 @@ export async function createProfile(
       summary: input.summary,
       source,
       facts: {
-        create: facts.map((fact: FactInput) => ({
+        create: facts.map((fact: FactWithConfidence) => ({
           kind: fact.kind as FactKind,
-          label: normalize(fact.label),
+          label: trimLabel(fact.label),
           detail: fact.detail,
-          confidence: extracted ? 0.6 : 1,
+          confidence: Math.min(1, Math.max(0, fact.confidence ?? (extracted ? 0.6 : 1))),
           confirmed: !extracted,
         })),
       },
@@ -60,7 +66,7 @@ export async function createProfileFromText(sessionId: string, text: string, hea
     {
       headline,
       summary: 'Extracted from the uploaded CV. Only normalized facts are retained.',
-      facts: extracted.map((fact) => ({ kind: fact.kind, label: fact.label })),
+      facts: extracted.map((fact) => ({ kind: fact.kind, label: fact.label, confidence: fact.confidence })),
     },
     'resume',
     true,
@@ -69,12 +75,17 @@ export async function createProfileFromText(sessionId: string, text: string, hea
 
 export async function addFact(sessionId: string, fact: FactInput) {
   const profile = await getProfile(sessionId);
+  const duplicate = await prisma.profileFact.findFirst({
+    where: { profileId: profile.id, kind: fact.kind as FactKind, label: { equals: trimLabel(fact.label), mode: 'insensitive' } },
+    select: { id: true },
+  });
+  if (duplicate) throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
   try {
     return await prisma.profileFact.create({
       data: {
         profileId: profile.id,
         kind: fact.kind as FactKind,
-        label: normalize(fact.label),
+        label: trimLabel(fact.label),
         detail: fact.detail,
         confidence: 1,
         confirmed: true,
@@ -101,15 +112,22 @@ export async function updateFact(
   patch: { label?: string; detail?: string; confirmed?: boolean },
 ) {
   await ownedFact(sessionId, factId);
-  return prisma.profileFact.update({
-    where: { id: factId },
-    data: {
-      label: patch.label ? normalize(patch.label) : undefined,
-      detail: patch.detail,
-      confirmed: patch.confirmed,
-      confidence: patch.confirmed ? 1 : undefined,
-    },
-  });
+  try {
+    return await prisma.profileFact.update({
+      where: { id: factId },
+      data: {
+        label: patch.label ? trimLabel(patch.label) : undefined,
+        detail: patch.detail,
+        confirmed: patch.confirmed,
+        confidence: patch.confirmed ? 1 : undefined,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
+    }
+    throw error;
+  }
 }
 
 export async function deleteFact(sessionId: string, factId: string): Promise<void> {

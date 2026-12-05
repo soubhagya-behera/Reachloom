@@ -1,18 +1,27 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, FileUp, Plus, Trash2 } from 'lucide-react';
+import { Check, FileUp, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import type { FactKind } from '../types/contracts';
 import { Badge, Button, Card, Input, Label, Skeleton, StateMessage } from '../components/ui';
 
-type FormValues = { headline: string; location: string; skills: string; interests: string };
+type FormValues = { headline: string; location: string; education: string; experience: string; skills: string; interests: string };
+
+const SAMPLE_PROFILE: FormValues = {
+  headline: 'Product engineer interested in venture-backed fintech and consumer AI',
+  location: 'Bengaluru',
+  education: 'B.Tech, Computer Science',
+  experience: 'Frontend engineer intern',
+  skills: 'Venture capital, Product management, TypeScript, React',
+  interests: 'consumer AI, fintech, early-stage',
+};
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const { register, handleSubmit, reset } = useForm<FormValues>({
-    defaultValues: { headline: '', location: '', skills: '', interests: '' },
+    defaultValues: { headline: '', location: '', education: '', experience: '', skills: '', interests: '' },
   });
 
   const profile = useQuery({ queryKey: ['profile'], queryFn: api.getProfile, retry: false });
@@ -36,11 +45,16 @@ export function ProfilePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
   });
 
+  const splitFacts = (value: string, kind: FactKind) =>
+    value.split(',').map((label) => ({ kind, label: label.trim() })).filter((fact) => fact.label.length > 0);
+
   const onSubmit = handleSubmit((values) => {
     const facts = [
-      ...values.skills.split(',').map((label) => ({ kind: 'skill' as FactKind, label: label.trim() })),
-      ...values.interests.split(',').map((label) => ({ kind: 'interest' as FactKind, label: label.trim() })),
-    ].filter((fact) => fact.label.length > 0);
+      ...splitFacts(values.education, 'education'),
+      ...splitFacts(values.experience, 'experience'),
+      ...splitFacts(values.skills, 'skill'),
+      ...splitFacts(values.interests, 'interest'),
+    ];
     save.mutate({ headline: values.headline, location: values.location || undefined, facts });
     reset();
   });
@@ -56,9 +70,15 @@ export function ProfilePage() {
           <form className="mt-4 space-y-4" onSubmit={onSubmit}>
             <div><Label htmlFor="headline">Headline</Label><Input id="headline" {...register('headline', { required: true })} placeholder="Product engineer interested in consumer AI" /></div>
             <div><Label htmlFor="location">Location</Label><Input id="location" {...register('location')} placeholder="Bengaluru" /></div>
+            <div><Label htmlFor="education">Education (comma separated)</Label><Input id="education" {...register('education')} placeholder="B.Tech, Computer Science" /></div>
+            <div><Label htmlFor="experience">Past companies / experience (comma separated)</Label><Input id="experience" {...register('experience')} placeholder="Frontend engineer intern" /></div>
             <div><Label htmlFor="skills">Skills (comma separated)</Label><Input id="skills" {...register('skills')} placeholder="React, TypeScript, PostgreSQL" /></div>
             <div><Label htmlFor="interests">Interests (comma separated)</Label><Input id="interests" {...register('interests')} placeholder="consumer AI, early-stage" /></div>
-            <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save background'}</Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save background'}</Button>
+              <Button type="button" variant="ghost" onClick={() => reset(SAMPLE_PROFILE)}><Sparkles size={16} /> Prefill sample profile</Button>
+            </div>
+            <p className="text-xs text-slate-500">The sample profile prefills the form so you can evaluate matching quickly — replace it with your own background before saving.</p>
           </form>
           {save.isError && <div className="mt-3"><StateMessage>{save.error.message}</StateMessage></div>}
         </Card>
@@ -94,7 +114,7 @@ export function ProfilePage() {
         </ul>
         {profile.data && <p className="mt-4 text-xs text-slate-400">Profile source: {profile.data.source}. {profile.data.facts.filter((fact) => !fact.confirmed).length} proposed facts await confirmation.</p>}
       </Card>
-      <div className="mt-4"><Button variant="secondary" onClick={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}><Plus size={16} /> Refresh</Button></div>
+      <div className="mt-4"><Button variant="secondary" onClick={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}><RefreshCw size={16} /> Refresh</Button></div>
     </div>
   );
 }
