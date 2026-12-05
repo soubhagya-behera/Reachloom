@@ -44,7 +44,28 @@ export function FounderPage() {
             {data.source && <li><Badge tone="info">{data.source.type}</Badge> <span>{data.source.title}</span><p className="mt-1 text-xs text-slate-500">{data.source.snippet}</p><a href={data.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-indigo-600 underline">Open source <ExternalLink size={12} /></a><p className="text-xs text-slate-400">Captured {new Date(data.source.capturedAt).toLocaleDateString()}</p></li>}
             {data.startup.source && <li><Badge>startup source</Badge> <span>{data.startup.source.title}</span><a href={data.startup.source.url} target="_blank" rel="noreferrer" className="ml-2 text-indigo-600 underline">Open</a></li>}
           </ul>
-          <p className="mt-4 rounded-md bg-amber-50 p-3 text-xs text-amber-700">{data.emailNote}</p>
+          {data.emails.length > 0 ? (
+            <div className="mt-4">
+              <h3 className="text-sm font-semibold">Published contact address</h3>
+              <ul className="mt-2 space-y-2 text-sm">
+                {data.emails.map((candidate) => (
+                  <li key={candidate.id}>
+                    <Badge tone="info">{candidate.status}</Badge>{' '}
+                    <span className="font-medium">{candidate.email}</span>
+                    {candidate.note && <p className="mt-1 text-xs text-slate-500">{candidate.note}</p>}
+                    {candidate.source && (
+                      <a href={candidate.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-indigo-600 underline">
+                        Contact source: {candidate.source.title} <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-slate-500">No founder email is published on the sources used for this profile; none is stored or guessed.</p>
+          )}
+          <p className="mt-4 rounded-md bg-amber-50 p-3 text-xs text-amber-700">{data.emailNote} No email is sent to founders during this assignment.</p>
         </Card>
       </div>
     </div>

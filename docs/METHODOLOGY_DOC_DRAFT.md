@@ -18,7 +18,7 @@ I sourced 15 real Indian startups and 26 founders by hand from public pages (off
 
 Selection criteria: early-stage Indian teams across fintech AI, consumer AI, developer tools and career tech, with publicly visible founders. I chose a small, reviewable sample deliberately: the brief says a working approach on a real sample matters more than a big database.
 
-Final seed output: **15 startups, 26 founders, 15 sources, 0 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (`docs/DATASET_VERIFICATION.md`).
+Final seed output: **15 startups, 26 founders, 16 sources, 2 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (`docs/DATASET_VERIFICATION.md`).
 
 ## Email-finding method
 
@@ -26,9 +26,9 @@ I only store an address when a public source actually prints it, with provenance
 
 What weak checks can and cannot prove: syntax checking only proves the format; MX lookup only proves the domain accepts mail in general; SMTP probing is unreliable (catch-all domains, greylisting) and can be abusive, so I did not run it against founders. A test send to my own address proves my mail path works, not that a founder's mailbox exists.
 
-For this sample, none of the sources I used published founder addresses, so the stored email-candidate count is **0**. That is the honest result, not a target.
+In this sample, exactly one company publishes founder addresses: Qubera's official site lists `abhay@qubera.club` and `siddharth@qubera.club` for its two founders, so those two are stored as `source_confirmed` with that source. For the other 24 founders, no source used publishes an address, so none is stored or guessed — the honest result, not a target. Stored does not mean verified: neither mailbox existence nor deliverability was tested, and no email was sent.
 
-Cost per 1,000 founders: the formula is operator minutes × hourly rate + verification units + test messages + infrastructure. Measured sample counts are real (15 startups, 26 founders). Time and provider prices are **TBD** because no timer was used and no paid provider was used; the public-source-only path has near-zero cash cost, with operator time dominant. I do not report an invented number.
+Cost per 1,000 founders: the formula is operator minutes × hourly rate + verification units + test messages + infrastructure. As a clearly labelled **planning estimate (not a measured result)**: at an assumed 6–10 minutes of public-source research per founder, 1,000 founders take roughly 100–167 researcher hours; at an illustrative ₹250/hour labour assumption that is about ₹25,000–₹41,667, with ₹0 paid-provider cost for this free public-source-only workflow and infrastructure/hardware excluded. Actual effort depends on how much public information each founder has. I did not time the sample sourcing and bought no provider, so no measured per-1,000 number is claimed.
 
 ## Matching and personalisation
 
@@ -59,7 +59,7 @@ Request flow: browser → Express routes → services → Prisma → PostgreSQL.
 
 - Local run: zero cash cost (local Postgres, local Node, local model on my own hardware).
 - Hosted (optional): prices are **TBD** because no paid hosting was used; a GitHub-link submission is explicitly allowed.
-- Cost per 1,000 founders: see "Email-finding method" — sample counts are measured, time and provider prices remain TBD.
+- Cost per 1,000 founders: see "Email-finding method" — an explicitly illustrative planning scenario (≈₹25,000–₹41,667 labour at an assumed ₹250/hour for 100–167 hours; ₹0 paid provider; infrastructure excluded), not a measured result.
 
 No token price is claimed for local inference.
 

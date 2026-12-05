@@ -32,10 +32,21 @@ interface SeedStartup {
   founders: SeedFounder[];
 }
 
+interface SeedEmailCandidate {
+  founderName: string;
+  startupName: string;
+  email: string;
+  status: string;
+  confidence: number;
+  note?: string;
+  source: SeedSource;
+}
+
 interface SeedData {
   capturedAt: string;
   note: string;
   startups: SeedStartup[];
+  emailCandidates?: SeedEmailCandidate[];
 }
 
 async function upsertSource(source: SeedSource) {
@@ -107,6 +118,36 @@ async function main() {
         update: founderUpdate,
       });
     }
+  }
+
+  for (const candidate of data.emailCandidates ?? []) {
+    const candidateSource = await upsertSource(candidate.source);
+    const startup = await prisma.startup.findUnique({ where: { name: candidate.startupName } });
+    if (!startup) throw new Error(`Email candidate references unknown startup: ${candidate.startupName}`);
+    const founder = await prisma.founder.findUnique({
+      where: { startupId_name: { startupId: startup.id, name: candidate.founderName } },
+    });
+    if (!founder) throw new Error(`Email candidate references unknown founder: ${candidate.founderName}`);
+    if (candidate.status !== 'source_confirmed') {
+      throw new Error(`Only source_confirmed email candidates may be seeded, found: ${candidate.status}`);
+    }
+    await prisma.founderEmailCandidate.upsert({
+      where: { founderId_email: { founderId: founder.id, email: candidate.email } },
+      create: {
+        founderId: founder.id,
+        sourceId: candidateSource.id,
+        email: candidate.email,
+        status: 'source_confirmed',
+        confidence: candidate.confidence,
+        note: candidate.note,
+      },
+      update: {
+        sourceId: candidateSource.id,
+        status: 'source_confirmed',
+        confidence: candidate.confidence,
+        note: candidate.note,
+      },
+    });
   }
 
   const counts = {

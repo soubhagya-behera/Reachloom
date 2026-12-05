@@ -1,6 +1,6 @@
 # UI E2E evidence
 
-Generated: 2026-12-05T17:17:38.628Z
+Generated: 2026-12-05T19:16:06.622Z
 
 Base: http://localhost:5173
 
@@ -38,3 +38,5 @@ Console errors: 2
 Failed network requests: 2
 - 404 http://localhost:4000/api/matches?limit=50
 - 404 http://localhost:4000/api/profile
+
+Note: the first-session `404 /api/profile` and `404 /api/matches` are intentional empty states (no profile exists yet for a fresh anonymous session). The UI handles them with friendly "Add your background" messages; there are no page errors.

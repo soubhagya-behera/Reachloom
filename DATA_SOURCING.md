@@ -71,7 +71,7 @@ No provider prices are invented. The time input is **measured while sourcing the
 | --- | --- | --- |
 | `companies_sourced` | Count of distinct real startups in the committed seed | 15 (verified by seed output) |
 | `founders_sourced` | Count of distinct founder records | 26 (verified by seed output) |
-| `email_candidates_sourced` | Count of source-backed founder email records | 0 (none published on the sources used) |
+| `email_candidates_sourced` | Count of source-backed founder email records | 2 (`source_confirmed`: Qubera founders Abhay Arya and Siddharth Uttam, published by Qubera itself; all other founders publish no address on the sources used, so none is stored or guessed) |
 | `minutes_per_company` | Stopwatch/estimate recorded per sourcing session, summed ÷ companies_sourced | **unverified** — no timer was used |
 | `minutes_per_email_search` | Same for the source-backed email search per founder | **unverified** — no timer was used |
 | `your_hourly_rate` | User-supplied; if not supplied, state the assumption explicitly | user input required |
@@ -95,12 +95,24 @@ Where:
 
 Frugal baseline: public manual sourcing only, no bulk verification, no paid contact lists → cash cost intended to be near zero; the dominant real cost is operator time measured above. Local Ollama uses local compute; no per-token fee is claimed. Any hosted database or mail provider cost must be verified from pricing pages and recorded, not guessed. Report the per-1,000 number as an extrapolation from the measured sample, clearly labelled as an estimate.
 
+#### Illustrative planning scenario (not a measured result)
+
+To make the methodology usable for planning, the following scenario is **explicitly illustrative — an assumption-based estimate, not a measured result**:
+
+- Public-source research with free tools only: an estimated **6–10 minutes per founder**, including company, founder and public-contact-source review.
+- For 1,000 founders that is approximately **100–167 researcher hours** (1,000 × 6–10 min ÷ 60), scaling linearly from the assumed minutes per founder.
+- At an illustrative labour assumption of **₹250/hour** (a planning assumption, not any user's actual wage), labour cost is approximately **₹25,000–₹41,667 per 1,000 founders**.
+- Paid contact-provider/API cost for this proposed public-source-only workflow: **₹0**.
+- Infrastructure, hardware and internet costs are excluded from this estimate.
+
+Actual effort depends entirely on how much public information exists for each founder; founders with sparse public footprints take longer or yield no source-backed address (as with 24 of the 26 founders in the current sample). No paid provider verification price is claimed, because none was purchased or verified against a dated pricing page.
+
 ## 6. Submission note inputs
 
 Before submission, record in the form and the methodology doc:
 
 - Actual startup count actually sourced (not the target).
-- Actual founder count and how many have email candidates.
+- Actual founder count (26) and how many have email candidates (2: Qubera's Abhay Arya and Siddharth Uttam, `source_confirmed` from Qubera's own official pages; not mailbox-verified).
 - Source categories used, with a few representative URLs.
 - The exact email-finding steps performed and the verification tiers observed.
 - Cost-per-1,000 calculation with verified inputs or explicit `TBD` items.

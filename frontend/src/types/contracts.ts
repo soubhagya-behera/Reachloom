@@ -64,7 +64,14 @@ export interface FounderDetail {
   background: string | null;
   startup: StartupSummary;
   source: Evidence | null;
-  emails: unknown[];
+  emails: {
+    id: string;
+    email: string;
+    status: string;
+    confidence: number;
+    note: string | null;
+    source: Evidence | null;
+  }[];
   emailNote: string;
 }
 

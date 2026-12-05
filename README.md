@@ -80,9 +80,19 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 
 Prerequisites: Node 24+, npm 11+, PostgreSQL 14+ (local or Neon).
 
+### PostgreSQL setup (required before first run)
+
+1. Install PostgreSQL (14+) and confirm the `postgresql-x64-18` (or your version's) Windows service is **Running**. Command-line tools live in `C:\Program Files\PostgreSQL\<version>\bin` and may not be on your `PATH` — that is fine; pgAdmin and Prisma do not need them on `PATH`.
+2. Open **pgAdmin**, connect to the local server (`localhost:5432`) as user `postgres` with the password you set when installing PostgreSQL.
+3. Right-click **Databases → Create → Database…**, name it `reachloom`, and save. (On the original author's machine this database already exists with the schema applied; see [PROJECT_STATUS.md](./PROJECT_STATUS.md).)
+4. In pgAdmin you can inspect it under `reachloom → Schemas → public → Tables` (`Startup`, `Founder`, `EvidenceSource`, `FounderEmailCandidate`, …).
+5. Copy `backend/.env.example` to `backend/.env` (gitignored — never commit it) and replace every `<...>` placeholder in `DATABASE_URL` with your username, password and database name, e.g. `postgresql://<username>:<password>@localhost:5432/reachloom?schema=public`. If your password contains `@`, `:`, `/` or other URL-special characters, percent-encode it.
+
+### Run
+
 ```bash
 cd backend && npm install && cp .env.example .env
-# set DATABASE_URL in backend/.env
+# set DATABASE_URL in backend/.env (see PostgreSQL setup above)
 npx prisma generate
 npx prisma migrate deploy
 npm run db:seed
@@ -91,6 +101,8 @@ npm run dev            # http://localhost:4000/api/health
 cd ../frontend && npm install && cp .env.example .env
 npm run dev            # http://localhost:5173
 ```
+
+Notes: `VITE_API_URL` in `frontend/.env` defaults to `http://localhost:4000` if unset. The seed is idempotent (current verified output: `{"startups":15,"founders":26,"sources":16,"emailCandidates":2}`).
 
 From the repository root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 CI runs the same checks plus migrate/seed with a temporary PostgreSQL service.

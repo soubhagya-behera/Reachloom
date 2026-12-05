@@ -99,7 +99,7 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 | REQ-05/REQ-06 | `backend/src/services/matchingService.ts`, `backend/src/services/discoveryService.ts`, `frontend/src/pages/MatchesPage.tsx`, `frontend/src/pages/FounderPage.tsx` | `backend/tests/matching.test.ts` (3 tests) |
 | REQ-07 | `backend/src/services/draftService.ts`, `backend/src/services/aiService.ts`, `backend/src/routes/drafts.ts`, `frontend/src/pages/OutreachPage.tsx` | `backend/tests/ai.test.ts` (2 tests), workflow test |
 | REQ-08 | `backend/src/services/outreachService.ts`, `backend/src/routes/outreach.ts` | workflow test (drafted/contacted events, no test_sent in preview) |
-| REQ-09/REQ-10/REQ-26 | `backend/prisma/seed-data.json`, `backend/prisma/seed.ts`, [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | seed twice → 15/26/15/0 |
+| REQ-09/REQ-10/REQ-26 | `backend/prisma/seed-data.json`, `backend/prisma/seed.ts`, [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | seed twice → 15/26/16/2 (idempotent); `backend/tests/seed-data.test.ts` |
 | REQ-11 | `backend/src/services/aiService.ts`, `backend/.env.example`, CI | AI-disabled fallback test, local Ollama test in [PHASE2_REPORT.md](./PHASE2_REPORT.md) |
 | REQ-15/REQ-29 | `frontend/src/App.tsx`, `frontend/src/pages/*`, `frontend/src/components/ui.tsx` | frontend test + build |
 
@@ -114,12 +114,12 @@ Full report: [docs/PHASE2_REPORT.md](./PHASE2_REPORT.md).
 | REQ-05/REQ-06 | Ranking with reasons and evidence-linked founder profile; `backend/tests/matching.test.ts`, UI walkthrough | VERIFIED |
 | REQ-07/REQ-33 | Draft generation, edit, preview-only test send; no founder recipient accepted; `backend/tests/workflow.test.ts` | VERIFIED (preview; SMTP path not enabled) |
 | REQ-08 | Contacted/replied/follow-up events and timeline; session-scoped after the Phase 4 fix; `backend/tests/workflow.test.ts`, `backend/tests/security.test.ts` | VERIFIED |
-| REQ-09/REQ-26 | Seed 15 startups / 26 founders / 15 sources / 0 email candidates; [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | VERIFIED |
+| REQ-09/REQ-26 | Seed 15 startups / 26 founders / 16 sources / 2 source-confirmed email candidates (Qubera founders; corrected 2026-12-06 after re-verifying Qubera's official site); [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | VERIFIED |
 | REQ-11/REQ-25 | Deterministic fallback and optional Ollama (`llama3.2:1b`); grounding validator; `backend/tests/ai.test.ts` | VERIFIED locally; Ollama is optional |
 | REQ-15/REQ-29 | Five screens exercised in a real browser with screenshots; [docs/evidence/UI_E2E.md](./evidence/UI_E2E.md) | VERIFIED |
 | REQ-14/REQ-27/REQ-31 | lint, typecheck, tests and builds pass; no secrets tracked (`git ls-files`) | VERIFIED |
 | REQ-03 | Mapped is publicly inspectable but signup is US-resident-only; no authorized walkthrough confirmed | **UNVERIFIED** |
-| REQ-10/REQ-21 | Email-finding and cost method documented; measured cost inputs depend on unverified pricing | **PARTIAL** |
+| REQ-10/REQ-21 | Email method verified on the sample (2 `source_confirmed` Qubera addresses; limits documented); cost-per-1,000 given as an explicitly illustrative scenario (100–167 hrs ≈ ₹25,000–₹41,667 at an assumed ₹250/hr; ₹0 paid provider); note ready in [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) — Tally submission itself is a user action | **PARTIAL** (pending form submission only) |
 | REQ-16/REQ-20 | Methodology outline exists; the Google Doc itself is not written or shared | **NOT DONE** |
 | REQ-17/REQ-19/REQ-23/REQ-36 | GitHub repository exists; Tally form, Doc link and WhatsApp group are pending user action | **NOT DONE** |
 

@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-05",
-  "note": "Curated real Indian startups from official public pages. No email addresses are stored; all facts carry source provenance.",
+  "note": "Curated real Indian startups from official public pages. Only source-backed founder emails published by the company itself are stored (currently 2, for Qubera's founders, status source_confirmed; not mailbox-verified). All facts carry source provenance.",
   "startups": [
     {
       "name": "RevRag AI",
@@ -563,6 +563,38 @@
           }
         }
       ]
+    }
+  ],
+  "emailCandidates": [
+    {
+      "founderName": "Abhay Arya",
+      "startupName": "Qubera",
+      "email": "abhay@qubera.club",
+      "status": "source_confirmed",
+      "confidence": 0.9,
+      "note": "Published by Qubera on its official site (author profile mailto and structured data). Source-backed only; not mailbox-verified or deliverability-tested. No email was sent.",
+      "source": {
+        "type": "official_website",
+        "title": "Abhay Arya | Qubera (official author profile)",
+        "url": "https://qubera.club/authors/abhay",
+        "capturedAt": "2026-12-05",
+        "snippet": "Official Qubera profile structured data lists founder contact emails abhay@qubera.club (mailto) and siddharth@qubera.club for Co-founders Abhay Arya (CTO) and Siddharth Uttam (CEO)."
+      }
+    },
+    {
+      "founderName": "Siddharth Uttam",
+      "startupName": "Qubera",
+      "email": "siddharth@qubera.club",
+      "status": "source_confirmed",
+      "confidence": 0.9,
+      "note": "Published by Qubera on its official site (structured data). Source-backed only; not mailbox-verified or deliverability-tested. No email was sent.",
+      "source": {
+        "type": "official_website",
+        "title": "Abhay Arya | Qubera (official author profile)",
+        "url": "https://qubera.club/authors/abhay",
+        "capturedAt": "2026-12-05",
+        "snippet": "Official Qubera profile structured data lists founder contact emails abhay@qubera.club (mailto) and siddharth@qubera.club for Co-founders Abhay Arya (CTO) and Siddharth Uttam (CEO)."
+      }
     }
   ]
 }
