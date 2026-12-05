@@ -42,7 +42,7 @@ Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ### Real end-to-end API walkthrough
 
-Script: `.tmp/e2e-api.mjs` (gitignored helper); real resume `reference/Soubhagya_FullStack_Developer_Resume_2026.pdf` (167,528 bytes) uploaded, not logged, not retained.
+Script: `docs/evidence/e2e-api.mjs` (tracked evidence generator; sample PDF path via `RESUME_PATH` env, never committed); real resume (167,528 bytes, local gitignored `reference/` file) uploaded, not logged, not retained.
 
 - Deterministic mode (`OLLAMA_ENABLED=false`): 13 steps, draft mode `template`. Report: [docs/evidence/E2E_API_DETERMINISTIC.md](./docs/evidence/E2E_API_DETERMINISTIC.md).
 - Ollama-enabled mode (`llama3.2:1b`): 13 steps, observed draft modes include `ollama_polished` (5 of 6) with automatic `template` fallback when grounding rejects model output. Report: [docs/evidence/E2E_API_OLLAMA.md](./docs/evidence/E2E_API_OLLAMA.md).
@@ -51,7 +51,7 @@ Script: `.tmp/e2e-api.mjs` (gitignored helper); real resume `reference/Soubhagya
 
 ### UI walkthrough (browser)
 
-Script: `.tmp/ui-e2e.mjs` (gitignored); Chrome via `playwright-core`. Report: [docs/evidence/UI_E2E.md](./docs/evidence/UI_E2E.md); screenshots in `docs/evidence/screenshots/`.
+Script: `docs/evidence/ui-e2e.mjs` (tracked evidence generator; browser via `BROWSER_PATH` env or Chrome channel, no machine-specific path hardcoded); `playwright-core`. Report: [docs/evidence/UI_E2E.md](./docs/evidence/UI_E2E.md); screenshots in `docs/evidence/screenshots/`.
 
 - 22 steps PASSED across Profile, Discover, Matches, Founder and Outreach, including empty, error, success and preview states, plus a 390px mobile viewport.
 - **Defect found and fixed:** `frontend/src/main.tsx` rendered `<App />` without a router, so `useLocation()` threw and the SPA was blank in a real browser. The component test passed only because it supplied its own `MemoryRouter`. Fixed by wrapping the app in `BrowserRouter`.
