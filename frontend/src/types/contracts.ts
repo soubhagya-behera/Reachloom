@@ -80,10 +80,18 @@ export interface MatchReason {
   label: string;
   weight: number;
   evidenceId: string | null;
+  evidence: Evidence | null;
 }
 
 export interface MatchItem {
   founderId: string;
+  founderName: string;
+  role: string;
+  startupId: string;
+  startupName: string;
+  sector: string;
+  stage: string | null;
+  location: string | null;
   score: number;
   reasons: MatchReason[];
   explanation: string;

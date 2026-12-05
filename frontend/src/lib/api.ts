@@ -42,7 +42,7 @@ export const api = {
   deleteFact: (id: string) => request<void>(`/api/profile/facts/${id}`, { method: 'DELETE' }),
   listStartups: (search = '') => request<{ items: StartupSummary[]; total: number }>(`/api/startups?limit=100${search ? `&search=${encodeURIComponent(search)}` : ''}`),
   getFounder: (id: string) => request<FounderDetail>(`/api/founders/${id}`),
-  getMatches: () => request<{ items: MatchItem[] }>('/api/matches?limit=50'),
+  getMatches: () => request<{ items: MatchItem[]; page: number; limit: number; total: number }>('/api/matches?limit=50&page=1'),
   generateDraft: (founderId: string) =>
     request<Draft>('/api/drafts/generate', { method: 'POST', body: JSON.stringify({ founderId, tone: 'concise' }) }),
   listDrafts: () => request<Draft[]>('/api/drafts'),
