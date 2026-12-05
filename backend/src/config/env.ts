@@ -14,6 +14,18 @@ const envSchema = z.object({
   OLLAMA_TIMEOUT_MS: z.coerce.number().int().positive().default(4000),
   SMTP_ENABLED: z.enum(['true', 'false']).default('false'),
   TEST_RECIPIENT_EMAIL: z.string().email().optional(),
+}).superRefine((value, ctx) => {
+  if (value.OLLAMA_ENABLED !== 'true') return;
+  let host: string;
+  try {
+    host = new URL(value.OLLAMA_BASE_URL).hostname;
+  } catch {
+    ctx.addIssue({ code: 'custom', path: ['OLLAMA_BASE_URL'], message: 'Must be a valid URL' });
+    return;
+  }
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) {
+    ctx.addIssue({ code: 'custom', path: ['OLLAMA_BASE_URL'], message: 'Ollama must run on a loopback address' });
+  }
 });
 
 export const env = envSchema.parse(process.env);

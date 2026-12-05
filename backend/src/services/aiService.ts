@@ -46,7 +46,12 @@ export function isGrounded(candidate: z.infer<typeof polishSchema>, allowedText:
   const combined = `${candidate.subject} ${candidate.body}`;
   if (/@|https?:\/\/|verified|guaranteed/i.test(combined)) return false;
   const allowed = new Set(allowedText.toLowerCase().split(/[^a-z0-9+#.-]+/));
-  const properNouns = combined.match(/[A-Z][a-zA-Z]{2,}/g) ?? [];
+  const properNouns = [...combined.matchAll(/[A-Z][a-zA-Z]{2,}/g)]
+    .filter((match) => {
+      const before = combined.slice(0, match.index).trimEnd();
+      return before.length > 0 && !/[.!?:]$/.test(before);
+    })
+    .map((match) => match[0]);
   return properNouns.every(
     (word) => COMMON_WORDS.has(word.toLowerCase()) || allowed.has(word.toLowerCase()),
   );

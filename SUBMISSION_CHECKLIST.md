@@ -17,20 +17,20 @@ Internal freeze: 2026-12-07, 12:00 PM IST. Nothing below is submitted yet.
 
 ## Quality/evidence checks before submitting
 
-- [ ] **Mandatory:** whole flow runs end to end on the real 12–15-company sample (REQ-24): recorded walkthrough trace; Playwright optional, walkthrough not optional.
-- [ ] Public Mapped homepage/FAQ/product inspection notes, US-resident eligibility restriction documented, and a request for an authorized walkthrough alternative sent to Proofr (REQ-03).
-- [ ] Resume extraction limited to education, past companies, skills and interests; no CV contact details retained.
-- [ ] Founder experience/background fields sourced; no fabricated emails; no `TESTED`/`verified` claim on email evidence.
-- [ ] Dependency license checks recorded in the register and `NOTICE` before install/reuse.
+- [x] **Mandatory:** whole flow runs end to end on the real sample (REQ-24): recorded walkthrough trace in `docs/evidence/E2E_API_DETERMINISTIC.md`, `docs/evidence/E2E_API_OLLAMA.md` and `docs/evidence/UI_E2E.md` (real resume, 15 companies).
+- [~] Public Mapped homepage/FAQ/product inspection notes and US-resident eligibility restriction documented in [docs/evidence/MAPPED_PUBLIC_INSPECTION.md](./docs/evidence/MAPPED_PUBLIC_INSPECTION.md); **request for an authorized walkthrough alternative to Proofr still pending (user action)** (REQ-03).
+- [x] Resume extraction limited to education, past companies, skills and interests; no CV contact details retained (raw CV text is no longer stored; `backend/tests/extraction.test.ts`).
+- [x] Founder experience/background fields sourced; no fabricated emails; no `TESTED`/`verified` claim on email evidence.
+- [x] Dependency license checks recorded in the register and `NOTICE` before install/reuse.
 - [ ] Measured cost-per-1,000 calculation recorded with assumptions and cited inputs.
-- [ ] No email sent to a real founder (REQ-33): preview-only default, optional SMTP, `TEST_RECIPIENT_EMAIL` allowlist evidence; hosted demo cannot send to founders.
-- [ ] No API keys, `.env`, resume or assignment PDF in the repository (REQ-14, REQ-34).
+- [x] No email sent to a real founder (REQ-33): preview-only default, optional SMTP, `TEST_RECIPIENT_EMAIL` allowlist enforced; verified by `backend/tests/workflow.test.ts`.
+- [x] No API keys, `.env`, resume or assignment PDF in the repository (REQ-14, REQ-34); verified with `git ls-files`.
 - [ ] Assignment PDF in `reference/` untouched (byte size and path unchanged).
-- [ ] All nine methodology headings present in the exact required order, including "Beyond the product (brownie points)": [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md).
+- [x] All nine methodology headings present in the exact required order, including "Beyond the product (brownie points)": [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md); full draft at [docs/METHODOLOGY_DOC_DRAFT.md](./docs/METHODOLOGY_DOC_DRAFT.md).
 - [ ] Joined the Proofr applicants WhatsApp group for updates (REQ-36).
-- [ ] Actual startup/founder counts recorded, not targets or guesses.
+- [x] Actual startup/founder counts recorded: 15 startups, 26 founders, 15 sources, 0 email candidates.
 - [ ] Cost-per-1,000 founders computed with verified inputs or explicit TBD items ([DATA_SOURCING.md](./DATA_SOURCING.md#5-cost-methodology-per-1000-founders-measured-inputs)).
-- [ ] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+- [x] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md) (all pass).
 - [ ] README setup steps tested from a clean state.
 - [ ] Repository visibility and sharing permissions set so reviewers can open links.
 - [ ] Submission completed before the deadline, with buffer for link failures.

@@ -1,4 +1,4 @@
-import type { FactKind, ProfileSource } from '@prisma/client';
+import { Prisma, type FactKind, type ProfileSource } from '@prisma/client';
 import { prisma } from '../db/client.js';
 import { HttpError } from '../errors.js';
 import { extractFactsFromText, type ExtractedFact } from './extractionService.js';
@@ -59,7 +59,7 @@ export async function createProfileFromText(sessionId: string, text: string, hea
     sessionId,
     {
       headline,
-      summary: text.slice(0, 2000),
+      summary: 'Extracted from the uploaded CV. Only normalized facts are retained.',
       facts: extracted.map((fact) => ({ kind: fact.kind, label: fact.label })),
     },
     'resume',
@@ -69,16 +69,23 @@ export async function createProfileFromText(sessionId: string, text: string, hea
 
 export async function addFact(sessionId: string, fact: FactInput) {
   const profile = await getProfile(sessionId);
-  return prisma.profileFact.create({
-    data: {
-      profileId: profile.id,
-      kind: fact.kind as FactKind,
-      label: normalize(fact.label),
-      detail: fact.detail,
-      confidence: 1,
-      confirmed: true,
-    },
-  });
+  try {
+    return await prisma.profileFact.create({
+      data: {
+        profileId: profile.id,
+        kind: fact.kind as FactKind,
+        label: normalize(fact.label),
+        detail: fact.detail,
+        confidence: 1,
+        confirmed: true,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
+    }
+    throw error;
+  }
 }
 
 async function ownedFact(sessionId: string, factId: string) {

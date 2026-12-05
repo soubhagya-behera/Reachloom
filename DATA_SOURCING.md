@@ -69,10 +69,11 @@ No provider prices are invented. The time input is **measured while sourcing the
 
 | Measured input | How measured | Value |
 | --- | --- | --- |
-| `companies_sourced` | Count of distinct real startups in the committed seed | 12–15 (final count pending Phase 1) |
-| `founders_sourced` | Count of distinct founder records | pending Phase 1 |
-| `minutes_per_company` | Stopwatch/estimate recorded per sourcing session, summed ÷ companies_sourced | pending measurement |
-| `minutes_per_email_search` | Same for the source-backed email search per founder | pending measurement |
+| `companies_sourced` | Count of distinct real startups in the committed seed | 15 (verified by seed output) |
+| `founders_sourced` | Count of distinct founder records | 26 (verified by seed output) |
+| `email_candidates_sourced` | Count of source-backed founder email records | 0 (none published on the sources used) |
+| `minutes_per_company` | Stopwatch/estimate recorded per sourcing session, summed ÷ companies_sourced | **unverified** — no timer was used |
+| `minutes_per_email_search` | Same for the source-backed email search per founder | **unverified** — no timer was used |
 | `your_hourly_rate` | User-supplied; if not supplied, state the assumption explicitly | user input required |
 | `provider_unit_prices` | Copied from provider pricing pages on the date written, with URL | TBD / zero for public-only path |
 

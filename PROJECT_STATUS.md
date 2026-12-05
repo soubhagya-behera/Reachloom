@@ -1,92 +1,94 @@
 # PROJECT_STATUS.md — living status
 
-Last updated: 2026-12-05 (Phase 0 completed after final validation).
+Last updated: 2026-12-05 (Phase 4 verification).
 Source of truth: `reference/Proofr - Tech Internship Assignment Brief.pdf` (5 pages, unmodified).
 Deadline: Monday, 2026-12-07, 6:00 PM IST. Internal freeze target: 2026-12-07, 12:00 PM IST.
 
+This file records only the current, verified state. Historical Phase 0 notes that said "no source code exists" were superseded when Phases 1–3 were implemented and have been removed.
+
 ## Phase summary
 
-| Phase | Name | Status | Exit criteria |
+| Phase | Name | Status | Exit criteria / evidence |
 | --- | --- | --- | --- |
-| 0 | Specification and documentation baseline | COMPLETE (2026-12-05) | Docs exist, cross-linked, internally consistent; no code added — verified below |
-| 1 | Foundation and curated dataset | COMPLETE (2026-12-05) | Repo scripts, config, DB schema/migration, 15 sourced startups with provenance, CI, health endpoint — evidence in [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) |
-| 2 | Backend core services and API | COMPLETE (2026-12-05) | Profile extraction, matching, drafts, outreach state endpoints tested — [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) |
-| 3 | Frontend end-to-end workflow | COMPLETE (2026-12-05) | Five workflow screens built and building; see [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) |
-| 4 | Integration, security and polish | NOT STARTED | E2E sample run, security checks, UX states, deterministic fallback verified |
-| 5 | Methodology, submission and deployment | NOT STARTED | Google Doc outline filled, links ready, submission checklist verified |
-| 6 | Walkthrough readiness | NOT STARTED | Code and decisions explainable; post-submission only |
+| 0 | Specification and documentation baseline | COMPLETE (2026-12-05) | Docs exist, cross-linked, internally consistent; no code added at that time. |
+| 1 | Foundation and curated dataset | COMPLETE (2026-12-05) | Monorepo, Prisma schema/migration, 15 sourced startups, CI, health endpoint. See [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md). |
+| 2 | Backend core services and API | COMPLETE (2026-12-05) | Profile extraction, matching, drafts, outreach state endpoints tested. See [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md). |
+| 3 | Frontend end-to-end workflow | COMPLETE (2026-12-05) | Five workflow screens built, typed, linted and building. A missing `BrowserRouter` was found and fixed during Phase 4 E2E (see below). |
+| 4 | Integration, security and polish | IN PROGRESS (2026-12-05) | Real-sample E2E run in deterministic and Ollama-enabled modes, security audit and fixes, UI walkthrough with screenshots. Remaining: final documentation reconciliation. |
+| 5 | Methodology, submission and deployment | NOT STARTED | Methodology Google Doc, Tally form submission, optional deployment. |
+| 6 | Walkthrough readiness | NOT STARTED | Post-submission only, if shortlisted. |
 
 Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 
-**Phase 1 gate: PASSED on 2026-12-05.** The user approved all P0/P1/P2 decisions and authorized Phase 1. Audit findings and their dispositions are in [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md); ADRs are in [DECISIONS.md](./DECISIONS.md).
+## What exists now
 
-## What actually exists right now
+- `backend/` Express + TypeScript API, Prisma schema/migration/seed, 18 passing tests in 6 files.
+- `frontend/` React + TypeScript SPA with five screens, 1 passing component test, production build.
+- `docs/` engineering documents plus `docs/evidence/` E2E reports and UI screenshots.
+- `reference/` assignment PDF and the user's local resume PDF (both gitignored, never committed).
 
-- `reference/` with the assignment PDF only.
-- Root and `docs/` Markdown documentation created in Phase 0.
-- **No** frontend/ directory, backend/ directory, `package.json`, lockfile, `.env`, migrations, seed data, tests or deployment configuration.
+## Verified quality gates (2026-12-05)
 
-## Completed work (with evidence)
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` (root) | PASS — frontend and backend |
+| `npm run lint` (root) | PASS — frontend and backend |
+| `npm test` (root) | PASS — frontend 1 test; backend 18 tests in 6 files |
+| `npm run build` (root) | PASS — Vite production build and backend `tsc` |
+| `prisma migrate deploy` | PASS — no pending migrations |
+| `npm run db:seed` | PASS (idempotent) — 15 startups, 26 founders, 15 sources, 0 email candidates |
 
-Phase 0 evidence, observed on 2026-12-05:
+## Phase 4 evidence (2026-12-05)
 
-- Workspace listing via PowerShell `Get-Location` / `Get-ChildItem -Force`: working directory `C:\Users\Asus\Desktop\Reachloom`; only entry `reference/`; no repository metadata found.
-- Reference file listing: `reference/Proofr - Tech Internship Assignment Brief.pdf`, 131,756 bytes. File not modified.
-- Text extraction with `pdftotext -layout` into `C:\Users\Asus\AppData\Local\Temp\opencode\proofr-assignment.txt` (9,252 bytes); full 214 lines read.
-- Page verification with Python `pypdf`: document has 5 pages, text lengths 1,764 / 2,450 / 2,848 / 1,835 / 1,687 characters; all sections 1–8 and both tables were present in the extracted text.
-- All 5 pages read; no assignment heading omitted from [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md) or [docs/REQUIREMENTS_TRACEABILITY.md](./docs/REQUIREMENTS_TRACEABILITY.md).
-- Final validation on 2026-12-05: 19 Markdown files (15 root + 4 in `docs/`); 169 relative Markdown links checked with zero broken targets; 25 in-document anchor links checked with zero broken anchors; 18 occurrences of "Express" across docs confirm the backend requirement is preserved; 56 requirement-ID rows/matches in the traceability matrix; the nine methodology headings appear verbatim and in the required order.
-- Reference PDF SHA-256: `0C862B6E42B092F2032B682942CD4C229B07E094213215EBAE301C1E80DFC6C7`; size 131,756 bytes; unchanged and not staged.
-- Scope check: no `.js/.ts/.tsx/.json/.sql/.prisma/.env`/lockfile, `node_modules/`, `.git/`, resume or credential file exists in the workspace; `git status` reports "not a git repository", so nothing is staged and the user can initialize the repository later.
-- Created files: `README.md`, `AGENTS.md`, `DEVELOPMENT.md`, `PROJECT_STATUS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `API_CONTRACT.md`, `DATA_MODEL.md`, `SECURITY.md`, `AI_STRATEGY.md`, `DATA_SOURCING.md`, `TEST_STRATEGY.md`, `UX_SPEC.md`, `OPEN_SOURCE_POLICY.md`, `SUBMISSION_CHECKLIST.md`, `docs/REQUIREMENTS_TRACEABILITY.md`, `docs/METHODOLOGY_OUTLINE.md`, `docs/OPEN_QUESTIONS.md`, `docs/OPEN_SOURCE_REGISTER.md`.
+### Real end-to-end API walkthrough
 
-Phase 0 exit criteria are met. No tests, typechecks, lints, installs or builds were run because no code or package manifest exists.
+Script: `.tmp/e2e-api.mjs` (gitignored helper); real resume `reference/Soubhagya_FullStack_Developer_Resume_2026.pdf` (167,528 bytes) uploaded, not logged, not retained.
 
-Strict audit on 2026-12-05: [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md) records a fresh page-by-page PDF read, a re-read of all 19 docs, and an evaluation of REQ-01…REQ-36 against exact wording. Critical findings: E2E on a real sample is incorrectly marked stretch (REQ-24); REQ-03's walkthrough has no acceptance evidence; `tested` email tier conflates a self-test with a founder address. Audit doc created; no implementation code added; PDF hash unchanged. Corrective register was subsequently approved and applied on 2026-12-05 (see §Approved decisions above).
+- Deterministic mode (`OLLAMA_ENABLED=false`): 13 steps, draft mode `template`. Report: [docs/evidence/E2E_API_DETERMINISTIC.md](./docs/evidence/E2E_API_DETERMINISTIC.md).
+- Ollama-enabled mode (`llama3.2:1b`): 13 steps, observed draft modes include `ollama_polished` (5 of 6) with automatic `template` fallback when grounding rejects model output. Report: [docs/evidence/E2E_API_OLLAMA.md](./docs/evidence/E2E_API_OLLAMA.md).
+- Steps covered: resume upload → confirm/edit facts → manual profile → discover 15 startups/26 founders → rank (top score 0.45, 3 reasons) → founder profile + evidence → generate draft → edit → preview-only test send → record contacted → timeline verification.
+- One transient `fetch failed` was observed on a first Ollama run and did not reproduce; it is recorded here rather than hidden.
 
-Hours log: no reliable timer was used for Phase 0 or the audit, so hours spent remain UNVERIFIED. The user must supply the figure in the submission form; do not invent it.
+### UI walkthrough (browser)
 
-Phase 0 post-approval validation (2026-12-05): 20 Markdown files, 261 relative links and anchor links checked, zero broken; approved decisions and corrections present in all 12 required documents; reference PDF hash unchanged; no implementation code exists. Phase 0 is COMPLETE.
+Script: `.tmp/ui-e2e.mjs` (gitignored); Chrome via `playwright-core`. Report: [docs/evidence/UI_E2E.md](./docs/evidence/UI_E2E.md); screenshots in `docs/evidence/screenshots/`.
 
-Approved decisions (2026-12-05): public Mapped inspection + eligibility note + authorized-walkthrough request; preview-only mail default with `TEST_RECIPIENT_EMAIL` allowlist and optional local SMTP; 12–15 real multi-sector startups with provenance; source-backed emails only and no `TESTED` tier; isolated anonymous demo sessions; optional local-only Ollama with labelled mode; fixed stack with no Java/Python service unless proven necessary; Vercel/Express/Neon with Render fallback. Audit corrections (mandatory real-sample E2E, four-category extraction, sourced founder experience, measured cost method, license checks) are recorded in the corresponding docs.
+- 22 steps PASSED across Profile, Discover, Matches, Founder and Outreach, including empty, error, success and preview states, plus a 390px mobile viewport.
+- **Defect found and fixed:** `frontend/src/main.tsx` rendered `<App />` without a router, so `useLocation()` threw and the SPA was blank in a real browser. The component test passed only because it supplied its own `MemoryRouter`. Fixed by wrapping the app in `BrowserRouter`.
+- **Defect found and fixed:** missing favicon caused a 404 on every page load; added `frontend/public/favicon.svg` and linked it.
+- Remaining console 404s are the expected "no profile yet" responses for `/api/profile` and `/api/matches`; they render friendly empty/error states.
+
+### Security audit (2026-12-05)
+
+| Area | Finding | Disposition |
+| --- | --- | --- |
+| Anonymous session isolation | `GET /api/outreach/events?founderId=` returned events for a shared founder across sessions; `PATCH /outreach/:founderId/state` could write without an owned draft. | **Fixed** in `outreachService.ts`: events are scoped to the session's draft IDs and a draft is required. Regression tests in `backend/tests/security.test.ts`. |
+| PDF upload validation | MIME + extension + `%PDF` magic + 5 MB cap + memory storage (no temp file). | Verified; regression tests added for wrong MIME (415) and fake PDF (422). |
+| File cleanup | Uploads use memory storage; no file is written or retained. | Verified. |
+| Resume PII | Uploaded CV text was stored in the profile `summary`. | **Fixed**: only normalized facts are retained; summary is a generic note. |
+| SSRF / URL handling | No user-supplied URL is fetched; evidence URLs are display-only. | Verified. |
+| Ollama endpoint | `OLLAMA_BASE_URL` is operator-controlled but could point anywhere. | **Hardened**: when enabled it must resolve to a loopback host (`127.0.0.1`, `localhost`, `::1`). |
+| XSS / injection | React escapes output; no `dangerouslySetInnerHTML`; Prisma parameterized queries only. | Verified. |
+| CORS / headers / cookies | Single configured origin with credentials; Helmet defaults; `HttpOnly`, `SameSite=Lax`, `Secure` in production. | Verified; cross-site deployment remains a documented limitation. |
+| Email recipient allowlist | Preview by default; actual send only to `TEST_RECIPIENT_EMAIL`; 403 otherwise. | Verified by workflow test (`preview` path) and code review. |
+| Secret leakage | `.env*` gitignored; only `.env.example` tracked; no secrets in logs or bundle. | Verified via `git ls-files`. |
+
+Genuine vulnerabilities fixed: cross-session outreach event exposure, unowned outreach writes, raw CV text retention. Added regression tests: `backend/tests/security.test.ts` (4 tests).
 
 ## Blockers / unresolved inputs
 
-- User's own test-delivery address is not configured; required only at Phase 4/5, not now.
-- GitHub repository does not exist yet; user will create and connect it later.
-- Hosted Postgres/Express/Vercel accounts and any free-tier limits are unverified; deployment is a stretch goal.
-- Local Ollama availability is unverified; the application must work without it.
-- Exact identity/spelling of the reference tool (`mpped.com` vs "Mapped") and whether the user has completed the suggested free signup walkthrough are unverified.
-- None of these block Phase 0.
+- Methodology Google Doc has not been written or shared (Phase 5).
+- Tally form has not been submitted; the user's own test-delivery address and hours spent are not configured (`hours` remains UNVERIFIED; the user must supply it).
+- Mapped walkthrough is restricted (US-resident signup) and unverified; documented in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
+- Hosted deployment is not done; the brief allows a GitHub link instead.
+- Local Ollama is available (`llama3.2:1b`) but optional; the app works without it.
 
-See [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) for the full register.
+## Hours log
 
-## Test evidence
-
-- Phase 0: no code tests exist. Verification was document inspection only (commands and outputs above).
-- Planned commands for later phases are listed in [TEST_STRATEGY.md](./TEST_STRATEGY.md); none have been run yet.
-
-## Phase 1 evidence (2026-12-05)
-
-- Monorepo created inside the existing workspace: `frontend/`, `backend/`, `docs/`, `reference/` unchanged.
-- Installed and license-inspected dependencies (NOTICE + register); no Java, Python service or paid AI API.
-- Prisma schema, offline-generated UTF-8 migration and seed applied to local PostgreSQL 18; migration PASS; seed idempotent with **15 startups, 26 founders, 15 official sources, 0 email candidates**.
-- API health tested with real DB connectivity: `dbConnected: true`, `aiMode: deterministic`, `mailEnabled: false`.
-- Frontend dev server independently served HTTP 200; root lint/typecheck/test/build all exit 0 (1 frontend test, 2 backend API tests).
-- Ten failures encountered and fixed are recorded honestly in [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) §5.
-- Ollama installed locally with existing `llama3.2:1b` model; no download; app works with AI disabled.
-- No PDF, `.env`, resume, credential, `node_modules` or build output staged.
-
-## Phase 2 evidence (2026-12-05)
-
-- Core workflow implemented end to end: manual profile + PDF extraction, explainable matching, source-backed founder profiles, grounded drafts with labelled mode, edit/preview/state tracking.
-- Local Ollama verified (`0.40.21`, `llama3.2:1b` already installed, no download); both `template` and `ollama_polished` modes exercised; default remains off in examples/CI and the app works without it.
-- Dataset audit: 15/15 startups and 26/26 founders verified against opened sources; 1 unsupported claim removed, 1 role corrected, 6 locations added; 0 email candidates.
-- Backend 13 tests pass (5 files), frontend 1 test passes; lint/typecheck/build pass on both; seed idempotent.
-- Zero-paid-cost policy upheld; no paid keys or services; no founder email sent.
+No reliable timer was used, so hours spent remain **UNVERIFIED**. The user must supply the figure in the submission form; it is not invented here.
 
 ## Next exact action
 
-1. Confirm PR #2 CI (`https://github.com/soubhagya-behera/Reachloom/pull/2`) is green; PR #1 (`.../pull/1`) is already green. CI was corrected to migrate/seed before tests.
-2. Phase 4: mandatory end-to-end walkthrough on the real sample, security checks, UX polish, methodology doc and cost measurement.
-3. Submit via the Tally form with GitHub link and Google Doc before 2026-12-07 18:00 IST.
+1. Finish Phase 5: write the methodology Google Doc using [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md), share it link-visible.
+2. Fill the Tally form (tool/GitHub link, Doc link, database/email note, hours, about-you) before 2026-12-07 18:00 IST.
+3. Optional: deploy frontend/backend if time allows; otherwise submit the GitHub link.

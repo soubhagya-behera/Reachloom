@@ -11,7 +11,7 @@ Routes marked IMPLEMENTED were verified on 2026-12-05; new routes are labelled P
 - Pagination query: `page` (default 1, min 1), `limit` (default 20, max 100).
 - Paginated response: `{ "items": [...], "page": 1, "limit": 20, "total": 42 }`.
 - Error shape: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...], "requestId": "uuid" } }`.
-- Mutating routes require `Authorization: Bearer <ADMIN_TOKEN>` when deployed with `ADMIN_TOKEN` set ([ADR-009](./DECISIONS.md#adr-009--single-user-demo-no-production-authentication)). Local default is no auth.
+- User-owned routes are authenticated by the anonymous demo session cookie (no accounts, no bearer token) ([ADR-009](./DECISIONS.md#adr-009--single-user-demo-no-production-authentication)).
 - No route sends to arbitrary recipients; preview is the default and the only actual-send route checks `TEST_RECIPIENT_EMAIL`.
 - User-owned routes are scoped by the anonymous demo session cookie (`HttpOnly`, `SameSite`); public seed routes are read-only.
 
@@ -22,7 +22,7 @@ Routes marked IMPLEMENTED were verified on 2026-12-05; new routes are labelled P
 | IMPLEMENTED 2026-12-05 | GET | `/health` | Liveness and config summary (no secrets) |
 | IMPLEMENTED 2026-12-05 | GET | `/profile` | Current user profile with facts |
 | IMPLEMENTED 2026-12-05 | POST | `/profile` | Create profile from manual answers |
-| IMPLEMENTED 2026-12-05 | PATCH | `/profile` | Update profile fields |
+| PROPOSED | PATCH | `/profile` | Update profile fields (not implemented; facts are edited individually) |
 | IMPLEMENTED 2026-12-05 | POST | `/profile/facts` | Add a confirmed fact |
 | IMPLEMENTED 2026-12-05 | POST | `/profile/resume` | Upload PDF, extract facts, do not retain file |
 | IMPLEMENTED 2026-12-05 | PATCH | `/profile/facts/:factId` | Correct or confirm an extracted fact |
@@ -34,7 +34,7 @@ Routes marked IMPLEMENTED were verified on 2026-12-05; new routes are labelled P
 | IMPLEMENTED 2026-12-05 | GET | `/matches/:founderId/explanation` | Full reason breakdown for one founder |
 | IMPLEMENTED 2026-12-05 | POST | `/drafts/generate` | Create a draft for one founder |
 | IMPLEMENTED 2026-12-05 | GET | `/drafts` | List drafts with state |
-| IMPLEMENTED 2026-12-05 | GET | `/drafts/:draftId` | Draft detail |
+| PROPOSED | GET | `/drafts/:draftId` | Draft detail (not implemented; `GET /drafts` returns all drafts) |
 | IMPLEMENTED 2026-12-05 | PATCH | `/drafts/:draftId` | Edit subject/body (user review step) |
 | IMPLEMENTED 2026-12-05 | POST | `/drafts/:draftId/test-send` | Preview by default; actual send only to `TEST_RECIPIENT_EMAIL` |
 | IMPLEMENTED 2026-12-05 | GET | `/outreach/events` | Timeline of outreach events |

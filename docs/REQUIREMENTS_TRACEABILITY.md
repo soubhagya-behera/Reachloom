@@ -1,7 +1,8 @@
 # docs/REQUIREMENTS_TRACEABILITY.md — requirements → implementation → evidence
 
 Source: `reference/Proofr - Tech Internship Assignment Brief.pdf` (5 pages, read 2026-12-05).
-All implementation locations are **planned paths**; all test evidence is **planned** until commands are run and recorded in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+
+Current state (2026-12-05): Phases 0–3 are implemented and Phase 4 verification is recorded below in §Phase 2 implementation evidence and §Phase 4 verification. Rows whose implementation location or test evidence is still a target are labelled **planned**; do not treat a planned row as complete. Unverified requirements (for example the Mapped walkthrough, the methodology Google Doc and form submission) are listed at the end.
 
 Legend: `[REQ]` assignment requirement · `[REC]` engineering recommendation · `[INF]` inference · `[DEFERRED]` deliberately excluded from the deadline scope.
 
@@ -14,10 +15,10 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 | REQ-01 [REQ] | Build a cold-emailing tool of your own, with mpped.com as reference | Reachloom product | `frontend/`, `backend/` | E2E walkthrough | Tool link in form |
 | REQ-02 [REQ] | Reference flow: background → find people → rank by commonality → personalized email → review → send | Full workflow | [ARCHITECTURE.md](../ARCHITECTURE.md), [DEVELOPMENT.md](../DEVELOPMENT.md) | E2E test | Walkthrough trace |
 | REQ-03 [REQ] | Visit/reference Mapped, click through every screen, understand the flow, then create something similar and explain the approach | Methodology doc | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) §Approach | Public homepage/FAQ/product inspection notes + eligibility restriction + authorized-walkthrough request | Google Doc link |
-| REQ-04 [REQ] | Add background: CV upload or profile + a few answers; extract education, past companies, skills, interests | Profile screen + extraction service | `backend/src/services/profileService.ts`, `backend/src/adapters/pdf.ts`, `frontend/src/pages/ProfilePage.tsx` | Upload/extraction unit + API tests; assert only four categories extracted | Screenshot/walkthrough |
+| REQ-04 [REQ] | Add background: CV upload or profile + a few answers; extract education, past companies, skills, interests | Profile screen + extraction service | `backend/src/services/profileService.ts`, `backend/src/services/extractionService.ts`, `frontend/src/pages/ProfilePage.tsx` | Upload/extraction unit + API tests; assert only four categories extracted | Screenshot/walkthrough |
 | REQ-05 [REQ] | Ranked list of people with role, company and reason for relevance | Matching + matches page | `backend/src/services/matchingService.ts`, `frontend/src/pages/MatchesPage.tsx` | Deterministic ranking test | Walkthrough trace |
 | REQ-06 [REQ] | Profile view of each person: experience and background | Founder profile page | `frontend/src/pages/FounderPage.tsx`, `GET /founders/:id` | Component + API tests; assert sourced experience/background fields present | Screenshot/walkthrough |
-| REQ-07 [REQ] | Short personalized email from common ground; user reviews and edits; no real sends; test send to self enough | Draft editor + mailer allowlist | `backend/src/services/draftService.ts`, `backend/src/services/mailService.ts`, `frontend/src/pages/OutreachPage.tsx` | Grounding + recipient tests | Test-send log (owner address) |
+| REQ-07 [REQ] | Short personalized email from common ground; user reviews and edits; no real sends; test send to self enough | Draft editor + mailer allowlist | `backend/src/services/draftService.ts`, `backend/src/services/outreachService.ts`, `frontend/src/pages/OutreachPage.tsx` | Grounding + recipient tests | Test-send log (owner address) |
 | REQ-08 [REQ] | Simple tracking of who was contacted and what happened next | Outreach events + timeline | `backend/src/services/outreachService.ts`, `frontend/src/pages/OutreachPage.tsx` | State transition tests | Timeline screenshot |
 | REQ-09 [REQ] | Own database of Indian startups to work at; pool for recommendations; source it yourself | Curated seed dataset | `backend/prisma/seed.ts`, seed JSON, [DATA_SOURCING.md](../DATA_SOURCING.md) | Seed idempotence test | Real count + sources in form |
 | REQ-10 [REQ] | Explain founder email finding, checking, cost per 1,000 founders; real sample over big database | Sourcing + cost method | [DATA_SOURCING.md](../DATA_SOURCING.md) §4–5 | Source-backed-evidence tests; assert no `TESTED`/`verified` tier and no guessed addresses | Database/email note in form |
@@ -43,7 +44,7 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 | REQ-30 [REQ] | Shortlisted candidates may be walked through; must explain code and decisions | Walkthrough prep | [DECISIONS.md](../DECISIONS.md), [ARCHITECTURE.md](../ARCHITECTURE.md) | Self-review | Walkthrough |
 | REQ-31 [REQ] | Build own version; do not copy any tool | Original implementation | [OPEN_SOURCE_POLICY.md](../OPEN_SOURCE_POLICY.md) | Repo inspection | Repository |
 | REQ-32 [REQ] | Respect terms of every site/API; no scraping against site rules | Manual sourcing only | [DATA_SOURCING.md](../DATA_SOURCING.md) §2–3 | Source log review | Form note |
-| REQ-33 [REQ] | Do not email real founders during assignment | Mailer allowlist | [SECURITY.md](../SECURITY.md), `backend/src/services/mailService.ts` | Preview-default + `TEST_RECIPIENT_EMAIL` refusal test | Preview/send log |
+| REQ-33 [REQ] | Do not email real founders during assignment | Mailer allowlist | [SECURITY.md](../SECURITY.md), `backend/src/services/outreachService.ts` | Preview-default + `TEST_RECIPIENT_EMAIL` refusal test | Preview/send log |
 | REQ-34 [REQ] | Work must be your own | Human-reviewed AI-assisted work | [OPEN_SOURCE_POLICY.md](../OPEN_SOURCE_POLICY.md) | Commit review | Repository |
 | REQ-35 [REQ] | Do your best; no perfection; figure things out, build quickly, ship | Delivery focus | [DEVELOPMENT.md](../DEVELOPMENT.md) | Phase gates | Submission |
 | REQ-36 [REQ] | Submit via the form; join WhatsApp group for updates | Submission + updates | [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) | Form confirmation + WhatsApp checklist item | Form confirmation |
@@ -103,6 +104,24 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 | REQ-15/REQ-29 | `frontend/src/App.tsx`, `frontend/src/pages/*`, `frontend/src/components/ui.tsx` | frontend test + build |
 
 Full report: [docs/PHASE2_REPORT.md](./PHASE2_REPORT.md).
+
+## Phase 4 verification (2026-12-05)
+
+| Requirement | Verified evidence | Status |
+| --- | --- | --- |
+| REQ-01/REQ-02/REQ-24 | Real-sample E2E walkthrough in deterministic and Ollama-enabled modes; see [docs/evidence/E2E_API_DETERMINISTIC.md](./evidence/E2E_API_DETERMINISTIC.md) and [docs/evidence/E2E_API_OLLAMA.md](./evidence/E2E_API_OLLAMA.md) | VERIFIED |
+| REQ-04 | PDF upload of the real resume (not logged, not retained), 14 proposed facts, confirm/edit; `backend/tests/extraction.test.ts`, `backend/tests/security.test.ts` | VERIFIED |
+| REQ-05/REQ-06 | Ranking with reasons and evidence-linked founder profile; `backend/tests/matching.test.ts`, UI walkthrough | VERIFIED |
+| REQ-07/REQ-33 | Draft generation, edit, preview-only test send; no founder recipient accepted; `backend/tests/workflow.test.ts` | VERIFIED (preview; SMTP path not enabled) |
+| REQ-08 | Contacted/replied/follow-up events and timeline; session-scoped after the Phase 4 fix; `backend/tests/workflow.test.ts`, `backend/tests/security.test.ts` | VERIFIED |
+| REQ-09/REQ-26 | Seed 15 startups / 26 founders / 15 sources / 0 email candidates; [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | VERIFIED |
+| REQ-11/REQ-25 | Deterministic fallback and optional Ollama (`llama3.2:1b`); grounding validator; `backend/tests/ai.test.ts` | VERIFIED locally; Ollama is optional |
+| REQ-15/REQ-29 | Five screens exercised in a real browser with screenshots; [docs/evidence/UI_E2E.md](./evidence/UI_E2E.md) | VERIFIED |
+| REQ-14/REQ-27/REQ-31 | lint, typecheck, tests and builds pass; no secrets tracked (`git ls-files`) | VERIFIED |
+| REQ-03 | Mapped is publicly inspectable but signup is US-resident-only; no authorized walkthrough confirmed | **UNVERIFIED** |
+| REQ-10/REQ-21 | Email-finding and cost method documented; measured cost inputs depend on unverified pricing | **PARTIAL** |
+| REQ-16/REQ-20 | Methodology outline exists; the Google Doc itself is not written or shared | **NOT DONE** |
+| REQ-17/REQ-19/REQ-23/REQ-36 | GitHub repository exists; Tally form, Doc link and WhatsApp group are pending user action | **NOT DONE** |
 
 ## Deferred scope
 

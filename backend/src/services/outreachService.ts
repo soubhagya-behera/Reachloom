@@ -55,11 +55,15 @@ export async function testSend(sessionId: string, draftId: string, requestedTo: 
 export async function listEvents(sessionId: string, founderId?: string) {
   const profile = await prisma.userProfile.findFirst({ where: { sessionId }, orderBy: { createdAt: 'desc' } });
   if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
-  const draftFounderIds = (
-    await prisma.outreachDraft.findMany({ where: { profileId: profile.id }, select: { founderId: true } })
-  ).map((draft) => draft.founderId);
+  const drafts = await prisma.outreachDraft.findMany({
+    where: { profileId: profile.id, ...(founderId ? { founderId } : {}) },
+    select: { id: true },
+  });
+  if (founderId !== undefined && drafts.length === 0) {
+    throw new HttpError(404, 'NOT_FOUND', 'No draft for this founder in the current session');
+  }
   return prisma.outreachEvent.findMany({
-    where: { founderId: founderId ?? { in: draftFounderIds } },
+    where: { draftId: { in: drafts.map((draft) => draft.id) } },
     orderBy: { occurredAt: 'desc' },
   });
 }
@@ -73,9 +77,10 @@ export async function setOutreachState(
   const profile = await prisma.userProfile.findFirst({ where: { sessionId }, orderBy: { createdAt: 'desc' } });
   if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
   const draft = await prisma.outreachDraft.findFirst({ where: { profileId: profile.id, founderId } });
+  if (!draft) throw new HttpError(404, 'NOT_FOUND', 'Generate a draft for this founder before recording outreach');
   const event = await prisma.outreachEvent.create({
-    data: { founderId, draftId: draft?.id, type: state, note: note ?? 'Manually recorded' },
+    data: { founderId, draftId: draft.id, type: state, note: note ?? 'Manually recorded' },
   });
-  if (draft) await prisma.outreachDraft.update({ where: { id: draft.id }, data: { status: state } });
+  await prisma.outreachDraft.update({ where: { id: draft.id }, data: { status: state } });
   return event;
 }

@@ -14,4 +14,20 @@ describe('optional AI polish', () => {
     expect(isGrounded({ subject: 'Consumer AI', body: 'I saw https://example.com and RevRag.' }, allowed)).toBe(false);
     expect(isGrounded({ subject: 'Consumer AI', body: 'I admire Nikhil at RevRag.' }, allowed)).toBe(false);
   });
+
+  it('does not treat sentence-initial capitalisation as a proper noun', () => {
+    const allowed = 'Ashutosh RevRag fintech AI Bengaluru';
+    expect(
+      isGrounded(
+        {
+          subject: 'Building in Fintech AI',
+          body: 'Hi Ashutosh, I came across RevRag. My background is product engineer. Would you be open to a short conversation?',
+        },
+        allowed,
+      ),
+    ).toBe(true);
+    expect(
+      isGrounded({ subject: 'Fintech AI', body: 'I admire Nikhil at RevRag.' }, allowed),
+    ).toBe(false);
+  });
 });
