@@ -14,7 +14,7 @@ This file records only the current, verified state. Historical Phase 0 notes tha
 | 1 | Foundation and curated dataset | COMPLETE (2026-12-05) | Monorepo, Prisma schema/migration, 15 sourced startups, CI, health endpoint. See [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md). |
 | 2 | Backend core services and API | COMPLETE (2026-12-05) | Profile extraction, matching, drafts, outreach state endpoints tested. See [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md). |
 | 3 | Frontend end-to-end workflow | COMPLETE (2026-12-05) | Five workflow screens built, typed, linted and building. A missing `BrowserRouter` was found and fixed during Phase 4 E2E (see below). |
-| 4 | Integration, security and polish | IN PROGRESS (2026-12-05) | Real-sample E2E run in deterministic and Ollama-enabled modes, security audit and fixes, UI walkthrough with screenshots. Remaining: final documentation reconciliation. |
+| 4 | Integration, security and polish | COMPLETE (2026-12-05) | Real-sample E2E in deterministic and Ollama-enabled modes, security audit and fixes, UI walkthrough with screenshots, documentation reconciled. CI green on commit `35a2f4b`. |
 | 5 | Methodology, submission and deployment | NOT STARTED | Methodology Google Doc, Tally form submission, optional deployment. |
 | 6 | Walkthrough readiness | NOT STARTED | Post-submission only, if shortlisted. |
 
