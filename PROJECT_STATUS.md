@@ -87,7 +87,7 @@ Genuine vulnerabilities fixed: cross-session outreach event exposure, unowned ou
 ### Database forensics (password never printed)
 - `backend/.env` exists (gitignored, created 2026-12-05) and contains `DATABASE_URL`: host `localhost`, port `5432`, database `reachloom`, username `postgres`, password configured: **yes**.
 - Windows service `postgresql-x64-18` is **Running**; `pg_isready -h 127.0.0.1 -p 5432` → accepting connections (binaries in `C:\Program Files\PostgreSQL\18\bin`, not on `PATH`). `SELECT current_database(), current_user, inet_server_addr(), inet_server_port(), version()` → `reachloom | postgres | 127.0.0.1 | 5432 | PostgreSQL 18.3`. `prisma migrate status` → schema up to date.
-- **Reconciliation:** the user did not create this database or its password. Phase 1 installed PostgreSQL 18 via winget and configured it locally (see [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) §failures: `pg_hba.conf` was temporarily set to `trust` for setup and restored to `scram-sha-256`, password authentication then verified), created the `reachloom` database, and wrote the gitignored `backend/.env`. Nothing was reset or changed during this audit. In pgAdmin: connect to `localhost:5432` as `postgres` using the password from `backend/.env`, then `reachloom → Schemas → public → Tables`. Reviewers reproduce from scratch via the README PostgreSQL/pgAdmin steps; `.env.example` now contains placeholders only.
+- **Reconciliation (corrected by the 2026-12-06 ownership hold below):** the user did not create the `reachloom` database. PostgreSQL 18 itself pre-existed (installed 2026-04-15); Phase 1 temporarily set `pg_hba.conf` to `trust` for setup and restored `scram-sha-256` (per [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) §5), created the `reachloom` database, and wrote the gitignored `backend/.env`. How it obtained the superuser password cannot be established from surviving logs. In pgAdmin: connect to `localhost:5432` as `postgres` using the password from `backend/.env`, then `reachloom → Schemas → public → Tables`. Reviewers reproduce from scratch via the README PostgreSQL/pgAdmin steps; `.env.example` now contains placeholders only.
 
 ### Founder-email correction
 - Qubera's official site publishes both founders' addresses. The blog article by Abhay Arya was re-inspected and both addresses verified in Qubera's official structured data/author profile (`mailto:abhay@qubera.club`; `siddharth@qubera.club` listed alongside). Both are now seeded once as `source_confirmed` with a separate EvidenceSource: **15 startups / 26 founders / 16 sources / 2 email candidates** (seed run twice, idempotent). Neither is labelled mailbox-verified; no email was sent. The founder profile UI now displays published contact evidence when present. Previous "0 stored" statements referred to an earlier omission, corrected here and in [docs/DATASET_VERIFICATION.md](./docs/DATASET_VERIFICATION.md).
@@ -100,6 +100,30 @@ Genuine vulnerabilities fixed: cross-session outreach event exposure, unowned ou
 
 ### Submission checklist states
 - [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) now uses READY / DRAFT READY / USER ACTION REQUIRED / NOT DONE / SUBMITTED honestly: repository, README and database note are READY; methodology content is DRAFT READY (Google Doc not yet created); form submission and hours are USER ACTION REQUIRED.
+
+## PostgreSQL ownership hold (2026-12-06) — READ-ONLY audit, no DB changes made
+
+- PostgreSQL 18 **pre-existed** Phase 1: `C:\Program Files\PostgreSQL\18` and its data directory were created **2026-04-15**; server logs run continuously Apr→Dec 2026 for the user's other projects. The Phase 1 report's claim that a timed-out `winget install PostgreSQL.17` "did install PostgreSQL 18" is **incorrect**: the saved winget log ends at download start on 2026-12-05 20:51:56 and installed nothing.
+- The only database created during Phase 1 was `reachloom` (data dir `base/68171` created 2026-12-05 21:02:21; `pg_hba.conf` last modified 2026-12-05 21:02:39; `backend/.env` created 2026-12-05 21:27:06). Current `pg_hba.conf` is entirely `scram-sha-256`; no backup file exists in the data directory. How the Phase 1 agent obtained the superuser password it wrote into `.env`, and whether any `ALTER ROLE` ran, **cannot be established** from surviving logs (tool commands are not in PSReadLine history; server statement logging is off). No evidence was found that any pre-existing database/role was altered; every other user database's data directory predates 2026-12-05.
+- Inventory (read-only): 18 databases incl. system `postgres`/`template0`/`template1`; `reachloom` oid 68171, ≈9.8 MB, owner `postgres`, 12 public tables. Roles include `postgres` (superuser) plus least-privilege app roles for the user's other projects; there is **no** disposable Reachloom scratch database to clean up (`flashreserve_fresh_test` dates from 2026-09-11 and belongs to another project). Nothing was deleted.
+- **No database writes were made during the hold audits** (no migrations/seeds/DDL); verification was `SELECT`-only in a read-only transaction culminating in a successful backend health check (`dbConnected: true`).
+- Recommended user-executed setup (prepared, **not executed** — run in pgAdmin as `postgres`, choosing your own password, then put the URL only in gitignored `backend/.env`):
+
+```sql
+CREATE ROLE reachloom_app LOGIN PASSWORD '<user-chosen-password>';
+GRANT CONNECT ON DATABASE reachloom TO reachloom_app;
+GRANT USAGE ON SCHEMA public TO reachloom_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO reachloom_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO reachloom_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO reachloom_app;
+```
+
+  Then set `DATABASE_URL=postgresql://reachloom_app:<password>@localhost:5432/reachloom?schema=public` in `backend/.env` yourself. Migrations still need a DDL-capable owner login; run them deliberately as the database owner, keep `reachloom_app` for normal app runtime. Permanent agent authorization rules are now in [AGENTS.md](./AGENTS.md#database-and-system-administration-authorization-permanent).
+
+### Recovery completion + workspace cleanup (2026-12-06)
+- The user restored the original administrator password in pgAdmin and updated `backend/.env` themselves. Verified afterwards (SELECT-only): admin auth succeeds, all 18 expected databases and all 6 expected login roles present, `reachloom` has its 12 tables with counts 15/26/16/2, and the backend health endpoint reports `dbConnected: true`.
+- The prepared `postgres-admin-recovery.ps1` was **never executed** (no `recovery-*` backup directory was ever created; it was unreferenced) and has been deleted along with the preflight backup copies, which were confirmed **byte-identical** (SHA-256) to the still-active `pg_hba.conf`/`postgresql.conf`. Active `pg_hba.conf` remains all `scram-sha-256`. `postgres-backups/` added to `.gitignore` as a safeguard. No PostgreSQL configuration, password, service, database, or role was modified by agents during recovery.
 
 ## Blockers / unresolved inputs
 
