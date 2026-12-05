@@ -99,7 +99,7 @@ export function ProfilePage() {
         <div className="flex items-center justify-between"><h2 className="font-semibold">Confirmed and proposed facts</h2><Badge>{profile.data?.facts.length ?? 0} facts</Badge></div>
         {profile.isPending && <div className="mt-4"><Skeleton /></div>}
         {profile.isError && <div className="mt-4"><StateMessage>Add your background to begin.</StateMessage></div>}
-        {profile.data?.facts.length === 0 && <div className="mt-4"><StateMessage tone="empty">No facts yet. Add skills and interests above.</StateMessage></div>}
+        {profile.data?.facts.length === 0 && <div className="mt-4"><StateMessage tone="empty">No facts yet. Add education, experience, skills and interests above — or use the sample profile.</StateMessage></div>}
         <ul className="mt-4 divide-y divide-slate-100">
           {profile.data?.facts.map((fact) => (
             <li key={fact.id} className="flex items-center justify-between gap-3 py-3">
