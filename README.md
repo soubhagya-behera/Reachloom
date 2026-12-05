@@ -65,6 +65,8 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 | [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) | Decisions that must not be silently resolved |
 | [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md) | Strict requirement-by-requirement audit; Phase 1 gate status |
 | [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) | Phase 1 evidence, failures and fixes |
+| [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) | Phase 2 core workflow evidence |
+| [docs/DATASET_VERIFICATION.md](./docs/DATASET_VERIFICATION.md) | Source-by-source dataset audit |
 
 ## Important constraints
 

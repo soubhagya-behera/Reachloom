@@ -35,6 +35,8 @@ is updated in the same change as any dependency addition.
 | @prisma/client | 6.19.3 | Apache-2.0 | npm registry metadata |
 | prisma | 6.19.3 | Apache-2.0 | npm registry metadata |
 | nodemailer | 10.6.3 | MIT-0 | npm registry metadata |
+| multer | 2.5.0 | MIT | npm registry metadata |
+| @types/multer | 2.3.0 | MIT | npm registry metadata |
 | tsx | 4.23.15 | MIT | npm registry metadata |
 | supertest | 7.3.2 | MIT | npm registry metadata |
 | @types/* | published versions | MIT | npm registry metadata |

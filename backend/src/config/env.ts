@@ -10,6 +10,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   OLLAMA_ENABLED: z.enum(['true', 'false']).default('false'),
   OLLAMA_BASE_URL: z.string().default('http://127.0.0.1:11434'),
+  OLLAMA_MODEL: z.string().default(''),
   OLLAMA_TIMEOUT_MS: z.coerce.number().int().positive().default(4000),
   SMTP_ENABLED: z.enum(['true', 'false']).default('false'),
   TEST_RECIPIENT_EMAIL: z.string().email().optional(),

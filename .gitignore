@@ -16,8 +16,10 @@ coverage/
 # Assignment and private material
 reference/
 *.pdf
+!backend/tests/fixtures/*.pdf
 resume/
 resume*
+!backend/tests/fixtures/resume-valid.pdf
 cv/
 private/
 
@@ -29,6 +31,7 @@ prisma/*.db
 
 # Logs, temp and OS files
 *.log
+.tmp/
 tmp/
 temp/
 *.tmp

@@ -74,7 +74,7 @@ System constraints for every Ollama call:
 | `OLLAMA_MODEL` | Small general model name | unset until verified locally |
 | `OLLAMA_TIMEOUT_MS` | Fail-fast timeout | `4000` |
 
-No model name, model output or availability is claimed as verified. Ollama availability is unresolved in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
+Verified locally on 2026-12-05: Ollama 0.40.21, existing model `llama3.2:1b` (1.3 GB), localhost API reachable, bounded generation/JSON/rewrite tests passed, missing model and timeout fall back to template. No model was downloaded. Both modes were exercised (`template` and `ollama_polished`); see [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md). Examples and CI keep `OLLAMA_ENABLED=false`; the hosted app never needs Ollama.
 
 ## 6. RAG and vector search decision
 

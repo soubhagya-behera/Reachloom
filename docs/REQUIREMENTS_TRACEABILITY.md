@@ -90,6 +90,20 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 - `[REC]` Deterministic ranking is authoritative to satisfy explainability and frugality.
 - `[REC]` GitHub link first, deployment second, because the brief explicitly allows either.
 
+## Phase 2 implementation evidence (2026-12-05)
+
+| Requirement | Implementation location | Test evidence |
+| --- | --- | --- |
+| REQ-04 | `backend/src/services/profileService.ts`, `backend/src/services/extractionService.ts`, `backend/src/routes/profile.ts`, `frontend/src/pages/ProfilePage.tsx` | `backend/tests/extraction.test.ts` (4 tests), `backend/tests/workflow.test.ts` |
+| REQ-05/REQ-06 | `backend/src/services/matchingService.ts`, `backend/src/services/discoveryService.ts`, `frontend/src/pages/MatchesPage.tsx`, `frontend/src/pages/FounderPage.tsx` | `backend/tests/matching.test.ts` (3 tests) |
+| REQ-07 | `backend/src/services/draftService.ts`, `backend/src/services/aiService.ts`, `backend/src/routes/drafts.ts`, `frontend/src/pages/OutreachPage.tsx` | `backend/tests/ai.test.ts` (2 tests), workflow test |
+| REQ-08 | `backend/src/services/outreachService.ts`, `backend/src/routes/outreach.ts` | workflow test (drafted/contacted events, no test_sent in preview) |
+| REQ-09/REQ-10/REQ-26 | `backend/prisma/seed-data.json`, `backend/prisma/seed.ts`, [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | seed twice → 15/26/15/0 |
+| REQ-11 | `backend/src/services/aiService.ts`, `backend/.env.example`, CI | AI-disabled fallback test, local Ollama test in [PHASE2_REPORT.md](./PHASE2_REPORT.md) |
+| REQ-15/REQ-29 | `frontend/src/App.tsx`, `frontend/src/pages/*`, `frontend/src/components/ui.tsx` | frontend test + build |
+
+Full report: [docs/PHASE2_REPORT.md](./PHASE2_REPORT.md).
+
 ## Deferred scope
 
 | Item | Reason | Decision |

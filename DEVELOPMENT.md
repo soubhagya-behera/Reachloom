@@ -46,13 +46,17 @@ The full workflow on the **real curated sample** must run end to end before subm
 
 Next milestone after this phase: Phase 2 — backend core services (profile facts, deterministic matching, draft generation with template fallback, outreach state) and the remaining PROPOSED API routes.
 
-### Phase 2 — Backend core
+### Phase 2 — Backend core (COMPLETE 2026-12-05)
+
+Evidence: [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md).
 
 - **Scope:** profile fact extraction and editing, deterministic ranking service with reason objects, draft generation with template fallback and optional Ollama adapter, outreach state service, rest of the PROPOSED API routes, centralized errors, Zod validation.
 - **Exit criteria:** API integration tests pass for the full workflow; deterministic fallback works with `OLLAMA_ENABLED=false`; no email sent to any non-owner address.
 - **Recovery trigger:** if Ollama integration is unstable, ship deterministic templates only and document it as a limitation.
 
-### Phase 3 — Frontend workflow
+### Phase 3 — Frontend workflow (COMPLETE 2026-12-05)
+
+Five screens implemented in the same vertical slices; see [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md).
 
 - **Scope:** React Router pages, TanStack Query data layer, React Hook Form + Zod forms, shadcn/ui primitives where useful, five reference screens, empty/loading/error/success states.
 - **Exit criteria:** a user can complete the whole flow in the browser against a seeded backend; TypeScript strict passes.

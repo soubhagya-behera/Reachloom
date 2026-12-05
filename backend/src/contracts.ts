@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+export const factKindSchema = z.enum(['education', 'experience', 'skill', 'interest']);
+
+export const factInputSchema = z.object({
+  kind: factKindSchema,
+  label: z.string().trim().min(1).max(200),
+  detail: z.string().trim().max(500).optional(),
+});
+
+export const createProfileSchema = z.object({
+  headline: z.string().trim().min(1).max(160),
+  location: z.string().trim().max(120).optional(),
+  summary: z.string().trim().max(2000).optional(),
+  facts: z.array(factInputSchema).max(100).default([]),
+});
+
+export const factUpdateSchema = z.object({
+  label: z.string().trim().min(1).max(200).optional(),
+  detail: z.string().trim().max(500).optional(),
+  confirmed: z.boolean().optional(),
+});
+
+export const listQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const generateDraftSchema = z.object({
+  founderId: z.string().uuid(),
+  tone: z.enum(['concise', 'warm', 'direct']).default('concise'),
+});
+
+export const updateDraftSchema = z.object({
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(1).max(5000),
+});
+
+export const testSendSchema = z.object({
+  to: z.string().email().max(320),
+});
+
+export const outreachStateSchema = z.object({
+  state: z.enum(['contacted', 'replied', 'follow_up']),
+  note: z.string().trim().max(500).optional(),
+});
+
+export type FactInput = z.infer<typeof factInputSchema>;
+export type CreateProfileInput = z.infer<typeof createProfileSchema>;
+export type ListQuery = z.infer<typeof listQuerySchema>;

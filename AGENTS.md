@@ -6,7 +6,7 @@ These instructions apply to OpenCode and any future agent working in this reposi
 
 1. Read [README.md](./README.md) and [PROJECT_STATUS.md](./PROJECT_STATUS.md) first.
 2. Read the directly relevant documents: [ARCHITECTURE.md](./ARCHITECTURE.md), [API_CONTRACT.md](./API_CONTRACT.md), [DATA_MODEL.md](./DATA_MODEL.md), [SECURITY.md](./SECURITY.md), [AI_STRATEGY.md](./AI_STRATEGY.md), [UX_SPEC.md](./UX_SPEC.md), [OPEN_SOURCE_POLICY.md](./OPEN_SOURCE_POLICY.md) and [docs/REQUIREMENTS_TRACEABILITY.md](./docs/REQUIREMENTS_TRACEABILITY.md).
-3. Verify the working directory is the Reachloom project root. Do not work in copies or worktrees.
+3. **Absolute workspace restriction:** all source code, documentation, tests and generated project files must remain inside `C:\Users\Asus\Desktop\Reachloom`. Never create external working directories, Git worktrees, clones elsewhere, or temporary source-editing folders. If a temporary file is required, create it in a gitignored directory inside the project root and delete it afterwards. Never delegate source edits to agents operating outside this root. Verify with `Get-Location` and `git rev-parse --show-toplevel`; both must resolve to this root.
 4. Check whether the change is inside the current phase gate in [DEVELOPMENT.md](./DEVELOPMENT.md). Do not pull future work into the current phase.
 5. If a requirement is ambiguous, record it in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) and ask. Never silently resolve an ambiguity.
 

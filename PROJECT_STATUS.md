@@ -10,8 +10,8 @@ Deadline: Monday, 2026-12-07, 6:00 PM IST. Internal freeze target: 2026-12-07, 1
 | --- | --- | --- | --- |
 | 0 | Specification and documentation baseline | COMPLETE (2026-12-05) | Docs exist, cross-linked, internally consistent; no code added — verified below |
 | 1 | Foundation and curated dataset | COMPLETE (2026-12-05) | Repo scripts, config, DB schema/migration, 15 sourced startups with provenance, CI, health endpoint — evidence in [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) |
-| 2 | Backend core services and API | NOT STARTED | Profile extraction, matching, drafts, outreach state endpoints tested |
-| 3 | Frontend end-to-end workflow | NOT STARTED | All five reference screens usable against the API |
+| 2 | Backend core services and API | COMPLETE (2026-12-05) | Profile extraction, matching, drafts, outreach state endpoints tested — [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) |
+| 3 | Frontend end-to-end workflow | COMPLETE (2026-12-05) | Five workflow screens built and building; see [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) |
 | 4 | Integration, security and polish | NOT STARTED | E2E sample run, security checks, UX states, deterministic fallback verified |
 | 5 | Methodology, submission and deployment | NOT STARTED | Google Doc outline filled, links ready, submission checklist verified |
 | 6 | Walkthrough readiness | NOT STARTED | Code and decisions explainable; post-submission only |
@@ -77,8 +77,16 @@ See [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) for the full register.
 - Ollama installed locally with existing `llama3.2:1b` model; no download; app works with AI disabled.
 - No PDF, `.env`, resume, credential, `node_modules` or build output staged.
 
+## Phase 2 evidence (2026-12-05)
+
+- Core workflow implemented end to end: manual profile + PDF extraction, explainable matching, source-backed founder profiles, grounded drafts with labelled mode, edit/preview/state tracking.
+- Local Ollama verified (`0.40.21`, `llama3.2:1b` already installed, no download); both `template` and `ollama_polished` modes exercised; default remains off in examples/CI and the app works without it.
+- Dataset audit: 15/15 startups and 26/26 founders verified against opened sources; 1 unsupported claim removed, 1 role corrected, 6 locations added; 0 email candidates.
+- Backend 13 tests pass (5 files), frontend 1 test passes; lint/typecheck/build pass on both; seed idempotent.
+- Zero-paid-cost policy upheld; no paid keys or services; no founder email sent.
+
 ## Next exact action
 
-1. Commit Phase 1 foundation on `feat/project-foundation` and push the branch (no force push).
-2. Phase 2: implement profile facts service, deterministic ranking with reasons, grounded draft templates with labelled mode, outreach state service, and the remaining PROPOSED API routes, with tests in the same changes.
-3. Phase 3: build the five workflow screens, then run the mandatory real-sample walkthrough before submission.
+1. Push `feat/core-product`, open a PR to `feat/project-foundation`, and confirm CI checks.
+2. Phase 4: mandatory end-to-end walkthrough on the real sample, security checks, UX polish, methodology doc and cost measurement.
+3. Submit via the Tally form with GitHub link and Google Doc before 2026-12-07 18:00 IST.

@@ -1,13 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 
-test('renders the foundation shell', () => {
+test('renders the workspace navigation', () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <App />
+      <MemoryRouter initialEntries={['/profile']}>
+        <App />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
-  expect(screen.getByRole('heading', { name: 'Reachloom' })).toBeInTheDocument();
+  expect(screen.getAllByText('Reachloom').length).toBeGreaterThan(0);
+  expect(screen.getByRole('link', { name: /Discover/ })).toBeInTheDocument();
 });
