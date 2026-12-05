@@ -87,6 +87,6 @@ See [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) for the full register.
 
 ## Next exact action
 
-1. Push `feat/core-product`, open a PR to `feat/project-foundation`, and confirm CI checks.
+1. Confirm PR #2 CI (`https://github.com/soubhagya-behera/Reachloom/pull/2`) is green; PR #1 (`.../pull/1`) is already green. CI was corrected to migrate/seed before tests.
 2. Phase 4: mandatory end-to-end walkthrough on the real sample, security checks, UX polish, methodology doc and cost measurement.
 3. Submit via the Tally form with GitHub link and Google Doc before 2026-12-07 18:00 IST.
