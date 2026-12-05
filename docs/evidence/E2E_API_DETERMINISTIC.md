@@ -1,19 +1,19 @@
 # E2E API evidence
 
-Generated: 2026-12-05T19:14:27.937Z
+Generated: 2026-12-05T22:17:40.461Z
 
 Mode observed: template, template, template, template, template, template
 
 | Step | Result |
 | --- | --- |
-| upload_real_resume_pdf | {"status":201,"fileBytes":167528,"proposedFactCount":14,"retainedFile":false,"piiLogged":false} |
+| upload_real_resume_pdf | {"status":201,"fileBytes":167528,"proposedFactCount":22,"retainedFile":false,"piiLogged":false} |
 | confirm_fact | {"status":200,"confirmed":true} |
 | edit_fact | {"status":200,"hasDetail":true} |
 | create_profile | {"status":201,"factCount":4} |
 | discover | {"status":200,"startupCount":15,"founderCount":26} |
-| rank | {"status":200,"rankedCount":10,"topScore":0.44999999999999996,"reasonsOnTop":3} |
+| rank | {"status":200,"rankedCount":10,"topScore":0.35,"reasonsOnTop":2} |
 | founder_profile | {"status":200,"hasExperienceField":true,"evidenceCount":1} |
-| generate_draft | {"status":201,"mode":"template","groundingCount":2,"bodyLength":574} |
+| generate_draft | {"status":201,"mode":"template","groundingCount":3,"bodyLength":480} |
 | generate_more_drafts | {"attempts":5,"modes":"template,template,template,template,template,template"} |
 | edit_draft | {"status":200,"version":2} |
 | preview_test_send | {"status":200,"sent":false,"mode":"preview"} |

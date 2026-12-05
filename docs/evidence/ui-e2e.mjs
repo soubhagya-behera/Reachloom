@@ -76,7 +76,7 @@ try {
   await page.waitForLoadState('networkidle').catch(() => {});
 
   await page.goto(`${BASE}/matches`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /Recommended founders/i }).waitFor();
+  await page.getByRole('heading', { name: /Top matches for your background/i }).waitFor();
   await page.getByText(/relevance/i).first().waitFor({ timeout: 10000 });
   step('matches_ranked');
   await shot('06-matches-ranked');
@@ -111,7 +111,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/matches`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /Recommended founders/i }).waitFor();
+  await page.getByRole('heading', { name: /Top matches for your background/i }).waitFor();
   step('mobile_viewport');
   await shot('10-matches-mobile');
 } catch (error) {
