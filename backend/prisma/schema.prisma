@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FactKind {
+  education
+  experience
+  skill
+  interest
+}
+
+enum ProfileSource {
+  manual
+  resume
+  mixed
+}
+
+enum SourceType {
+  official_website
+  press
+  public_profile
+  funding_listing
+  other
+}
+
+enum EmailStatus {
+  source_confirmed
+  syntax_checked
+}
+
+enum MatchFactor {
+  shared_skill
+  sector_interest
+  shared_experience
+  education_overlap
+  location
+  stage_fit
+}
+
+enum DraftMode {
+  template
+  ollama_polished
+}
+
+enum OutreachState {
+  drafted
+  test_sent
+  contacted
+  replied
+  follow_up
+}
+
+model DemoSession {
+  id        String       @id @default(uuid())
+  tokenHash String       @unique
+  createdAt DateTime     @default(now())
+  expiresAt DateTime
+  profiles  UserProfile[]
+}
+
+model UserProfile {
+  id        String         @id @default(uuid())
+  sessionId String
+  session   DemoSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  headline  String         @db.VarChar(160)
+  location  String?        @db.VarChar(120)
+  summary   String?        @db.VarChar(2000)
+  source    ProfileSource  @default(manual)
+  facts     ProfileFact[]
+  rankings  MatchRanking[]
+  drafts    OutreachDraft[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model ProfileFact {
+  id         String        @id @default(uuid())
+  profileId  String
+  profile    UserProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  kind       FactKind
+  label      String        @db.VarChar(200)
+  detail     String?       @db.VarChar(500)
+  confidence Float
+  confirmed  Boolean       @default(false)
+  sourceId   String?
+  source     EvidenceSource? @relation(fields: [sourceId], references: [id])
+  createdAt  DateTime      @default(now())
+
+  @@unique([profileId, kind, label])
+  @@index([profileId, kind])
+}
+
+model Startup {
+  id          String     @id @default(uuid())
+  name        String     @unique @db.VarChar(200)
+  websiteUrl  String?    @unique @db.VarChar(500)
+  sector      String     @db.VarChar(80)
+  stage       String?    @db.VarChar(40)
+  location    String?    @db.VarChar(120)
+  description String     @db.VarChar(2000)
+  sourceId    String?
+  source      EvidenceSource? @relation(fields: [sourceId], references: [id])
+  founders    Founder[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([sector])
+  @@index([location])
+}
+
+model Founder {
+  id          String                  @id @default(uuid())
+  startupId   String
+  startup     Startup                 @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  name        String                  @db.VarChar(200)
+  role        String                  @db.VarChar(120)
+  bio         String?                 @db.VarChar(2000)
+  experience  String?                 @db.VarChar(2000)
+  background  String?                 @db.VarChar(2000)
+  sourceId    String?
+  source      EvidenceSource?         @relation(fields: [sourceId], references: [id])
+  emails      FounderEmailCandidate[]
+  rankings    MatchRanking[]
+  drafts      OutreachDraft[]
+  events      OutreachEvent[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@unique([startupId, name])
+  @@index([startupId])
+}
+
+model EvidenceSource {
+  id        String                  @id @default(uuid())
+  type      SourceType
+  title     String                  @db.VarChar(200)
+  url       String                  @unique @db.VarChar(1000)
+  capturedAt DateTime
+  snippet   String?                 @db.VarChar(1000)
+  notes     String?                 @db.VarChar(500)
+  startups  Startup[]
+  founders  Founder[]
+  facts     ProfileFact[]
+  emails    FounderEmailCandidate[]
+  reasons   MatchReason[]
+
+  @@index([type])
+}
+
+model FounderEmailCandidate {
+  id         String      @id @default(uuid())
+  founderId  String
+  founder    Founder     @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  sourceId   String
+  source     EvidenceSource @relation(fields: [sourceId], references: [id])
+  email      String      @db.VarChar(320)
+  status     EmailStatus @default(source_confirmed)
+  confidence Float
+  note       String?     @db.VarChar(500)
+  createdAt  DateTime    @default(now())
+
+  @@unique([founderId, email])
+  @@index([status])
+}
+
+model MatchRanking {
+  id               String        @id @default(uuid())
+  profileId        String
+  profile          UserProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  founderId        String
+  founder          Founder       @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  score            Float
+  algorithmVersion String        @db.VarChar(40)
+  computedAt       DateTime      @default(now())
+  reasons          MatchReason[]
+
+  @@unique([profileId, founderId, algorithmVersion])
+  @@index([profileId, score])
+}
+
+model MatchReason {
+  id         String       @id @default(uuid())
+  rankingId  String
+  ranking    MatchRanking @relation(fields: [rankingId], references: [id], onDelete: Cascade)
+  factor     MatchFactor
+  label      String       @db.VarChar(200)
+  weight     Float
+  evidenceId String?
+  evidence   EvidenceSource? @relation(fields: [evidenceId], references: [id])
+
+  @@unique([rankingId, factor])
+}
+
+model OutreachDraft {
+  id        String         @id @default(uuid())
+  profileId String
+  profile   UserProfile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  founderId String
+  founder   Founder        @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  subject   String         @db.VarChar(200)
+  body      String         @db.VarChar(5000)
+  version   Int            @default(1)
+  mode      DraftMode      @default(template)
+  status    OutreachState  @default(drafted)
+  events    OutreachEvent[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([profileId, founderId])
+  @@index([founderId])
+  @@index([status])
+}
+
+model OutreachEvent {
+  id         String        @id @default(uuid())
+  founderId  String
+  founder    Founder       @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  draftId    String?
+  draft      OutreachDraft? @relation(fields: [draftId], references: [id])
+  type       OutreachState
+  occurredAt DateTime      @default(now())
+  note       String?       @db.VarChar(500)
+
+  @@index([founderId, occurredAt])
+  @@index([type])
+}

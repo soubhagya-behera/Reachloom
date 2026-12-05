@@ -1,0 +1,562 @@
+{
+  "capturedAt": "2026-12-05",
+  "note": "Curated real Indian startups from official public pages. No email addresses are stored; all facts carry source provenance.",
+  "startups": [
+    {
+      "name": "RevRag AI",
+      "websiteUrl": "https://revrag.ai",
+      "sector": "fintech AI",
+      "stage": "seed",
+      "description": "Builds AI agents for Indian BFSI apps that guide, explain and act inside financial products.",
+      "source": {
+        "type": "official_website",
+        "title": "About Us | RevRag AI",
+        "url": "https://revrag.ai/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "RevRag AI raises $2.5 million in a seed funding round. Meet the Founders: Ashutosh Singh, Neeraj Gupta, Pankaj Gupta."
+      },
+      "founders": [
+        {
+          "name": "Ashutosh Singh",
+          "role": "CEO & Co-Founder",
+          "bio": "Co-founder and CEO of RevRag AI; quoted on building an intelligence layer for financial applications.",
+          "experience": "BFSI operators before founding RevRag AI.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us | RevRag AI",
+            "url": "https://revrag.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Ashutosh Singh — CEO & Co-Founder, RevRag AI."
+          }
+        },
+        {
+          "name": "Neeraj Gupta",
+          "role": "Co-founder & CPO",
+          "bio": "Listed as a co-founder on the official about page.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us | RevRag AI",
+            "url": "https://revrag.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Neeraj Gupta — Cofounder & CPO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Qubera",
+      "websiteUrl": "https://qubera.club",
+      "sector": "personal finance",
+      "description": "A personal-finance companion that reads a user's money and gives a clear call without commissions or upsell.",
+      "source": {
+        "type": "official_website",
+        "title": "Team | Qubera",
+        "url": "https://qubera.club/team",
+        "capturedAt": "2026-12-05",
+        "snippet": "Two founders, one quiet conviction. We met at IIT Bombay and built a company together before this one."
+      },
+      "founders": [
+        {
+          "name": "Siddharth Uttam",
+          "role": "Co-founder & CEO",
+          "bio": "IIT Bombay 2023; private equity and early-stage venture capital before co-founding Neroex.",
+          "experience": "Gulf Islamic Investments, Picus Capital, Neroex (CEO).",
+          "source": {
+            "type": "official_website",
+            "title": "Team | Qubera",
+            "url": "https://qubera.club/team",
+            "capturedAt": "2026-12-05",
+            "snippet": "Siddharth Uttam — Co-founder & CEO; IIT Bombay, 2023."
+          }
+        },
+        {
+          "name": "Abhay Arya",
+          "role": "Co-founder & CTO",
+          "bio": "IIT Bombay 2024; founding engineer at FogTeams and co-founder of Neroex, where he ran the AI layer.",
+          "source": {
+            "type": "official_website",
+            "title": "Team | Qubera",
+            "url": "https://qubera.club/team",
+            "capturedAt": "2026-12-05",
+            "snippet": "Abhay Arya — Co-founder & CTO; founding engineer at FogTeams, then co-founded Neroex."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rivo",
+      "websiteUrl": "https://rivo.pe",
+      "sector": "personal finance",
+      "description": "An AI financial companion that watches everyday money and surfaces the right call proactively.",
+      "location": "Bengaluru",
+      "source": {
+        "type": "official_website",
+        "title": "About Rivo — India's First AI Financial Companion",
+        "url": "https://rivo.pe/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Rivo Technologies Pvt. Ltd. registered in Bengaluru. We're a small team in HSR."
+      },
+      "founders": [
+        {
+          "name": "Chandresh Pancholi",
+          "role": "Founder",
+          "bio": "Eight years building money products at Navi, Paytm and Flipkart; two-time founding engineer; BITS Pilani.",
+          "experience": "Navi, Paytm, Flipkart.",
+          "source": {
+            "type": "official_website",
+            "title": "About Rivo — India's First AI Financial Companion",
+            "url": "https://rivo.pe/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Chandresh Pancholi — Founder. Eight years building money products at Navi, Paytm and Flipkart."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Primetrace",
+      "websiteUrl": "https://tech.primetrace.com",
+      "sector": "consumer AI",
+      "description": "A house of consumer apps from Bharat for Bharat, including Crafto AI and Sundar AI.",
+      "location": "Bengaluru",
+      "stage": "growth",
+      "source": {
+        "type": "official_website",
+        "title": "About Primetrace | Primetrace Tech Blogs",
+        "url": "https://tech.primetrace.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Primetrace is India's #1 consumer AI startup — a house of apps from Bharat, for Bharat. Founded 2019."
+      },
+      "founders": [
+        {
+          "name": "Abhishek Kejriwal",
+          "role": "Co-founder, CEO",
+          "bio": "Listed as co-founder and CEO on the official about page.",
+          "source": {
+            "type": "official_website",
+            "title": "About Primetrace | Primetrace Tech Blogs",
+            "url": "https://tech.primetrace.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Abhishek Kejriwal — Co-founder, CEO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign3",
+      "websiteUrl": "https://sign3.ai",
+      "sector": "identity and fraud AI",
+      "description": "An AI-first customer decisioning layer for Indian BFSI built around a unified customer graph.",
+      "location": "Gurugram",
+      "stage": "seed",
+      "source": {
+        "type": "official_website",
+        "title": "About Sign3",
+        "url": "https://sign3.ai/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Sign3 was founded in 2022 to close that gap. Headquarters Gurugram, India."
+      },
+      "founders": [
+        {
+          "name": "Arvinder Singla",
+          "role": "Co-founder & CEO",
+          "bio": "IIT Delhi; first Product Manager at Zupee before founding Sign3.",
+          "experience": "Zupee (first Product Manager).",
+          "source": {
+            "type": "official_website",
+            "title": "About Sign3",
+            "url": "https://sign3.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Arvinder Singla — Co-founder & CEO; IIT Delhi; first Product Manager at Zupee."
+          }
+        },
+        {
+          "name": "Amit Chahal",
+          "role": "Co-founder",
+          "bio": "Co-founder of Sign3; previously building Zupee with Arvinder Singla.",
+          "source": {
+            "type": "official_website",
+            "title": "About Sign3",
+            "url": "https://sign3.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Arvinder Singla & Amit Chahal, co-founders of Sign3."
+          }
+        }
+      ]
+    },
+    {
+      "name": "VakMithra AI",
+      "websiteUrl": "https://www.vakmithra.com",
+      "sector": "voice AI",
+      "description": "Voice AI built from the ground up for Indian languages, accents and business workflows.",
+      "source": {
+        "type": "official_website",
+        "title": "About — VakMithra AI",
+        "url": "https://www.vakmithra.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "We process over 1.2 crore calls monthly across 20 Indian languages, helping 500+ businesses."
+      },
+      "founders": [
+        {
+          "name": "Vikram Rao",
+          "role": "Co-Founder & CEO",
+          "bio": "Listed as co-founder and CEO on the official about page.",
+          "source": {
+            "type": "official_website",
+            "title": "About — VakMithra AI",
+            "url": "https://www.vakmithra.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Vikram Rao — Co-Founder & CEO."
+          }
+        },
+        {
+          "name": "Priya Venkatesh",
+          "role": "Co-Founder & CTO",
+          "bio": "Listed as co-founder and CTO on the official about page.",
+          "source": {
+            "type": "official_website",
+            "title": "About — VakMithra AI",
+            "url": "https://www.vakmithra.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Priya Venkatesh — Co-Founder & CTO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Naari Sutra",
+      "websiteUrl": "https://naarisutra.in",
+      "sector": "consumer AI",
+      "description": "AI-powered products that remove everyday decision fatigue for women and households.",
+      "source": {
+        "type": "official_website",
+        "title": "About — Naari Sutra",
+        "url": "https://naarisutra.in/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "We're building AI-powered products that remove this decision fatigue."
+      },
+      "founders": [
+        {
+          "name": "Ambalika Smiti",
+          "role": "Founder",
+          "bio": "Built analytics organizations, led data teams and built AI products.",
+          "source": {
+            "type": "official_website",
+            "title": "About — Naari Sutra",
+            "url": "https://naarisutra.in/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Ambalika Smiti — Built analytics organizations. Led data teams. Built AI products."
+          }
+        },
+        {
+          "name": "Karishma Kapadia",
+          "role": "Co-Founder",
+          "bio": "17+ years of Microsoft engineering leadership focused on agentic AI and UX innovation.",
+          "experience": "Microsoft (17+ years).",
+          "source": {
+            "type": "official_website",
+            "title": "About — Naari Sutra",
+            "url": "https://naarisutra.in/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Karishma Kapadia — 17+ years Microsoft engineering leadership."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vaanik",
+      "websiteUrl": "https://vaanik.ai",
+      "sector": "AI agents",
+      "description": "Builds and runs AI agents for Indian businesses across calls, WhatsApp, Instagram and websites.",
+      "source": {
+        "type": "official_website",
+        "title": "About Vaanik",
+        "url": "https://vaanik.ai/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Vaanik builds and runs AI agents for Indian businesses, each with one job."
+      },
+      "founders": [
+        {
+          "name": "Prabhat Kumar",
+          "role": "Founder",
+          "bio": "Engineer; second company after DayBox; previously at Blinkit, Zupee, TradeX, Calibo and Dream11.",
+          "experience": "DayBox (co-founder/CTO), Blinkit, Zupee, TradeX, Calibo, Dream11, Leaf Technologies.",
+          "source": {
+            "type": "official_website",
+            "title": "About Vaanik",
+            "url": "https://vaanik.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Prabhat Kumar — Founder, Vaanik; second company he has founded."
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Next Door AI",
+      "websiteUrl": "http://thenextdoorai.com",
+      "sector": "enterprise AI",
+      "description": "Customer-funded enterprise software and applied AI with offices in Dehradun and Patna.",
+      "location": "Dehradun / Patna",
+      "source": {
+        "type": "official_website",
+        "title": "About The Next Door AI",
+        "url": "http://thenextdoorai.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "The Next Door AI Private Limited, Dehradun R&D Campus & Patna Office, India."
+      },
+      "founders": [
+        {
+          "name": "Kundan Kumar",
+          "role": "Founder & CEO",
+          "bio": "Architected InterviewLift and Supersei end to end; leads applied speech and reasoning work.",
+          "source": {
+            "type": "official_website",
+            "title": "About The Next Door AI",
+            "url": "http://thenextdoorai.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Kundan Kumar — Founder & Chief Executive Officer."
+          }
+        },
+        {
+          "name": "Mrinal Anand",
+          "role": "Co-Founder, COO & Director",
+          "bio": "Statutory director and COO with 8+ years in revenue and enterprise delivery.",
+          "source": {
+            "type": "official_website",
+            "title": "About The Next Door AI",
+            "url": "http://thenextdoorai.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Mrinal Anand — Co-Founder, Chief Operating Officer & Statutory Director."
+          }
+        }
+      ]
+    },
+    {
+      "name": "LineupX",
+      "websiteUrl": "https://www.lineupx.com",
+      "sector": "career tech",
+      "description": "An AI-powered career services network connecting education and employment from year one.",
+      "location": "Mumbai",
+      "source": {
+        "type": "official_website",
+        "title": "About LineupX",
+        "url": "https://www.lineupx.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Based at RBTIC, IIT Bombay, Powai, Mumbai. Backed by SINE (IIT Bombay) and Upekkha."
+      },
+      "founders": [
+        {
+          "name": "Faiz Sirkhot",
+          "role": "Founder & CEO",
+          "bio": "Shapes the vision and direction of LineupX.",
+          "source": {
+            "type": "official_website",
+            "title": "About LineupX",
+            "url": "https://www.lineupx.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Faiz Sirkhot — Founder & CEO."
+          }
+        },
+        {
+          "name": "Arbaz Khan",
+          "role": "Cofounder & CTO",
+          "bio": "Leads engineering, technology and product vision at LineupX.",
+          "source": {
+            "type": "official_website",
+            "title": "About LineupX",
+            "url": "https://www.lineupx.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Arbaz Khan — Cofounder & CTO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Board Infinity",
+      "websiteUrl": "https://www.boardinfinity.com",
+      "sector": "career tech",
+      "description": "A career-first learning and development ecosystem for higher education, with the InfyLearn SaaS suite.",
+      "source": {
+        "type": "official_website",
+        "title": "About Us | Board Infinity",
+        "url": "https://www.boardinfinity.com/about/",
+        "capturedAt": "2026-12-05",
+        "snippet": "Founded in 2017 by Sumesh R Nair and Abhay Gupta to bridge the gap between education and industry."
+      },
+      "founders": [
+        {
+          "name": "Sumesh R Nair",
+          "role": "Co-founder & CEO",
+          "bio": "Ex-management consultant at PwC US Advisory; leads the ecosystem across services, software and education.",
+          "experience": "PwC US Advisory.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us | Board Infinity",
+            "url": "https://www.boardinfinity.com/about/",
+            "capturedAt": "2026-12-05",
+            "snippet": "Sumesh R Nair — Co-founder & Chief Executive Officer."
+          }
+        },
+        {
+          "name": "Abhay Gupta",
+          "role": "Co-founder & COO",
+          "bio": "Category Manager at HomeTown and founder of The Express Painters before Board Infinity.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us | Board Infinity",
+            "url": "https://www.boardinfinity.com/about/",
+            "capturedAt": "2026-12-05",
+            "snippet": "Abhay Gupta — Co-founder & Chief Operating Officer."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anedco",
+      "websiteUrl": "https://anedco.in",
+      "sector": "career clarity AI",
+      "description": "An AI-enabled career clarity and institutional growth company.",
+      "source": {
+        "type": "official_website",
+        "title": "About Us — Anedco",
+        "url": "https://anedco.in/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "An Education Company co-founded by Rahul Anand and Sushmita Roy."
+      },
+      "founders": [
+        {
+          "name": "Rahul Anand",
+          "role": "Founding Partner",
+          "bio": "IIM Ahmedabad and BIT Mesra alumnus; former Co-founder & CEO of Bfactory.",
+          "experience": "Bfactory (Co-founder & CEO).",
+          "source": {
+            "type": "official_website",
+            "title": "About Us — Anedco",
+            "url": "https://anedco.in/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Rahul Anand — Founding Partner; alumnus of IIM Ahmedabad and BIT Mesra."
+          }
+        },
+        {
+          "name": "Sushmita Roy",
+          "role": "Founding Partner",
+          "bio": "SCMHRD alumna with 19 years in HR strategy and leadership; formerly SVP at Sony Pictures India.",
+          "experience": "Sony Pictures India, Aditya Birla TMRW.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us — Anedco",
+            "url": "https://anedco.in/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Sushmita Roy — Founding Partner; 19 years of Business and Leadership experience."
+          }
+        }
+      ]
+    },
+    {
+      "name": "EduBild",
+      "websiteUrl": "https://job.edubild.com",
+      "sector": "education and HR tech",
+      "description": "An AI platform to assess and improve skills and employability, bridging education and employment.",
+      "source": {
+        "type": "official_website",
+        "title": "About Us — EduBild",
+        "url": "https://job.edubild.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "EduBild Technologies LLP is an Ed-tech and HR-tech start-up building an AI platform for employability."
+      },
+      "founders": [
+        {
+          "name": "Saksham Gupta",
+          "role": "Founder & CEO",
+          "bio": "CEO of EduBild, Director at Kamtech and Managing Director at Fluc GmbH; educated in Germany.",
+          "experience": "Kamtech, Fluc GmbH.",
+          "source": {
+            "type": "official_website",
+            "title": "About Us — EduBild",
+            "url": "https://job.edubild.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Saksham Gupta — Founder & CEO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tallento.ai",
+      "websiteUrl": "https://tallento.ai",
+      "sector": "hiring AI",
+      "description": "An AI-powered hiring platform connecting education employers with teaching and ed-tech professionals.",
+      "location": "Jaipur",
+      "source": {
+        "type": "official_website",
+        "title": "About Tallento.ai",
+        "url": "https://tallento.ai/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "Headquarters Jaipur, Rajasthan, India. Founded 2018 as FPS JOB PRIVATE LIMITED."
+      },
+      "founders": [
+        {
+          "name": "Sandeep Boora",
+          "role": "Founder & CEO",
+          "bio": "Founder and CEO driving the AI-first education hiring mission.",
+          "source": {
+            "type": "official_website",
+            "title": "About Tallento.ai",
+            "url": "https://tallento.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Sandeep Boora — Founder & CEO."
+          }
+        },
+        {
+          "name": "Tushar Saraf",
+          "role": "Co-Founder",
+          "bio": "Co-founder shaping partnerships and growth for the education hiring network.",
+          "source": {
+            "type": "official_website",
+            "title": "About Tallento.ai",
+            "url": "https://tallento.ai/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Tushar Saraf — Co-Founder."
+          }
+        }
+      ]
+    },
+    {
+      "name": "VidyaShift",
+      "websiteUrl": "https://www.vidyashift.com",
+      "sector": "learning to employment",
+      "description": "An AI-native learning-to-employment company connecting what people learn with what they can do.",
+      "source": {
+        "type": "official_website",
+        "title": "About VidyaShift",
+        "url": "https://www.vidyashift.com/about",
+        "capturedAt": "2026-12-05",
+        "snippet": "We're building an AI-native learning-to-employment company."
+      },
+      "founders": [
+        {
+          "name": "Gaurav Shitak",
+          "role": "Founder & CEO",
+          "bio": "Founding team background in education, product and growth.",
+          "source": {
+            "type": "official_website",
+            "title": "About VidyaShift",
+            "url": "https://www.vidyashift.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Gaurav Shitak — Founder & CEO; Education · Product · Growth."
+          }
+        },
+        {
+          "name": "Kailash Sati",
+          "role": "Co-founder",
+          "bio": "Co-founder with operations, partnerships and AI delivery focus.",
+          "source": {
+            "type": "official_website",
+            "title": "About VidyaShift",
+            "url": "https://www.vidyashift.com/about",
+            "capturedAt": "2026-12-05",
+            "snippet": "Kailash Sati — Co-founder; Operations · Partnerships · AI delivery."
+          }
+        }
+      ]
+    }
+  ]
+}

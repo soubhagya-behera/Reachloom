@@ -64,6 +64,7 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 | [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md) | Exact Proofr methodology headings and order |
 | [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) | Decisions that must not be silently resolved |
 | [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md) | Strict requirement-by-requirement audit; Phase 1 gate status |
+| [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) | Phase 1 evidence, failures and fixes |
 
 ## Important constraints
 
@@ -73,4 +74,22 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 - Do not copy Mapped or any other proprietary implementation; build Reachloom independently.
 - Respect every source site's terms; no scraping against site rules.
 
-Setup and run instructions will be added here once code exists. Until then, this repository is a documentation baseline.
+## Setup (Phase 1 foundation)
+
+Prerequisites: Node 24+, npm 11+, PostgreSQL 14+ (local or Neon).
+
+```bash
+cd backend && npm install && cp .env.example .env
+# set DATABASE_URL in backend/.env
+npx prisma generate
+npx prisma migrate deploy
+npm run db:seed
+npm run dev            # http://localhost:4000/api/health
+
+cd ../frontend && npm install && cp .env.example .env
+npm run dev            # http://localhost:5173
+```
+
+From the repository root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+CI runs the same checks plus migrate/seed with a temporary PostgreSQL service.
+Mail is preview-only by default; Ollama is optional and local-only. See [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) for actual verification results.

@@ -13,7 +13,7 @@ The original questions and options below are preserved as history. Their resolve
 | Q3 | RESOLVED — curated 12–15 real Indian startups across multiple sectors, sourced from official pages, public founder profiles and credible interviews/announcements, with per-fact provenance. |
 | Q4 | RESOLVED — source-backed email addresses only; no fabrication or guessed patterns; no `TESTED` or `verified` claim. |
 | Q5 | RESOLVED — isolated anonymous demo sessions with server-side session scoping; public sample data read-only. Supersedes the shared-token idea in ADR-009. |
-| Q6 | RESOLVED — Ollama optional and local-only; inspect existing installation/resources; no blind model download; deterministic fallback and labelled generation mode. |
+| Q6 | RESOLVED — Ollama optional and local-only; inspect existing installation/resources; no blind model download; deterministic fallback and labelled generation mode. Observed 2026-12-05: Ollama installed with existing `llama3.2:1b` (1.3 GB), RAM ≈15.7 GB; no download performed. |
 | Q7 | RESOLVED — Vercel frontend candidate, separate Express API (Render fallback), Neon PostgreSQL candidate; GitHub link remains the guaranteed submission path. |
 | Q8 | RESOLVED for planning — deadline schedule adopted; exact hours remain UNVERIFIED and must be supplied by the user in the form (no invented figure). |
 | Q9 | OPEN EXTERNAL FOLLOW-UP — user to create the Google Doc with "anyone with the link" sharing before submission; heading order is fixed. |
