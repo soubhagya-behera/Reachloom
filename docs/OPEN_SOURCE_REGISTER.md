@@ -1,6 +1,6 @@
 # docs/OPEN_SOURCE_REGISTER.md — candidate libraries and starter projects
 
-Phase 0 status: **no repositories cloned, no packages installed, no LICENSE files inspected.** 2026-12-05 approval adds a mandatory gate: inspect and record each license here **before** installing or reusing a package; never install an entry still marked "Needs verification".
+Status: licenses for all installed packages were inspected on 2026-12-05 (see "License inspection results" below and `NOTICE`); the candidate table's per-row "Needs verification" labels are the pre-install snapshot and are superseded by that section. The standing gate remains: inspect and record each license here **before** installing or reusing any new package.
 "Presumed license" is market knowledge only and is **not verified**. Status values: `Needs verification`, `Provisionally approved`, `Rejected`, `Deferred`. A package becomes fully approved only after the license file is inspected and `NOTICE` is updated per [OPEN_SOURCE_POLICY.md](../OPEN_SOURCE_POLICY.md).
 
 Repository paths are recorded from common knowledge and must be re-checked when network access is used.

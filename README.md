@@ -17,7 +17,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 
 ## Features
 
-1. Add a background by CV upload or structured manual answers; extract education, past companies, skills and interests.
+1. Add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a sample-profile prefill helps evaluators try the flow quickly. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts.
 2. Discover a curated, source-backed set of Indian startups and founders.
 3. Rank founders with explainable, deterministic relevance scoring.
 4. Show each founder's profile with cited evidence.
@@ -32,14 +32,14 @@ Strong UI/UX is a bonus; a working end-to-end flow is the priority. See [UX_SPEC
 
 | Layer | Choice |
 | --- | --- |
-| Frontend | React, TypeScript strict, Vite, Tailwind CSS, shadcn/ui (selective), React Router, TanStack Query, React Hook Form, Zod, Lucide |
+| Frontend | React, TypeScript strict, Vite, Tailwind CSS, hand-rolled UI primitives in `frontend/src/components/ui.tsx` (shadcn/ui is not installed), React Router, TanStack Query, React Hook Form, Zod, Lucide |
 | Backend | Node.js, Express, TypeScript strict, REST, Zod validation, centralized error handling |
 | Database | PostgreSQL + Prisma ORM + Prisma migrations |
 | AI | Local/open-source inference via Ollama where practical; deterministic fallbacks mandatory; no paid AI APIs |
 | Resume parsing | Open-source PDF text extraction; validated MIME/extension/size; no trusted filenames |
 | Email | Nodemailer, test delivery to the user's own address only, disabled by default |
 
-See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTURE.md) for structure, [API_CONTRACT.md](./API_CONTRACT.md) and [DATA_MODEL.md](./DATA_MODEL.md) for proposed contracts.
+See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTURE.md) for structure, [API_CONTRACT.md](./API_CONTRACT.md) and [DATA_MODEL.md](./DATA_MODEL.md) for the implemented contracts and schema.
 
 ## Engineering documents
 

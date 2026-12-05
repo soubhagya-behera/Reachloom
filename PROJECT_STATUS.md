@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md — living status
 
-Last updated: 2026-12-05 (Phase 4 verification).
+Last updated: 2026-12-06 (P0 engineering correction sprint on `feat/pre-submission-audit`; PR #3 open, not merged).
 Source of truth: `reference/Proofr - Tech Internship Assignment Brief.pdf` (5 pages, unmodified).
 Deadline: Monday, 2026-12-07, 6:00 PM IST. Internal freeze target: 2026-12-07, 12:00 PM IST.
 
@@ -22,7 +22,7 @@ Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ## What exists now
 
-- `backend/` Express + TypeScript API, Prisma schema/migration/seed, 18 passing tests in 6 files.
+- `backend/` Express + TypeScript API, Prisma schema/migration/seed, 36 passing tests in 10 files (24 pure-unit locally + 12 DB-integration in CI; see P0 sprint section below).
 - `frontend/` React + TypeScript SPA with five screens, 1 passing component test, production build.
 - `docs/` engineering documents plus `docs/evidence/` E2E reports and UI screenshots.
 - `reference/` assignment PDF and the user's local resume PDF (both gitignored, never committed).
@@ -33,7 +33,7 @@ Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 | --- | --- |
 | `npm run typecheck` (root) | PASS — frontend and backend |
 | `npm run lint` (root) | PASS — frontend and backend |
-| `npm test` (root) | PASS — frontend 1 test; backend 18 tests in 6 files |
+| `npm test` (root) | PASS — frontend 1 test; backend 36 tests in 10 files (full suite in CI with isolated PostgreSQL; locally only the 24 pure-unit tests were run per the no-personal-DB-writes rule) |
 | `npm run build` (root) | PASS — Vite production build and backend `tsc` |
 | `prisma migrate deploy` | PASS — no pending migrations |
 | `npm run db:seed` | PASS (idempotent) — 15 startups, 26 founders, 16 sources, 2 source-confirmed email candidates |
@@ -125,12 +125,25 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 - The user restored the original administrator password in pgAdmin and updated `backend/.env` themselves. Verified afterwards (SELECT-only): admin auth succeeds, all 18 expected databases and all 6 expected login roles present, `reachloom` has its 12 tables with counts 15/26/16/2, and the backend health endpoint reports `dbConnected: true`.
 - The prepared `postgres-admin-recovery.ps1` was **never executed** (no `recovery-*` backup directory was ever created; it was unreferenced) and has been deleted along with the preflight backup copies, which were confirmed **byte-identical** (SHA-256) to the still-active `pg_hba.conf`/`postgresql.conf`. Active `pg_hba.conf` remains all `scram-sha-256`. `postgres-backups/` added to `.gitignore` as a safeguard. No PostgreSQL configuration, password, service, database, or role was modified by agents during recovery.
 
+## P0 engineering correction sprint (2026-12-06, `feat/pre-submission-audit`, PR #3 — not merged)
+
+Absorbing the independent audit (`docs/REQUIREMENTS_TRACEABILITY.md` §P0 evidence), in commit order:
+
+1. **PDF extraction (M1, `5fc520e`):** diagnostic before fix on the real CV (counts only, no text logged): education 0, experience 0, skills 14, interests 0. Cause: page text joined with spaces destroyed line boundaries and the <300-char line filter discarded page-length lines. Fix: preserve pdfjs `hasEOL` line breaks; strip emails/URLs/phones from retained labels; store per-fact extractor confidence; preserve label capitalization (case-insensitive dedup). After fix: education 1, experience 7, skills 14, interests 0 (no Interests line in the CV). Manual form now covers all four categories, plus a sample-profile prefill. Tests: `extraction.test.ts` 6/6 incl. full PDF→facts pipeline.
+2. **Matching (M2, `4423abd`):** phrase-aware shared-skill against a signal vocabulary grounded in sourced seed text, stopword/generic exclusions, institution-gated education, confirmed-facts-only ranking, score>0 only, name tie-break, read-only live ranking (no DB writes on GET), documented pagination with `total`, enriched payload with evidence title/URL. Seed-driven proof (`matching-seed.test.ts`): venture capital (Qubera/Siddharth Uttam), BFSI (RevRag/Ashutosh Singh), product-management→product-manager alias (Sign3/Arvinder Singla), IIT education overlap; generic `engineer/team` and degree-only facts correctly fire nothing.
+3. **Email intelligence (M3, `b72fbd1`):** overlap sentence built from actual match reasons (omitted when none), sourced experience preferred over meta-bios, `Best regards` sign-off (headline no longer used as signature), skills keep capitalization, regeneration returns the stored draft (`existingDraft: true`) instead of overwriting edits, grounding includes a match-reason claim. Pure builder unit-tested (`draft.test.ts` 4/4). Ollama remains optional with the deterministic fallback.
+4. **Outreach workspace (M4, same commit):** timeline events carry founder/startup names + notes; status summary counts and per-status next-action hint; editor shows an “unsaved changes” badge and Test send is disabled until edits are saved; evidence panel lists founder/startup sources; Founder page lists grounding claims and hides the always-null Background row.
+5. **Docs (M6):** README/ARCHITECTURE/API_CONTRACT/DATA_MODEL/AI_STRATEGY/UX_SPEC/TEST_STRATEGY/DATA_SOURCING/methodology draft/traceability/checklist reconciled (test counts 36, repository-layer deviation documented in ARCHITECTURE instead of claimed, shadcn claim removed, matches/draft contracts updated to implementation). Nine methodology headings unchanged and in order.
+
+Gates: typecheck PASS, lint PASS, production build PASS (local + CI), pure-unit backend tests 24/24 + frontend 1/1 locally, **full suite 36 backend + 1 frontend PASS in CI on commit `57c1ac2`** (isolated PostgreSQL service; no DB-writing test was run against the personal `reachloom` database). No dependencies added; no VengeanceUI/shadcn/animation work (deferred to the premium-UI sprint by decision). Screenshots/E2E evidence still predate the P0 changes — regeneration requires an isolated database (pending user decision, see Blockers).
+
 ## Blockers / unresolved inputs
 
 - Methodology Google Doc has not been created or shared yet; the ready-to-paste draft is [docs/METHODOLOGY_DOC_DRAFT.md](./docs/METHODOLOGY_DOC_DRAFT.md) (all nine headings verified verbatim and in order against the assignment PDF).
 - Tally form has not been submitted; the user's own test-delivery address and hours spent are not configured (`hours` remains UNVERIFIED; the user must supply it).
 - Mapped walkthrough is restricted (US-resident signup) and unverified; documented in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
 - Hosted deployment is not done; the brief allows a GitHub link instead.
+- UI screenshots/E2E evidence predate the P0 sprint; regeneration needs an isolated scratch database (creating one requires explicit user approval/action — agents are not authorized to create databases), or deferral to after submission.
 - Local Ollama is available (`llama3.2:1b`) but optional; the app works without it.
 
 ## Hours log

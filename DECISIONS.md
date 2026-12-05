@@ -61,7 +61,7 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 - **Chosen:** (a) for the application; `pypdf`/`pdftotext` only as local development verification tools. (c) rejected by REQ-11.
 - **Rationale:** no Python requirement at runtime; open-source; text-only extraction avoids storing the original CV.
 - **Trade-offs:** scanned/image PDFs need OCR, which is out of scope; manual text entry is the fallback.
-- **Status:** PROPOSED until the `pdfjs-dist`/unpdf license file is inspected; user approved the approach on 2026-12-05. Mandatory license check before install; see [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md).
+- **Status:** ACCEPTED (user approval 2026-12-05). `pdfjs-dist` 6.5.438 license inspected (Apache-2.0) before install; see [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md) and `NOTICE`. P0 sprint: extraction now preserves `hasEOL` line boundaries.
 
 ## ADR-007 — No "verified" label from syntax or MX checks
 
@@ -125,7 +125,7 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 - **Context:** UI/UX is brownie points; speed matters.
 - **Chosen:** use a small set of primitives (Button, Card, Input, Badge, Dialog, Table/Skeleton) where they save time; custom components for ranking, evidence and draft review.
 - **Rationale:** avoids setup overhead while giving a coherent look.
-- **Status:** PROPOSED; license verification still required before install.
+- **Status:** REJECTED for this deadline scope (2026-12-06 P0 sprint decision): no shadcn/ui components were installed; `frontend/src/components/ui.tsx` contains hand-rolled primitives instead. Revisit only in the later premium-UI sprint with deliberate dependency approval.
 
 ---
 

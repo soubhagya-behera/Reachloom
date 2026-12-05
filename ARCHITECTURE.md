@@ -1,6 +1,6 @@
-# ARCHITECTURE.md — system architecture (proposed)
+# ARCHITECTURE.md — system architecture (implemented)
 
-All components below are **proposed**. See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for what exists.
+All components below are **implemented** as of the 2026-12-06 P0 correction sprint, with one documented deviation: there is no separate repository layer (services call Prisma directly; see Components). See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for verified evidence.
 
 ## Terminology
 
@@ -36,7 +36,7 @@ Boundaries:
 - The browser never talks to PostgreSQL, Ollama or SMTP directly.
 - Only the API writes to the database; only services contain business rules.
 - Controllers parse validated input and call exactly one service method.
-- Repositories are the only Prisma consumers.
+- Services are the Prisma consumers. A separate repository layer was specified in earlier drafts but not built in the deadline scope — recorded as known debt, not claimed as implemented.
 - The seed pipeline is an operator script, not an HTTP endpoint.
 
 ## Components
@@ -45,8 +45,7 @@ Boundaries:
 | --- | --- | --- |
 | `frontend/` React SPA | Render five workflow screens, hold form state, call API via TanStack Query | Contain matching logic, call Ollama/SMTP, trust client-side validation alone |
 | Express routes | Parse Zod-validated requests, call services, map errors | Access Prisma directly, contain business rules |
-| Services | Profile facts, deterministic ranking, draft composition, outreach state | Fetch arbitrary URLs, send to arbitrary recipients |
-| Repositories | Prisma CRUD and queries | Implement scoring or email rules |
+| Services | Profile facts, deterministic ranking, draft composition, outreach state; the only Prisma consumers | Fetch arbitrary URLs, send to arbitrary recipients |
 | PDF extraction adapter | Extract plain text from validated uploads | Retain the original CV, trust filenames |
 | AI adapter (Ollama) | Optional structured extraction/phrasing | Invent facts, change deterministic scores, be a hard dependency |
 | Mailer (Nodemailer) | One test send to the configured owner address | Send to founders, bulk send, enable itself by default |
@@ -61,21 +60,17 @@ sequenceDiagram
     participant API as Express route
     participant S as Matching service
     participant R as Repository
-    participant A as Ollama adapter (optional)
+    participant A as Ollama adapter (optional, drafts only)
     U->>FE: Open /matches
-    FE->>API: GET /api/matches?profileId=...&limit=20
-    API->>API: Zod parse query + auth check
-    API->>S: rank(profileId, limit)
-    S->>R: load profile facts + candidates + evidence
+    FE->>API: GET /api/matches?limit=20&page=1
+    API->>API: Zod parse query + session scope
+    API->>S: rankFounders(sessionId, limit, page)
+    S->>R: load confirmed profile facts + founders/startups/sources
     R-->>S: facts, candidates, evidence
-    S->>S: deterministic weighted scoring + reasons
-    opt OLLAMA_ENABLED=true and reachable
-        S->>A: polish reason wording (no score changes)
-        A-->>S: structured text, Zod-validated
-    end
-    S-->>API: ranked candidates with reasons
+    S->>S: deterministic weighted scoring + reasons (in memory; GET writes nothing)
+    S-->>API: ranked candidates with reasons (score > 0 only)
     API-->>FE: 200 { items, page, limit, total }
-    FE-->>U: ranked cards with "why recommended"
+    FE-->>U: ranked cards with weighted reasons and evidence links
 ```
 
 ## Data flow

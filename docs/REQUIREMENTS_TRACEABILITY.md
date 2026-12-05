@@ -120,8 +120,23 @@ Full report: [docs/PHASE2_REPORT.md](./PHASE2_REPORT.md).
 | REQ-14/REQ-27/REQ-31 | lint, typecheck, tests and builds pass; no secrets tracked (`git ls-files`) | VERIFIED |
 | REQ-03 | Mapped is publicly inspectable but signup is US-resident-only; no authorized walkthrough confirmed | **UNVERIFIED** |
 | REQ-10/REQ-21 | Email method verified on the sample (2 `source_confirmed` Qubera addresses; limits documented); cost-per-1,000 given as an explicitly illustrative scenario (100–167 hrs ≈ ₹25,000–₹41,667 at an assumed ₹250/hr; ₹0 paid provider); note ready in [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) — Tally submission itself is a user action | **PARTIAL** (pending form submission only) |
-| REQ-16/REQ-20 | Methodology outline exists; the Google Doc itself is not written or shared | **NOT DONE** |
+| REQ-16/REQ-20 | Methodology draft exists with exact headings in order (`docs/METHODOLOGY_DOC_DRAFT.md`, reconciled in the P0 sprint); the Google Doc itself is not yet created/shared | **NOT DONE** (external user action) |
 | REQ-17/REQ-19/REQ-23/REQ-36 | GitHub repository exists; Tally form, Doc link and WhatsApp group are pending user action | **NOT DONE** |
+
+## P0 correction sprint evidence (2026-12-06, branch `feat/pre-submission-audit`, PR #3)
+
+Independent-audit findings fixed and verified; the full backend suite runs in CI against an isolated PostgreSQL service (never the personal dev database).
+
+| Finding | Fix | Test evidence |
+| --- | --- | --- |
+| PDF extraction dropped education/experience on real CVs (page text joined into one line) | Preserve pdfjs `hasEOL` line boundaries; strip emails/URLs/phones from retained labels; per-fact confidence passthrough | `backend/tests/extraction.test.ts` (6 tests incl. full PDF→facts pipeline + PII stripping); diagnostic on the real CV: education 0→1, experience 0→7, skills 14, interests 0 (counts only) |
+| Manual profile could not enter education/experience | Four-category manual form + sample-profile prefill | `frontend/src/pages/ProfilePage.tsx`; API kinds already supported (`contracts.ts`) |
+| Shared-skill factor never fired on real seed; generic token collisions; UUID tie-break; zero-score "recommendations"; GET /matches wrote DB, no pagination/total, no founder fields | Phrase-aware signal vocabulary from sourced text, stopword/generic exclusions, institution-gated education, name tie-break, confirmed-facts-only, read-only live ranking with pagination + enriched payload + evidence links | `backend/tests/matching-seed.test.ts` (venture capital, BFSI, product-manager alias, IIT, generic-collision guards, tie-break); `matching.test.ts` |
+| Draft claimed overlap unconditionally, tautological bio, headline signature, lowercased skills, regeneration overwrote edits | Overlap sentence from actual match reasons (omitted when none), experience over meta-bio, `Best regards` sign-off, original-case labels, idempotent generate (`existingDraft`) | `backend/tests/draft.test.ts` (pure `buildDraftBody` honesty cases) |
+| Unsaved edits could be test-sent silently; timeline unattributable | Dirty indicator + Test send disabled until saved; evidence panel; timeline shows founder/startup/note; status summary + next-action hint | `frontend/src/pages/OutreachPage.tsx`, `FounderPage.tsx` grounding list; session isolation unchanged (`security.test.ts`, CI) |
+| Stale docs (test counts, repository layer, shadcn, proposed-contract wording) | Reconciled README/ARCHITECTURE/API_CONTRACT/DATA_MODEL/AI_STRATEGY/UX_SPEC/TEST_STRATEGY/methodology draft | This section + `PROJECT_STATUS.md` P0 entry |
+
+Remaining known gaps: actual SMTP delivery is mock-tested only (never delivered); `Founder.background` unpopulated in seed (0/26, UI hides row); UI screenshots/E2E still predate the P0 changes and must be regenerated against an isolated database before submission; overview dashboard is next sprint by decision.
 
 ## Deferred scope
 

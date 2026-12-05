@@ -32,7 +32,8 @@ Status legend: **READY** = artifact finished and verified · **DRAFT READY** = c
 - [ ] Joined the Proofr applicants WhatsApp group for updates (REQ-36).
 - [x] Actual startup/founder counts recorded: 15 startups, 26 founders, 16 sources, 2 source-confirmed email candidates (Qubera founders only).
 - [x] Cost-per-1,000 founders: illustrative scenario with explicit assumptions (minutes/hourly rate are assumptions, not measurements; no paid provider used) ([DATA_SOURCING.md](./DATA_SOURCING.md#5-cost-methodology-per-1000-founders-measured-inputs)).
-- [x] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md) (all pass).
+- [x] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md) (all pass; DB-writing integration tests run in CI against isolated PostgreSQL only).
+- [ ] Regenerate UI screenshots + E2E evidence after the P0 correction sprint (requires an isolated database; current screenshots predate the matching/draft changes).
 - [x] README setup steps verified practically: `npm install` (both packages), env files, `prisma generate`, `migrate deploy` (no pending), idempotent seed (15/26/16/2), backend health `dbConnected:true`, frontend served on 5173. CI additionally performs a clean install + migrate + seed + test + build.
 - [x] Repository visibility verified: `PUBLIC` (`https://github.com/soubhagya-behera/Reachloom`).
 - [ ] Submission completed before the deadline, with buffer for link failures.

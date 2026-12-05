@@ -1,6 +1,6 @@
 # DATA_SOURCING.md — startup discovery, founder evidence and email methodology
 
-All figures below are targets or formulas, **not** verified counts or prices. Actual counts, sources and measured costs must be filled in from the real sample before submission. See [REQ-09/REQ-10/REQ-21](./docs/REQUIREMENTS_TRACEABILITY.md).
+Counts below are the verified sample (15 startups / 26 founders / 16 sources / 2 source-confirmed email candidates, seed-tested). The only unverified inputs are the time measurements in §5, explicitly labelled as such. See [REQ-09/REQ-10/REQ-21](./docs/REQUIREMENTS_TRACEABILITY.md).
 
 ## 1. Selection principle
 

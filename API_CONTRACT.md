@@ -45,7 +45,7 @@ Routes marked IMPLEMENTED were verified on 2026-12-05; new routes are labelled P
 ### `GET /health`
 
 ```json
-{ "status": "ok", "aiMode": "deterministic", "mailEnabled": false, "startedAt": "2026-12-06T08:00:00.000Z" }
+{ "status": "ok", "aiMode": "deterministic", "mailEnabled": false, "dbConnected": true, "startedAt": "2026-12-06T08:00:00.000Z" }
 ```
 
 ### `POST /profile`
@@ -89,22 +89,25 @@ Validation: `headline` 1–160 chars; `location` optional ≤120; `summary` ≤2
 
 Validation: extension `.pdf`; MIME `application/pdf`; size 1 byte–5 MB; magic bytes `%PDF`; filename is never used as data or as a storage path; file parsed in memory or a short-lived temp file deleted in `finally`.
 
-Response `201`:
+Response `201` (implementation shape): the created profile with its proposed facts, each retaining the extractor's confidence; PDF line boundaries are preserved via pdfjs `hasEOL`, and emails/URLs/phone numbers are stripped from retained fact labels:
 
 ```json
 {
-  "extracted": {
-    "education": [{ "label": "B.Tech, Computer Science", "confidence": 0.7 }],
-    "experience": [{ "label": "Frontend intern", "confidence": 0.6 }],
-    "skills": [{ "label": "TypeScript", "confidence": 0.8 }],
-    "interests": []
+  "profile": {
+    "id": "uuid",
+    "headline": "Resume background",
+    "source": "resume",
+    "facts": [
+      { "id": "uuid", "kind": "education", "label": "B.Tech, Computer Science", "confidence": 0.6, "confirmed": false },
+      { "id": "uuid", "kind": "skill", "label": "typescript", "confidence": 0.8, "confirmed": false }
+    ]
   },
-  "warnings": ["Scanned pages may need manual entry"],
+  "extractedFrom": "resume",
   "retainedFile": false
 }
 ```
 
-All extracted items are **proposed facts** until the user confirms them in the UI; a low-confidence item is never asserted as truth.
+All extracted items are **proposed facts** until the user confirms them in the UI; a low-confidence item is never asserted as truth. Ranking uses confirmed facts only.
 
 ### `GET /startups?search=ai&sector=consumer&page=1&limit=20`
 
@@ -151,13 +154,15 @@ All extracted items are **proposed facts** until the user confirms them in the U
     }
   ],
   "emailCandidates": [
-    { "id": "uuid", "email": "name@example.in", "status": "pattern_inferred", "confidence": 0.4 }
+    { "id": "uuid", "email": "name@example.in", "status": "source_confirmed", "confidence": 1 }
   ],
   "emailNote": "Source-backed only. Not mailbox-verified; syntax and MX checks do not prove deliverability."
 }
 ```
 
-### `GET /matches?profileId=uuid&limit=20&page=1`
+### `GET /matches?limit=20&page=1`
+
+Read-only: computes the ranking in memory from the session's latest profile **confirmed** facts and writes nothing to the database. Only founders with score > 0 are returned (zero-overlap founders remain browsable in `GET /startups`). Ties break by score desc, founder name asc, founder id asc.
 
 ```json
 {
@@ -166,24 +171,29 @@ All extracted items are **proposed facts** until the user confirms them in the U
       "founderId": "uuid",
       "founderName": "Public Founder Name",
       "role": "Co-founder & CEO",
+      "startupId": "uuid",
       "startupName": "Example Startup",
       "sector": "consumer AI",
-      "score": 0.78,
+      "stage": "seed",
+      "location": "Bengaluru",
+      "score": 0.55,
       "reasons": [
         {
           "factor": "shared_skill",
-          "label": "TypeScript overlap",
+          "label": "Shared skill: Venture capital",
           "weight": 0.3,
-          "evidenceId": "uuid"
+          "evidenceId": "uuid",
+          "evidence": { "id": "uuid", "title": "About page", "url": "https://example.in/about" }
         },
         {
           "factor": "sector_interest",
-          "label": "Interest in consumer AI matches startup sector",
+          "label": "Your interest in consumer matches Example Startup",
           "weight": 0.25,
-          "evidenceId": "uuid"
+          "evidenceId": "uuid",
+          "evidence": { "id": "uuid", "title": "About page", "url": "https://example.in/about" }
         }
       ],
-      "explanation": "Recommended because of shared skills and sector interest."
+      "explanation": "Recommended because shared skill: Venture capital; ..."
     }
   ],
   "page": 1,
@@ -192,11 +202,13 @@ All extracted items are **proposed facts** until the user confirms them in the U
 }
 ```
 
-Score is deterministic, in `[0,1]`, and fully explained by `reasons`. Weights are defined in [AI_STRATEGY.md](./AI_STRATEGY.md). `explanation` wording may be templated or Ollama-polished, but never adds new facts.
+`GET /matches/:founderId/explanation` recomputes the same breakdown live for one founder (no prior `/matches` call required). Score is deterministic, in `[0,1]`, and fully explained by `reasons`; weights are defined in [AI_STRATEGY.md](./AI_STRATEGY.md). Ollama never changes scores or reasons.
 
 ### `POST /drafts/generate`
 
 Request: `{ "founderId": "uuid", "tone": "concise" }`; `tone` enum `concise|warm|direct`, default `concise`.
+
+The opening overlap sentence is built from the founder's actual match reasons; with no genuine overlap the template makes no overlap claim. If a draft already exists for this profile+founder, the stored draft is returned unchanged with `existingDraft: true` — regeneration never silently overwrites user edits.
 
 Response `201`:
 
@@ -205,10 +217,16 @@ Response `201`:
   "id": "uuid",
   "founderId": "uuid",
   "subject": "Re: building in consumer AI",
-  "body": "Hi ..., I noticed ... (sourced from ...). I ...\n\n...",
-  "grounding": [{ "claim": "...", "evidenceId": "uuid" }],
+  "body": "Hi ... A shared thread stood out: shared skill: Venture capital. ... Best regards",
+  "grounding": [
+    { "claim": "Example Startup description", "evidenceId": "uuid" },
+    { "claim": "Public Founder Name role and background", "evidenceId": "uuid" },
+    { "claim": "Your confirmed profile facts (headline, skills and interests)", "evidenceId": null },
+    { "claim": "Match reason: Shared skill: Venture capital", "evidenceId": "uuid" }
+  ],
   "status": "drafted",
-  "mode": "template"
+  "mode": "template",
+  "existingDraft": false
 }
 ```
 

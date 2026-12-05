@@ -1,6 +1,6 @@
-# DATA_MODEL.md — proposed data model
+# DATA_MODEL.md — implemented data model
 
-All entities below are **proposed** and updated with the 2026-12-05 approvals. Implementation requires a Prisma migration; no SQL file edits. Public startup/founder/evidence data is read-only sample data; user-specific data is scoped to an anonymous demo session ([ADR-019](./DECISIONS.md#adr-019--isolated-anonymous-demo-sessions)).
+The entities below are **implemented** in `backend/prisma/schema.prisma` with the `20261205000000_init` migration (no hand-edited SQL). Public startup/founder/evidence data is read-only sample data; user-specific data is scoped to an anonymous demo session ([ADR-019](./DECISIONS.md#adr-019--isolated-anonymous-demo-sessions)). Two P0-sprint notes: `MatchRanking`/`MatchReason` tables are retained but the implemented `GET /matches` computes rankings live and writes nothing (see below), and `Founder.background` exists in schema/API/UI but is currently unpopulated in the seed (0/26) — the UI hides the row when null.
 
 ## ER overview
 
@@ -61,7 +61,7 @@ Single-user demo: one active profile at a time; queries use the latest profile u
 | `sourceId` | UUID FK → EvidenceSource? | Only for sourced facts, not CV text |
 | `createdAt` | DateTime | |
 
-Index: `(profileId, kind)`. Constraint: unique `(profileId, kind, lower(label))` to avoid duplicates (Prisma: normalize label to lowercase before write).
+Index: `(profileId, kind)`. Constraint: unique `(profileId, kind, label)` in the database (case-sensitive). Labels are stored trimmed with **original capitalization preserved** for display; case-insensitive de-duplication is enforced in `profileService` (in-memory key on create, insensitive pre-check on add/update). Extractor confidence is stored per fact.
 
 ### `Startup`
 
@@ -135,7 +135,7 @@ Constraint: unique `(founderId, email)`. Index: `status`. See [DATA_SOURCING.md]
 | `algorithmVersion` | String(40) | e.g. `deterministic-v1` |
 | `computedAt` | DateTime | |
 
-Constraint: unique `(profileId, founderId, algorithmVersion)`. Indexes: `(profileId, score desc)`, `computedAt`. Rankings are recomputable and disposable.
+Constraint: unique `(profileId, founderId, algorithmVersion)`. Indexes: `(profileId, score desc)`, `computedAt`. Rankings are recomputable and disposable. **Implementation note (P0 sprint):** `GET /matches` no longer persists rankings — it recomputes live from confirmed facts and returns score > 0 results with pagination. These tables remain for compatibility/future persistence and are not written by any current route.
 
 ### `MatchReason`
 
