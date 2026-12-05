@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feat/**]
   pull_request:
-    branches: [main]
+    branches: [main, feat/**]
 
 jobs:
   foundation:
@@ -43,11 +43,11 @@ jobs:
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Test
-        run: npm test
       - name: Apply migrations
         run: npm --prefix backend run prisma:migrate
       - name: Seed dataset
         run: npm --prefix backend run db:seed
+      - name: Test
+        run: npm test
       - name: Build
         run: npm run build
