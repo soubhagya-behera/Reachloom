@@ -10,9 +10,22 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   OLLAMA_ENABLED: z.enum(['true', 'false']).default('false'),
   OLLAMA_BASE_URL: z.string().default('http://127.0.0.1:11434'),
+  OLLAMA_MODEL: z.string().default(''),
   OLLAMA_TIMEOUT_MS: z.coerce.number().int().positive().default(4000),
   SMTP_ENABLED: z.enum(['true', 'false']).default('false'),
   TEST_RECIPIENT_EMAIL: z.string().email().optional(),
+}).superRefine((value, ctx) => {
+  if (value.OLLAMA_ENABLED !== 'true') return;
+  let host: string;
+  try {
+    host = new URL(value.OLLAMA_BASE_URL).hostname;
+  } catch {
+    ctx.addIssue({ code: 'custom', path: ['OLLAMA_BASE_URL'], message: 'Must be a valid URL' });
+    return;
+  }
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) {
+    ctx.addIssue({ code: 'custom', path: ['OLLAMA_BASE_URL'], message: 'Ollama must run on a loopback address' });
+  }
 });
 
 export const env = envSchema.parse(process.env);

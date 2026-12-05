@@ -7,6 +7,7 @@
       "websiteUrl": "https://revrag.ai",
       "sector": "fintech AI",
       "stage": "seed",
+      "location": "Bengaluru",
       "description": "Builds AI agents for Indian BFSI apps that guide, explain and act inside financial products.",
       "source": {
         "type": "official_website",
@@ -47,6 +48,7 @@
       "name": "Qubera",
       "websiteUrl": "https://qubera.club",
       "sector": "personal finance",
+      "location": "Bengaluru",
       "description": "A personal-finance companion that reads a user's money and gives a clear call without commissions or upsell.",
       "source": {
         "type": "official_website",
@@ -118,7 +120,6 @@
       "sector": "consumer AI",
       "description": "A house of consumer apps from Bharat for Bharat, including Crafto AI and Sundar AI.",
       "location": "Bengaluru",
-      "stage": "growth",
       "source": {
         "type": "official_website",
         "title": "About Primetrace | Primetrace Tech Blogs",
@@ -171,14 +172,14 @@
         },
         {
           "name": "Amit Chahal",
-          "role": "Co-founder",
-          "bio": "Co-founder of Sign3; previously building Zupee with Arvinder Singla.",
+          "role": "Co-founder & Chief Data Officer",
+          "bio": "NIT Kurukshetra; over a decade in ML and data science at Flipkart, Goldman Sachs and Zupee.",
           "source": {
             "type": "official_website",
             "title": "About Sign3",
             "url": "https://sign3.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Arvinder Singla & Amit Chahal, co-founders of Sign3."
+            "snippet": "Amit Chahal — Co-founder & Chief Data Officer; NIT Kurukshetra; Flipkart, Goldman Sachs, Zupee."
           }
         }
       ]
@@ -187,6 +188,7 @@
       "name": "VakMithra AI",
       "websiteUrl": "https://www.vakmithra.com",
       "sector": "voice AI",
+      "location": "Bengaluru",
       "description": "Voice AI built from the ground up for Indian languages, accents and business workflows.",
       "source": {
         "type": "official_website",
@@ -226,6 +228,7 @@
       "name": "Naari Sutra",
       "websiteUrl": "https://naarisutra.in",
       "sector": "consumer AI",
+      "location": "Ranchi",
       "description": "AI-powered products that remove everyday decision fatigue for women and households.",
       "source": {
         "type": "official_website",
@@ -266,6 +269,7 @@
       "name": "Vaanik",
       "websiteUrl": "https://vaanik.ai",
       "sector": "AI agents",
+      "location": "Noida",
       "description": "Builds and runs AI agents for Indian businesses across calls, WhatsApp, Instagram and websites.",
       "source": {
         "type": "official_website",
@@ -374,6 +378,7 @@
       "name": "Board Infinity",
       "websiteUrl": "https://www.boardinfinity.com",
       "sector": "career tech",
+      "location": "Navi Mumbai",
       "description": "A career-first learning and development ecosystem for higher education, with the InfyLearn SaaS suite.",
       "source": {
         "type": "official_website",
@@ -523,6 +528,7 @@
       "name": "VidyaShift",
       "websiteUrl": "https://www.vidyashift.com",
       "sector": "learning to employment",
+      "location": "Mumbai",
       "description": "An AI-native learning-to-employment company connecting what people learn with what they can do.",
       "source": {
         "type": "official_website",

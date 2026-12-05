@@ -1,56 +1,71 @@
-import { useQuery } from '@tanstack/react-query';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { fetchHealth } from './lib/api';
+import { useState } from 'react';
+import { Activity, Building2, ListOrdered, Mail, Menu, Sparkles, UserRound, X } from 'lucide-react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { ProfilePage } from './pages/ProfilePage';
+import { DiscoverPage } from './pages/DiscoverPage';
+import { MatchesPage } from './pages/MatchesPage';
+import { FounderPage } from './pages/FounderPage';
+import { OutreachPage } from './pages/OutreachPage';
 
-function Home() {
-  const health = useQuery({ queryKey: ['health'], queryFn: fetchHealth, retry: false });
+const NAV = [
+  { to: '/profile', label: 'Background', icon: UserRound },
+  { to: '/discover', label: 'Discover', icon: Building2 },
+  { to: '/matches', label: 'Matches', icon: ListOrdered },
+  { to: '/outreach', label: 'Outreach', icon: Mail },
+];
+
+function Shell() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const current = NAV.find((item) => location.pathname.startsWith(item.to))?.label ?? 'Overview';
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-3xl font-semibold">Reachloom</h1>
-      <p className="mt-2 text-slate-600">
-        Founder discovery foundation. Full workflow arrives in later phases.
-      </p>
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4" aria-live="polite">
-        <h2 className="font-medium">Backend health</h2>
-        {health.isPending && <p className="text-slate-500">Checking…</p>}
-        {health.isError && <p className="text-red-600">Backend unavailable: {health.error.message}</p>}
-        {health.isSuccess && (
-          <ul className="mt-2 text-sm text-slate-700">
-            <li>status: {health.data.status}</li>
-            <li>ai mode: {health.data.aiMode}</li>
-            <li>database connected: {String(health.data.dbConnected)}</li>
-            <li>mail enabled: {String(health.data.mailEnabled)}</li>
-          </ul>
-        )}
-      </section>
-      <nav className="mt-6 flex gap-4 text-sm text-indigo-700 underline">
-        <Link to="/">Home</Link>
-        <Link to="/foundation">Foundation notes</Link>
-      </nav>
-    </main>
-  );
-}
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <Link to="/profile" className="flex items-center gap-2 font-semibold"><Sparkles className="text-indigo-600" size={18} /> Reachloom</Link>
+        <button onClick={() => setOpen(!open)} aria-label="Toggle navigation"><Menu size={20} /></button>
+      </header>
 
-function Foundation() {
-  return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-semibold">Foundation</h1>
-      <p className="mt-2 text-slate-600">
-        Phase 1 establishes the monorepo, contracts, database and CI. The discovery workflow is
-        intentionally not implemented yet.
-      </p>
-    </main>
+      <div className="flex">
+        <aside className={`${open ? 'block' : 'hidden'} w-64 shrink-0 border-r border-slate-200 bg-white p-5 lg:sticky lg:top-0 lg:block lg:h-screen`}>
+          <div className="flex items-center justify-between">
+            <Link to="/profile" className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="text-indigo-600" size={20} /> Reachloom</Link>
+            <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={18} /></button>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">Founder discovery, explained.</p>
+          <nav className="mt-8 space-y-1" aria-label="Main navigation">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${isActive ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}>
+                <Icon size={18} /> {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-8 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <Activity size={16} className="mb-1 text-teal-600" />
+            Preview-only by default. No founder is ever emailed during this assignment.
+          </div>
+        </aside>
+
+        <main className="min-w-0 flex-1 p-5 lg:p-8">
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-6 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-400">
+              Reachloom <span>/</span> <span className="text-slate-600">{current}</span>
+            </div>
+            <Routes>
+              <Route path="/" element={<ProfilePage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/discover" element={<DiscoverPage />} />
+              <Route path="/matches" element={<MatchesPage />} />
+              <Route path="/founders/:founderId" element={<FounderPage />} />
+              <Route path="/outreach" element={<OutreachPage />} />
+            </Routes>
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/foundation" element={<Foundation />} />
-      </Routes>
-    </BrowserRouter>
-  );
+  return <Shell />;
 }

@@ -174,7 +174,7 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 
 - **Context:** must work without AI; no blind large model downloads.
 - **Chosen:** inspect existing Ollama installation and machine resources first; optional local inference only; deterministic fallback always available; expose the actual generation mode (`template` / `ollama_polished`) in API and UI.
-- **Status:** ACCEPTED (user approval 2026-12-05); reinforces ADR-005.
+- **Status:** ACCEPTED (user approval 2026-12-05); reinforces ADR-005. Verified locally 2026-12-05: Ollama 0.40.21 with existing `llama3.2:1b`, bounded generation/JSON/rewrite tests passed, invalid/timeout paths fall back to templates; enabled only in the ignored local `.env`, never required by examples, CI or the hosted app.
 
 ## ADR-021 — Fixed stack and no extra runtimes
 

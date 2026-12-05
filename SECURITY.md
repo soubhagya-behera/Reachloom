@@ -1,6 +1,8 @@
 # SECURITY.md — threat model and controls
 
-Scope: proposed design for the isolated anonymous-session demo. See [ARCHITECTURE.md](./ARCHITECTURE.md) and the 2026-12-05 approvals [ADR-016](./DECISIONS.md#adr-016--preview-only-email-default), [ADR-019](./DECISIONS.md#adr-019--isolated-anonymous-demo-sessions), [ADR-022](./DECISIONS.md#adr-022--hosting-targets). No security control below is implemented yet.
+Scope: the isolated anonymous-session demo. See [ARCHITECTURE.md](./ARCHITECTURE.md) and the 2026-12-05 approvals [ADR-016](./DECISIONS.md#adr-016--preview-only-email-default), [ADR-019](./DECISIONS.md#adr-019--isolated-anonymous-demo-sessions), [ADR-022](./DECISIONS.md#adr-022--hosting-targets).
+
+The Status column in the threat table is the Phase 0 design snapshot. Current implemented status, findings and fixes are recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md#security-audit-2026-12-05) (Phase 4 audit).
 
 ## Assets
 

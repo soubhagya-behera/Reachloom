@@ -2,9 +2,9 @@
 
 AI-assisted founder discovery and personalized cold-email drafting for Indian startups.
 
-> **Current status: Phase 0 — specification and engineering baseline only.**
-> No application source code, dependencies, database schema or deployments exist yet.
-> See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for living status and evidence.
+> **Current status: Phase 4 — working product verified end to end.**
+> The backend API, database, and five-screen frontend run locally; deterministic and optional Ollama modes are tested.
+> See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for verified evidence, and [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) for what remains.
 
 ## Objective
 
@@ -15,7 +15,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 - **Requirement IDs and evidence:** [docs/REQUIREMENTS_TRACEABILITY.md](./docs/REQUIREMENTS_TRACEABILITY.md).
 - **Ambiguities:** [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
 
-## Planned features (not implemented)
+## Features
 
 1. Add a background by CV upload or structured manual answers; extract education, past companies, skills and interests.
 2. Discover a curated, source-backed set of Indian startups and founders.
@@ -28,7 +28,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 
 Strong UI/UX is a bonus; a working end-to-end flow is the priority. See [UX_SPEC.md](./UX_SPEC.md).
 
-## Planned stack
+## Stack
 
 | Layer | Choice |
 | --- | --- |
@@ -65,6 +65,8 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 | [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) | Decisions that must not be silently resolved |
 | [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md) | Strict requirement-by-requirement audit; Phase 1 gate status |
 | [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) | Phase 1 evidence, failures and fixes |
+| [docs/PHASE2_REPORT.md](./docs/PHASE2_REPORT.md) | Phase 2 core workflow evidence |
+| [docs/DATASET_VERIFICATION.md](./docs/DATASET_VERIFICATION.md) | Source-by-source dataset audit |
 
 ## Important constraints
 
@@ -74,7 +76,7 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 - Do not copy Mapped or any other proprietary implementation; build Reachloom independently.
 - Respect every source site's terms; no scraping against site rules.
 
-## Setup (Phase 1 foundation)
+## Setup
 
 Prerequisites: Node 24+, npm 11+, PostgreSQL 14+ (local or Neon).
 

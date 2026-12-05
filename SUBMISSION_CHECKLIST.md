@@ -17,23 +17,33 @@ Internal freeze: 2026-12-07, 12:00 PM IST. Nothing below is submitted yet.
 
 ## Quality/evidence checks before submitting
 
-- [ ] **Mandatory:** whole flow runs end to end on the real 12–15-company sample (REQ-24): recorded walkthrough trace; Playwright optional, walkthrough not optional.
-- [ ] Public Mapped homepage/FAQ/product inspection notes, US-resident eligibility restriction documented, and a request for an authorized walkthrough alternative sent to Proofr (REQ-03).
-- [ ] Resume extraction limited to education, past companies, skills and interests; no CV contact details retained.
-- [ ] Founder experience/background fields sourced; no fabricated emails; no `TESTED`/`verified` claim on email evidence.
-- [ ] Dependency license checks recorded in the register and `NOTICE` before install/reuse.
-- [ ] Measured cost-per-1,000 calculation recorded with assumptions and cited inputs.
-- [ ] No email sent to a real founder (REQ-33): preview-only default, optional SMTP, `TEST_RECIPIENT_EMAIL` allowlist evidence; hosted demo cannot send to founders.
-- [ ] No API keys, `.env`, resume or assignment PDF in the repository (REQ-14, REQ-34).
-- [ ] Assignment PDF in `reference/` untouched (byte size and path unchanged).
-- [ ] All nine methodology headings present in the exact required order, including "Beyond the product (brownie points)": [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md).
+- [x] **Mandatory:** whole flow runs end to end on the real sample (REQ-24): recorded walkthrough trace in `docs/evidence/E2E_API_DETERMINISTIC.md`, `docs/evidence/E2E_API_OLLAMA.md` and `docs/evidence/UI_E2E.md` (real resume, 15 companies).
+- [~] Public Mapped homepage/FAQ/product inspection notes and US-resident eligibility restriction documented in [docs/evidence/MAPPED_PUBLIC_INSPECTION.md](./docs/evidence/MAPPED_PUBLIC_INSPECTION.md); **request for an authorized walkthrough alternative to Proofr still pending (user action)** (REQ-03).
+- [x] Resume extraction limited to education, past companies, skills and interests; no CV contact details retained (raw CV text is no longer stored; `backend/tests/extraction.test.ts`).
+- [x] Founder experience/background fields sourced; no fabricated emails; no `TESTED`/`verified` claim on email evidence.
+- [x] Dependency license checks recorded in the register and `NOTICE` before install/reuse.
+- [x] Cost-per-1,000 methodology recorded with measured counts, explicit `TBD` items and formula (no invented price/minutes): see note below and [DATA_SOURCING.md](./DATA_SOURCING.md#5-cost-methodology-per-1000-founders-measured-inputs).
+- [x] No email sent to a real founder (REQ-33): preview-only default, optional SMTP, `TEST_RECIPIENT_EMAIL` allowlist enforced; verified by `backend/tests/workflow.test.ts`.
+- [x] No API keys, `.env`, resume or assignment PDF in the repository (REQ-14, REQ-34); verified with `git ls-files`.
+- [x] Assignment PDF in `reference/` untouched: 131,756 bytes, SHA-256 `0C862B6E42B092F2032B682942CD4C229B07E094213215EBAE301C1E80DFC6C7` (matches Phase 0 record; gitignored, never committed).
+- [x] All nine methodology headings present in the exact required order, including "Beyond the product (brownie points)": [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md); full draft at [docs/METHODOLOGY_DOC_DRAFT.md](./docs/METHODOLOGY_DOC_DRAFT.md).
 - [ ] Joined the Proofr applicants WhatsApp group for updates (REQ-36).
-- [ ] Actual startup/founder counts recorded, not targets or guesses.
-- [ ] Cost-per-1,000 founders computed with verified inputs or explicit TBD items ([DATA_SOURCING.md](./DATA_SOURCING.md#5-cost-methodology-per-1000-founders-measured-inputs)).
-- [ ] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md).
-- [ ] README setup steps tested from a clean state.
-- [ ] Repository visibility and sharing permissions set so reviewers can open links.
+- [x] Actual startup/founder counts recorded: 15 startups, 26 founders, 15 sources, 0 email candidates.
+- [x] Cost-per-1,000 founders: formula, measured counts and explicit `TBD` items recorded (minutes unverified, hourly rate user-supplied, provider prices TBD) ([DATA_SOURCING.md](./DATA_SOURCING.md#5-cost-methodology-per-1000-founders-measured-inputs)).
+- [x] Test, typecheck and lint commands actually run with output recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md) (all pass).
+- [x] README setup steps verified practically on 2026-12-05: `npm install` (both packages), env files, `prisma generate`, `migrate deploy` (no pending), idempotent seed (15/26/15/0), backend health `dbConnected:true`, frontend served on 5173. CI additionally performs a clean install + migrate + seed + test + build.
+- [x] Repository visibility verified: `PUBLIC` (`https://github.com/soubhagya-behera/Reachloom`).
 - [ ] Submission completed before the deadline, with buffer for link failures.
+
+## Database and founder-email note (ready to paste into the Tally form)
+
+> I sourced **15 real Indian startups and 26 founders** by hand (seed-verified counts: 15 startups, 26 founders, 15 evidence sources, **0 stored email candidates**). Sources were the startups' own official about/team pages (for example `https://revrag.ai/about`, `https://qubera.club/team`, `https://rivo.pe/about`), opened and checked individually in [docs/DATASET_VERIFICATION.md](./docs/DATASET_VERIFICATION.md); every startup/founder claim carries a source URL, title, capture date and snippet. No automated bulk scraping and no purchased lists were used, and site terms were respected.
+>
+> **Email discovery:** I only store an address if a public source actually prints it (`source_confirmed` with provenance). I never pattern-guess `first@domain` addresses and never label anything "verified". None of the sources used published founder addresses, so the stored count is honestly **0**.
+>
+> **Verification limits:** syntax checks prove format only; MX checks prove the domain accepts mail, not the mailbox; SMTP probing is unreliable (catch-all domains, greylisting) and can be abusive, so it was not run against founders; a test send to my own configured address only proves my mail path, never a founder's mailbox. Deliverability of any future sourced address would remain unverified until that person actually replies/states otherwise.
+>
+> **Cost per 1,000 founders:** `cost_per_1000 = (manual_minutes_per_founder × 1000/60 × hourly_rate) + (verification_units × verified_unit_price) + (smtp_test_messages × verified_provider_price) + (infrastructure_units × verified_infrastructure_price)`. Measured inputs are the sample counts above (15 companies, 26 founders). Operator minutes were **not** timed (**unverified/TBD**), hourly rate is **user-supplied TBD**, the public-source-only path uses **zero** paid verification units and near-zero cash cost, and no paid provider price is claimed (TBD until checked on a pricing page with URL). I therefore do not report an invented per-1,000 number; operator time is the dominant cost of this approach.
 
 ## Optional deployment path
 

@@ -7,5 +7,97 @@ export const healthSchema = z.object({
   dbConnected: z.boolean(),
   startedAt: z.string(),
 });
-
 export type HealthResponse = z.infer<typeof healthSchema>;
+
+export type FactKind = 'education' | 'experience' | 'skill' | 'interest';
+
+export interface ProfileFact {
+  id: string;
+  kind: FactKind;
+  label: string;
+  detail: string | null;
+  confidence: number;
+  confirmed: boolean;
+}
+
+export interface Profile {
+  id: string;
+  headline: string;
+  location: string | null;
+  summary: string | null;
+  source: 'manual' | 'resume' | 'mixed';
+  facts: ProfileFact[];
+}
+
+export interface Evidence {
+  id: string;
+  type: string;
+  title: string;
+  url: string;
+  capturedAt: string;
+  snippet: string | null;
+}
+
+export interface FounderSummary {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface StartupSummary {
+  id: string;
+  name: string;
+  sector: string;
+  stage: string | null;
+  location: string | null;
+  description: string;
+  founders: FounderSummary[];
+  source: Evidence | null;
+}
+
+export interface FounderDetail {
+  id: string;
+  name: string;
+  role: string;
+  bio: string | null;
+  experience: string | null;
+  background: string | null;
+  startup: StartupSummary;
+  source: Evidence | null;
+  emails: unknown[];
+  emailNote: string;
+}
+
+export interface MatchReason {
+  factor: string;
+  label: string;
+  weight: number;
+  evidenceId: string | null;
+}
+
+export interface MatchItem {
+  founderId: string;
+  score: number;
+  reasons: MatchReason[];
+  explanation: string;
+}
+
+export interface Draft {
+  id: string;
+  founderId: string;
+  subject: string;
+  body: string;
+  version: number;
+  mode: 'template' | 'ollama_polished';
+  status: 'drafted' | 'test_sent' | 'contacted' | 'replied' | 'follow_up';
+  founder?: FounderSummary & { startup?: { name: string; sector: string } };
+  grounding?: { claim: string; evidenceId: string | null }[];
+}
+
+export interface OutreachEvent {
+  id: string;
+  founderId: string;
+  type: Draft['status'];
+  occurredAt: string;
+  note: string | null;
+}

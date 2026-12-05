@@ -1,6 +1,6 @@
 # API_CONTRACT.md — planned REST contract
 
-Every route below is **PROPOSED** until implemented and marked IMPLEMENTED with a date in the same table. All paths are prefixed with `/api`.
+Routes marked IMPLEMENTED were verified on 2026-12-05; new routes are labelled PROPOSED until implemented. All paths are prefixed with `/api`.
 
 ## Conventions
 
@@ -11,7 +11,7 @@ Every route below is **PROPOSED** until implemented and marked IMPLEMENTED with 
 - Pagination query: `page` (default 1, min 1), `limit` (default 20, max 100).
 - Paginated response: `{ "items": [...], "page": 1, "limit": 20, "total": 42 }`.
 - Error shape: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...], "requestId": "uuid" } }`.
-- Mutating routes require `Authorization: Bearer <ADMIN_TOKEN>` when deployed with `ADMIN_TOKEN` set ([ADR-009](./DECISIONS.md#adr-009--single-user-demo-no-production-authentication)). Local default is no auth.
+- User-owned routes are authenticated by the anonymous demo session cookie (no accounts, no bearer token) ([ADR-009](./DECISIONS.md#adr-009--single-user-demo-no-production-authentication)).
 - No route sends to arbitrary recipients; preview is the default and the only actual-send route checks `TEST_RECIPIENT_EMAIL`.
 - User-owned routes are scoped by the anonymous demo session cookie (`HttpOnly`, `SameSite`); public seed routes are read-only.
 
@@ -19,25 +19,26 @@ Every route below is **PROPOSED** until implemented and marked IMPLEMENTED with 
 
 | Status | Method | Path | Purpose |
 | --- | --- | --- | --- |
-| PROPOSED | GET | `/health` | Liveness and config summary (no secrets) |
-| PROPOSED | GET | `/profile` | Current user profile with facts |
-| PROPOSED | POST | `/profile` | Create profile from manual answers |
-| PROPOSED | PATCH | `/profile` | Update profile fields |
-| PROPOSED | POST | `/profile/resume` | Upload PDF, extract facts, do not retain file |
-| PROPOSED | PATCH | `/profile/facts/:factId` | Correct or confirm an extracted fact |
-| PROPOSED | DELETE | `/profile/facts/:factId` | Remove an incorrect fact |
-| PROPOSED | GET | `/startups` | Search/paginate curated startups |
-| PROPOSED | GET | `/startups/:startupId` | Startup detail with founders |
-| PROPOSED | GET | `/founders/:founderId` | Founder profile with evidence |
-| PROPOSED | GET | `/matches` | Ranked founders with reasons |
-| PROPOSED | GET | `/matches/:founderId/explanation` | Full reason breakdown for one founder |
-| PROPOSED | POST | `/drafts/generate` | Create a draft for one founder |
-| PROPOSED | GET | `/drafts` | List drafts with state |
-| PROPOSED | GET | `/drafts/:draftId` | Draft detail |
-| PROPOSED | PATCH | `/drafts/:draftId` | Edit subject/body (user review step) |
-| PROPOSED | POST | `/drafts/:draftId/test-send` | Preview by default; actual send only to `TEST_RECIPIENT_EMAIL` |
-| PROPOSED | GET | `/outreach/events` | Timeline of outreach events |
-| PROPOSED | PATCH | `/outreach/:founderId/state` | Set contacted/replied/follow_up state |
+| IMPLEMENTED 2026-12-05 | GET | `/health` | Liveness and config summary (no secrets) |
+| IMPLEMENTED 2026-12-05 | GET | `/profile` | Current user profile with facts |
+| IMPLEMENTED 2026-12-05 | POST | `/profile` | Create profile from manual answers |
+| PROPOSED | PATCH | `/profile` | Update profile fields (not implemented; facts are edited individually) |
+| IMPLEMENTED 2026-12-05 | POST | `/profile/facts` | Add a confirmed fact |
+| IMPLEMENTED 2026-12-05 | POST | `/profile/resume` | Upload PDF, extract facts, do not retain file |
+| IMPLEMENTED 2026-12-05 | PATCH | `/profile/facts/:factId` | Correct or confirm an extracted fact |
+| IMPLEMENTED 2026-12-05 | DELETE | `/profile/facts/:factId` | Remove an incorrect fact |
+| IMPLEMENTED 2026-12-05 | GET | `/startups` | Search/paginate curated startups |
+| IMPLEMENTED 2026-12-05 | GET | `/startups/:startupId` | Startup detail with founders |
+| IMPLEMENTED 2026-12-05 | GET | `/founders/:founderId` | Founder profile with evidence |
+| IMPLEMENTED 2026-12-05 | GET | `/matches` | Ranked founders with reasons |
+| IMPLEMENTED 2026-12-05 | GET | `/matches/:founderId/explanation` | Full reason breakdown for one founder |
+| IMPLEMENTED 2026-12-05 | POST | `/drafts/generate` | Create a draft for one founder |
+| IMPLEMENTED 2026-12-05 | GET | `/drafts` | List drafts with state |
+| PROPOSED | GET | `/drafts/:draftId` | Draft detail (not implemented; `GET /drafts` returns all drafts) |
+| IMPLEMENTED 2026-12-05 | PATCH | `/drafts/:draftId` | Edit subject/body (user review step) |
+| IMPLEMENTED 2026-12-05 | POST | `/drafts/:draftId/test-send` | Preview by default; actual send only to `TEST_RECIPIENT_EMAIL` |
+| IMPLEMENTED 2026-12-05 | GET | `/outreach/events` | Timeline of outreach events |
+| IMPLEMENTED 2026-12-05 | PATCH | `/outreach/:founderId/state` | Set contacted/replied/follow_up state |
 
 ## Request/response examples
 
@@ -222,7 +223,7 @@ Response `200`: the updated draft with `version` incremented and `updatedAt`.
 
 Request: `{ "to": "user@example.com" }`. Default behaviour is preview-only (no network send); a real send requires explicit local SMTP opt-in.
 
-- If `SMTP_ENABLED=false` → `403 MAIL_DISABLED` (UI shows the rendered preview instead).
+- If `SMTP_ENABLED=false` or `TEST_RECIPIENT_EMAIL` is unset → `200 { "sent": false, "mode": "preview", "preview": { subject, body } }`; no network call.
 - If `to` does not equal `TEST_RECIPIENT_EMAIL` (case-insensitive) → `403 RECIPIENT_NOT_ALLOWED` before any network call.
 - Otherwise send and append a `test_sent` outreach event; response `200` `{ "sent": true, "to": "user@example.com", "eventId": "uuid" }`.
 - No founder email is accepted by this route.
