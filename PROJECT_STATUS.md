@@ -75,9 +75,16 @@ Script: `docs/evidence/ui-e2e.mjs` (tracked evidence generator; browser via `BRO
 
 Genuine vulnerabilities fixed: cross-session outreach event exposure, unowned outreach writes, raw CV text retention. Added regression tests: `backend/tests/security.test.ts` (4 tests).
 
+## Submission preparation (2026-12-05, on `main`)
+
+- E2E evidence generators relocated from the removed `.tmp/` scratch directory to the tracked existing folder `docs/evidence/` (`e2e-api.mjs`, `ui-e2e.mjs`), with hardcoded machine/personal paths removed (env-only `RESUME_PATH` / `BROWSER_PATH`) and execution instructions in each file header. Committed E2E reports and screenshots are unchanged. `.tmp/` no longer exists.
+- README setup verified practically: installs, env files, `prisma generate`, `migrate deploy`, idempotent seed (15/26/15/0), backend health with `dbConnected:true`, frontend served. CI performs the clean-install equivalent.
+- Ready-to-paste database/founder-email note added to [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md): actual counts 15 startups / 26 founders / 15 sources / 0 email candidates, official-website sourcing, source-backed-only email approach with verification limits, and the cost-per-1,000 formula with explicit `TBD` time/rate/provider inputs.
+- Stacked PRs merged to `main` in order (no force-push): PR #1 `feat/project-foundation` → merge commit `532174f`; PR #2 retargeted `feat/core-product` → `main` → merge commit `7cf4d75`. `main` is now the submission source. No hosting/API purchases were made.
+
 ## Blockers / unresolved inputs
 
-- Methodology Google Doc has not been written or shared (Phase 5).
+- Methodology Google Doc has not been created or shared yet; the ready-to-paste draft is [docs/METHODOLOGY_DOC_DRAFT.md](./docs/METHODOLOGY_DOC_DRAFT.md) (all nine headings verified verbatim and in order against the assignment PDF).
 - Tally form has not been submitted; the user's own test-delivery address and hours spent are not configured (`hours` remains UNVERIFIED; the user must supply it).
 - Mapped walkthrough is restricted (US-resident signup) and unverified; documented in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
 - Hosted deployment is not done; the brief allows a GitHub link instead.
@@ -89,6 +96,7 @@ No reliable timer was used, so hours spent remain **UNVERIFIED**. The user must 
 
 ## Next exact action
 
-1. Finish Phase 5: write the methodology Google Doc using [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md), share it link-visible.
-2. Fill the Tally form (tool/GitHub link, Doc link, database/email note, hours, about-you) before 2026-12-07 18:00 IST.
-3. Optional: deploy frontend/backend if time allows; otherwise submit the GitHub link.
+1. Create the methodology Google Doc from [docs/METHODOLOGY_DOC_DRAFT.md](./docs/METHODOLOGY_DOC_DRAFT.md) and share it "anyone with the link" (user action).
+2. Join the Proofr WhatsApp group for updates (user action).
+3. Submit the Tally form `https://tally.so/r/KplXXz` with: repo link `https://github.com/soubhagya-behera/Reachloom` (tool), the Google Doc link, the ready-to-paste database/email note in [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md), about-you details and the user-supplied **hours spent** — before 2026-12-07 18:00 IST.
+4. Optional: request an authorized Mapped walkthrough from Proofr; deployment is not required (GitHub link is allowed by the brief).
