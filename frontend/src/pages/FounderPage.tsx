@@ -25,7 +25,26 @@ export function FounderPage() {
         <Button onClick={() => generate.mutate()} disabled={generate.isPending}><MailPlus size={16} /> {generate.isPending ? 'Generating…' : 'Generate email draft'}</Button>
       </div>
       {generate.isError && <div className="mt-4"><StateMessage>{generate.error.message}</StateMessage></div>}
-      {generate.isSuccess && <div className="mt-4"><StateMessage tone="empty">Draft created in mode <strong>{generate.data.mode}</strong>. <Link className="underline" to="/outreach">Review it →</Link></StateMessage></div>}
+      {generate.isSuccess && (
+        <div className="mt-4 space-y-2">
+          <StateMessage tone="empty">
+            {generate.data.existingDraft
+              ? <>An existing draft (version {generate.data.version}) is already saved — your edits were kept. </>
+              : <>Draft created in mode <strong>{generate.data.mode}</strong>. </>}
+            <Link className="underline" to="/outreach">Review it →</Link>
+          </StateMessage>
+          {generate.data.grounding && generate.data.grounding.length > 0 && (
+            <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="font-semibold text-slate-700">What this draft is grounded in</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                {generate.data.grounding.map((item, index) => (
+                  <li key={`${item.claim}-${index}`}>{item.claim} — {item.evidenceId ? 'sourced evidence linked' : 'your confirmed profile'}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
@@ -34,7 +53,7 @@ export function FounderPage() {
             <div><dt className="text-xs uppercase text-slate-400">Startup</dt><dd>{data.startup.name} · {data.startup.sector} {data.startup.location && `· ${data.startup.location}`}</dd></div>
             <div><dt className="text-xs uppercase text-slate-400">Bio</dt><dd>{data.bio ?? 'Not sourced'}</dd></div>
             <div><dt className="text-xs uppercase text-slate-400">Experience</dt><dd>{data.experience ?? 'Not sourced'}</dd></div>
-            <div><dt className="text-xs uppercase text-slate-400">Background</dt><dd>{data.background ?? 'Not sourced'}</dd></div>
+            {data.background && <div><dt className="text-xs uppercase text-slate-400">Background</dt><dd>{data.background}</dd></div>}
           </dl>
         </Card>
         <Card>

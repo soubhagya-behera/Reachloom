@@ -105,13 +105,19 @@ export interface Draft {
   version: number;
   mode: 'template' | 'ollama_polished';
   status: 'drafted' | 'test_sent' | 'contacted' | 'replied' | 'follow_up';
-  founder?: FounderSummary & { startup?: { name: string; sector: string } };
+  founder?: FounderSummary & {
+    source?: Evidence | null;
+    startup?: { name: string; sector: string; source?: Evidence | null };
+  };
   grounding?: { claim: string; evidenceId: string | null }[];
+  existingDraft?: boolean;
 }
 
 export interface OutreachEvent {
   id: string;
   founderId: string;
+  founderName: string | null;
+  startupName: string | null;
   type: Draft['status'];
   occurredAt: string;
   note: string | null;

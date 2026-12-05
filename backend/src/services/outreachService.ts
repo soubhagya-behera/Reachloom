@@ -62,10 +62,16 @@ export async function listEvents(sessionId: string, founderId?: string) {
   if (founderId !== undefined && drafts.length === 0) {
     throw new HttpError(404, 'NOT_FOUND', 'No draft for this founder in the current session');
   }
-  return prisma.outreachEvent.findMany({
+  const events = await prisma.outreachEvent.findMany({
     where: { draftId: { in: drafts.map((draft) => draft.id) } },
+    include: { draft: { include: { founder: { include: { startup: true } } } } },
     orderBy: { occurredAt: 'desc' },
   });
+  return events.map((event) => ({
+    ...event,
+    founderName: event.draft?.founder.name ?? null,
+    startupName: event.draft?.founder.startup.name ?? null,
+  }));
 }
 
 export async function setOutreachState(
