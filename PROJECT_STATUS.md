@@ -9,7 +9,7 @@ Deadline: Monday, 2026-12-07, 6:00 PM IST. Internal freeze target: 2026-12-07, 1
 | Phase | Name | Status | Exit criteria |
 | --- | --- | --- | --- |
 | 0 | Specification and documentation baseline | COMPLETE (2026-12-05) | Docs exist, cross-linked, internally consistent; no code added — verified below |
-| 1 | Foundation and curated dataset | AUTHORIZED — NOT STARTED | Repo scripts, config, DB schema/migration, 12–15 sourced startups with provenance, CI, health endpoint |
+| 1 | Foundation and curated dataset | COMPLETE (2026-12-05) | Repo scripts, config, DB schema/migration, 15 sourced startups with provenance, CI, health endpoint — evidence in [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) |
 | 2 | Backend core services and API | NOT STARTED | Profile extraction, matching, drafts, outreach state endpoints tested |
 | 3 | Frontend end-to-end workflow | NOT STARTED | All five reference screens usable against the API |
 | 4 | Integration, security and polish | NOT STARTED | E2E sample run, security checks, UX states, deterministic fallback verified |
@@ -66,8 +66,19 @@ See [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) for the full register.
 - Phase 0: no code tests exist. Verification was document inspection only (commands and outputs above).
 - Planned commands for later phases are listed in [TEST_STRATEGY.md](./TEST_STRATEGY.md); none have been run yet.
 
+## Phase 1 evidence (2026-12-05)
+
+- Monorepo created inside the existing workspace: `frontend/`, `backend/`, `docs/`, `reference/` unchanged.
+- Installed and license-inspected dependencies (NOTICE + register); no Java, Python service or paid AI API.
+- Prisma schema, offline-generated UTF-8 migration and seed applied to local PostgreSQL 18; migration PASS; seed idempotent with **15 startups, 26 founders, 15 official sources, 0 email candidates**.
+- API health tested with real DB connectivity: `dbConnected: true`, `aiMode: deterministic`, `mailEnabled: false`.
+- Frontend dev server independently served HTTP 200; root lint/typecheck/test/build all exit 0 (1 frontend test, 2 backend API tests).
+- Ten failures encountered and fixed are recorded honestly in [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md) §5.
+- Ollama installed locally with existing `llama3.2:1b` model; no download; app works with AI disabled.
+- No PDF, `.env`, resume, credential, `node_modules` or build output staged.
+
 ## Next exact action
 
-1. Documentation updates and Phase 0 validation (in progress at the time of this edit).
-2. Initialize Git locally, commit the documentation baseline as `docs: establish project blueprint and compliance audit`, push to `origin/main`.
-3. Start Phase 1 on `feat/project-foundation`: monorepo, license checks, Prisma schema/migration, 12–15-row curated seed, health endpoint, CI, install/build/lint/typecheck/test evidence.
+1. Commit Phase 1 foundation on `feat/project-foundation` and push the branch (no force push).
+2. Phase 2: implement profile facts service, deterministic ranking with reasons, grounded draft templates with labelled mode, outreach state service, and the remaining PROPOSED API routes, with tests in the same changes.
+3. Phase 3: build the five workflow screens, then run the mandatory real-sample walkthrough before submission.

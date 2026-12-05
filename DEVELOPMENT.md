@@ -31,7 +31,9 @@ Required audit corrections are applied in the relevant docs and enforced as gate
 - **Exit criteria:** every required document exists; requirement IDs stable; links resolve; no implementation artifacts; status updated with actual evidence.
 - **Gate:** user review of [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) before implementation begins. **Gate passed 2026-12-05** with approved decisions and audit corrections recorded in [DECISIONS.md](./DECISIONS.md) and [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md).
 
-### Phase 1 — Foundation + dataset (AUTHORIZED)
+### Phase 1 — Foundation + dataset (COMPLETE 2026-12-05)
+
+Evidence: [docs/PHASE1_REPORT.md](./docs/PHASE1_REPORT.md).
 
 - **Scope:** monorepo directories, TS strict configs, `.gitignore`, env examples with placeholders, Prisma schema + initial migration, seed script, curated 12–15 real Indian startups across multiple sectors with per-fact provenance, Zod contract types, anonymous session scaffolding, `/api/health` with DB connectivity check, CI for lint/typecheck/tests/builds, dependency license inspections.
 - **Depends on:** Phase 0 gate passed; license checks in [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md) before install/reuse.
@@ -41,6 +43,8 @@ Required audit corrections are applied in the relevant docs and enforced as gate
 ### Mandatory acceptance gate (audit correction A-1)
 
 The full workflow on the **real curated sample** must run end to end before submission: background → matches with reasons → founder profile → grounded draft → edit/review → preview (or permitted self-test) → outreach tracking. Playwright automation is optional tooling; a recorded manual walkthrough with the real seed is acceptable evidence, but the walkthrough itself is **mandatory**, not a stretch goal. Evidence must be recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md) and the submission checklist.
+
+Next milestone after this phase: Phase 2 — backend core services (profile facts, deterministic matching, draft generation with template fallback, outreach state) and the remaining PROPOSED API routes.
 
 ### Phase 2 — Backend core
 
