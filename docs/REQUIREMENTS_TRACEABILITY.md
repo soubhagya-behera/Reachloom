@@ -1,0 +1,102 @@
+# docs/REQUIREMENTS_TRACEABILITY.md — requirements → implementation → evidence
+
+Source: `reference/Proofr - Tech Internship Assignment Brief.pdf` (5 pages, read 2026-12-05).
+All implementation locations are **planned paths**; all test evidence is **planned** until commands are run and recorded in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+
+Legend: `[REQ]` assignment requirement · `[REC]` engineering recommendation · `[INF]` inference · `[DEFERRED]` deliberately excluded from the deadline scope.
+
+Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), public Mapped inspection + eligibility note (REQ-03), four-category extraction (REQ-04), sourced founder experience fields (REQ-06), source-backed emails with no `TESTED` tier (REQ-10/REQ-33), measured cost method (REQ-10/REQ-21), license checks before install, exact methodology heading order (REQ-16), and WhatsApp checklist item (REQ-36). Dispositions: [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./ASSIGNMENT_COMPLIANCE_AUDIT.md).
+
+## Assignment requirements
+
+| ID | Requirement (condensed from the brief) | Planned feature / document | Planned implementation location | Planned test evidence | Submission evidence |
+| --- | --- | --- | --- | --- | --- |
+| REQ-01 [REQ] | Build a cold-emailing tool of your own, with mpped.com as reference | Reachloom product | `frontend/`, `backend/` | E2E walkthrough | Tool link in form |
+| REQ-02 [REQ] | Reference flow: background → find people → rank by commonality → personalized email → review → send | Full workflow | [ARCHITECTURE.md](../ARCHITECTURE.md), [DEVELOPMENT.md](../DEVELOPMENT.md) | E2E test | Walkthrough trace |
+| REQ-03 [REQ] | Visit/reference Mapped, click through every screen, understand the flow, then create something similar and explain the approach | Methodology doc | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) §Approach | Public homepage/FAQ/product inspection notes + eligibility restriction + authorized-walkthrough request | Google Doc link |
+| REQ-04 [REQ] | Add background: CV upload or profile + a few answers; extract education, past companies, skills, interests | Profile screen + extraction service | `backend/src/services/profileService.ts`, `backend/src/adapters/pdf.ts`, `frontend/src/pages/ProfilePage.tsx` | Upload/extraction unit + API tests; assert only four categories extracted | Screenshot/walkthrough |
+| REQ-05 [REQ] | Ranked list of people with role, company and reason for relevance | Matching + matches page | `backend/src/services/matchingService.ts`, `frontend/src/pages/MatchesPage.tsx` | Deterministic ranking test | Walkthrough trace |
+| REQ-06 [REQ] | Profile view of each person: experience and background | Founder profile page | `frontend/src/pages/FounderPage.tsx`, `GET /founders/:id` | Component + API tests; assert sourced experience/background fields present | Screenshot/walkthrough |
+| REQ-07 [REQ] | Short personalized email from common ground; user reviews and edits; no real sends; test send to self enough | Draft editor + mailer allowlist | `backend/src/services/draftService.ts`, `backend/src/services/mailService.ts`, `frontend/src/pages/OutreachPage.tsx` | Grounding + recipient tests | Test-send log (owner address) |
+| REQ-08 [REQ] | Simple tracking of who was contacted and what happened next | Outreach events + timeline | `backend/src/services/outreachService.ts`, `frontend/src/pages/OutreachPage.tsx` | State transition tests | Timeline screenshot |
+| REQ-09 [REQ] | Own database of Indian startups to work at; pool for recommendations; source it yourself | Curated seed dataset | `backend/prisma/seed.ts`, seed JSON, [DATA_SOURCING.md](../DATA_SOURCING.md) | Seed idempotence test | Real count + sources in form |
+| REQ-10 [REQ] | Explain founder email finding, checking, cost per 1,000 founders; real sample over big database | Sourcing + cost method | [DATA_SOURCING.md](../DATA_SOURCING.md) §4–5 | Source-backed-evidence tests; assert no `TESTED`/`verified` tier and no guessed addresses | Database/email note in form |
+| REQ-11 [REQ] | No API keys needed; open-source/free tools only; frugal | Deterministic core + optional Ollama | [AI_STRATEGY.md](../AI_STRATEGY.md), [docs/OPEN_SOURCE_REGISTER.md](./OPEN_SOURCE_REGISTER.md) | Fallback test with AI disabled | Methodology §Tools, §Costs |
+| REQ-12 [REQ] | Any AI coding tools/frameworks/hosting allowed; AI tools encouraged | AI-assisted development, local inference optional | [DECISIONS.md](../DECISIONS.md) | N/A | Methodology §Tools and AI used |
+| REQ-13 [REQ] | No hour cap; submit by Mon 7 Dec 2026, 6 PM IST | Schedule | [DEVELOPMENT.md](../DEVELOPMENT.md) | Deadline check | Form confirmation before deadline |
+| REQ-14 [REQ] | Never put API keys in the repository | Secret handling | `.gitignore`, env example, [SECURITY.md](../SECURITY.md) | Secret-scan/manual check | Clean repo evidence |
+| REQ-15 [REQ] | Strong UI/UX earns brownie points; simpler acceptable; core is a working tool | UX spec + screens | [UX_SPEC.md](../UX_SPEC.md), `frontend/src/` | Frontend component tests | UI walkthrough |
+| REQ-16 [REQ] | Separate methodology Google Doc, open to anyone with link, exact nine headings in order | Methodology doc | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) | Heading-order check including "Beyond the product (brownie points)" | Google Doc link |
+| REQ-17 [REQ] | Submit tool and Doc as separate links in the Tally form | Submission | [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) | Checklist sign-off | Form confirmation |
+| REQ-18 [REQ] | Tool: hosted link **or** GitHub link with clear setup steps | Repo-first submission | [README.md](../README.md), [DECISIONS.md](../DECISIONS.md#adr-012--github-link-is-the-primary-submission-deployment-is-stretch) | Clean setup run | Tool link |
+| REQ-19 [REQ] | GitHub repository with source code and short README | Repository | [README.md](../README.md) | Repo inspection | Repository URL |
+| REQ-20 [REQ] | Methodology Google Doc link, open to anyone with the link | Sharing permissions | [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) | Link opened logged out | Google Doc link |
+| REQ-21 [REQ] | Database/founder-email note in form: count, sourcing, find/check emails | Note | [DATA_SOURCING.md](../DATA_SOURCING.md) | Filled note review with real 12–15 count and measured cost method | Form note |
+| REQ-22 [REQ] | Optional beyond-the-product ideas | Doc section + form note | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) §Beyond the product | N/A | Optional note |
+| REQ-23 [REQ] | About you: details, portfolio, hours, short questions | Form fields | [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) | N/A | Completed form |
+| REQ-24 [REQ] | Evaluation: whole flow runs end to end on a real sample | **Mandatory** E2E sample (not stretch) | [TEST_STRATEGY.md](../TEST_STRATEGY.md), [DEVELOPMENT.md](../DEVELOPMENT.md) | Recorded walkthrough on real 12–15 seed; Playwright optional tooling | Walkthrough trace |
+| REQ-25 [REQ] | Evaluation: judgment via methodology doc, honest trade-offs | Methodology doc | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) | Heading/quality review | Google Doc link |
+| REQ-26 [REQ] | Evaluation: database quality and credible founder-email approach | Dataset + note | [DATA_SOURCING.md](../DATA_SOURCING.md) | Seed counts + evidence checks | Form note |
+| REQ-27 [REQ] | Evaluation: engineering cleanliness and frugality | Architecture + stack | [ARCHITECTURE.md](../ARCHITECTURE.md), [DECISIONS.md](../DECISIONS.md) | Test/lint output | Repository |
+| REQ-28 [REQ] | Evaluation: product thinking / beyond Mapped (bonus) | Doc section | [docs/METHODOLOGY_OUTLINE.md](./METHODOLOGY_OUTLINE.md) | N/A | Doc/form note |
+| REQ-29 [REQ] | Evaluation: UI/UX (bonus) | UX spec + implementation | [UX_SPEC.md](../UX_SPEC.md) | Frontend tests | UI walkthrough |
+| REQ-30 [REQ] | Shortlisted candidates may be walked through; must explain code and decisions | Walkthrough prep | [DECISIONS.md](../DECISIONS.md), [ARCHITECTURE.md](../ARCHITECTURE.md) | Self-review | Walkthrough |
+| REQ-31 [REQ] | Build own version; do not copy any tool | Original implementation | [OPEN_SOURCE_POLICY.md](../OPEN_SOURCE_POLICY.md) | Repo inspection | Repository |
+| REQ-32 [REQ] | Respect terms of every site/API; no scraping against site rules | Manual sourcing only | [DATA_SOURCING.md](../DATA_SOURCING.md) §2–3 | Source log review | Form note |
+| REQ-33 [REQ] | Do not email real founders during assignment | Mailer allowlist | [SECURITY.md](../SECURITY.md), `backend/src/services/mailService.ts` | Preview-default + `TEST_RECIPIENT_EMAIL` refusal test | Preview/send log |
+| REQ-34 [REQ] | Work must be your own | Human-reviewed AI-assisted work | [OPEN_SOURCE_POLICY.md](../OPEN_SOURCE_POLICY.md) | Commit review | Repository |
+| REQ-35 [REQ] | Do your best; no perfection; figure things out, build quickly, ship | Delivery focus | [DEVELOPMENT.md](../DEVELOPMENT.md) | Phase gates | Submission |
+| REQ-36 [REQ] | Submit via the form; join WhatsApp group for updates | Submission + updates | [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) | Form confirmation + WhatsApp checklist item | Form confirmation |
+
+## Functional requirement groups (Reachloom-specific)
+
+| ID | Functional requirement | Source | Planned location | Evidence |
+| --- | --- | --- | --- | --- |
+| FR-01 | Add or upload background | REQ-04 | Profile service + UI | Upload/form tests |
+| FR-02 | Extract education, experience, skills, interests | REQ-04 | PDF adapter + extraction service | Extraction tests |
+| FR-03 | Discover Indian startups and founders | REQ-09 | Seed pipeline + startup/founder API | Seed/API tests |
+| FR-04 | Display founder profiles with source evidence | REQ-06 | Founder API + UI | API/component tests |
+| FR-05 | Rank founders by explainable relevance | REQ-05 | Matching service | Deterministic test |
+| FR-06 | Show why every founder is recommended | REQ-05 | MatchReason model + UI | Reason completeness test |
+| FR-07 | Generate personalized cold-email drafts | REQ-07 | Draft service | Grounding tests |
+| FR-08 | Edit and review before sending | REQ-07 | Draft editor + PATCH route | API/UI tests |
+| FR-09 | Test delivery to user's own address only | REQ-07, REQ-33 | Mailer allowlist | 403 path tests |
+| FR-10 | Track drafted/test-sent/contacted/replied/follow-up | REQ-08 | Outreach events | State tests |
+| FR-11 | Original startup/founder database with provenance | REQ-09 | Seed data + EvidenceSource | Seed count test |
+| FR-12 | Document email discovery, verification limits, cost/1,000 | REQ-10 | [DATA_SOURCING.md](../DATA_SOURCING.md) | Note review |
+
+## Non-functional requirements
+
+| ID | Requirement | Source | Planned evidence |
+| --- | --- | --- | --- |
+| NFR-01 | TypeScript strict in frontend and backend | User direction | Typecheck command output |
+| NFR-02 | Zod validation at every API boundary | User direction, REQ-31 | API 400 tests |
+| NFR-03 | Thin controllers; services hold logic; repositories hold Prisma | User direction | Code review |
+| NFR-04 | Frontend and backend independently runnable | User direction | Clean setup run |
+| NFR-05 | No paid AI API, no mandatory keys | REQ-11 | Fallback test, config review |
+| NFR-06 | Explainable, reproducible ranking | REQ-05, REQ-25 | Deterministic test |
+| NFR-07 | No unverified email claims | REQ-10 | Tier/label tests |
+| NFR-08 | No real founder outreach | REQ-33 | Recipient refusal test |
+| NFR-09 | Safe file handling | User direction, [SECURITY.md](../SECURITY.md) | Upload validation tests |
+| NFR-10 | Env-only secrets, no commits of secrets/PDF/resumes | REQ-14 | Repo scan |
+| NFR-11 | Small, reviewable, cheap implementation | REQ-27 | Repository + cost note |
+| NFR-12 | Deadline met with buffer | REQ-13 | Form confirmation by 18:00 IST |
+
+## Assumptions and interpretations
+
+- `[INF]` "mpped.com" and "Mapped" in the brief refer to the same reference tool; exact identity is unverified and recorded in [docs/OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md#q1-is-the-reference-tool-mppedcom-or-mapped-and-was-the-walkthrough-completed).
+- `[INF]` "Startups in India that you would want to work at" is interpreted as early-stage consumer AI / career-tech / developer-tools teams with publicly visible founders. Needs approval.
+- `[INF]` A single-user local demo satisfies "the user adds their background" for an assignment evaluated on flow, not multi-tenancy.
+- `[REC]` Deterministic ranking is authoritative to satisfy explainability and frugality.
+- `[REC]` GitHub link first, deployment second, because the brief explicitly allows either.
+
+## Deferred scope
+
+| Item | Reason | Decision |
+| --- | --- | --- |
+| Advanced RAG / embeddings / pgvector | Small curated corpus; deterministic matching is more explainable | [ADR-011](../DECISIONS.md#adr-011--no-pgvector--advanced-rag-in-deadline-scope) |
+| Complex authentication / multi-tenant accounts | Not required; deadline priority | [ADR-009](../DECISIONS.md#adr-009--single-user-demo-no-production-authentication) |
+| Queues, analytics, webhooks | Not required | [DEVELOPMENT.md](../DEVELOPMENT.md) |
+| Real founder email verification at scale | Prohibited/irrelevant during assignment; documented only | [DATA_SOURCING.md](../DATA_SOURCING.md) |
+| OCR for scanned CVs | Extra dependency/time; manual fallback exists | [AI_STRATEGY.md](../AI_STRATEGY.md) |
+| Hosted deployment | Stretch only; GitHub link accepted | [ADR-012](../DECISIONS.md#adr-012--github-link-is-the-primary-submission-deployment-is-stretch) |

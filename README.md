@@ -1,0 +1,76 @@
+# Reachloom
+
+AI-assisted founder discovery and personalized cold-email drafting for Indian startups.
+
+> **Current status: Phase 0 — specification and engineering baseline only.**
+> No application source code, dependencies, database schema or deployments exist yet.
+> See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for living status and evidence.
+
+## Objective
+
+Reachloom turns a user's background into a short, explainable list of Indian startup founders worth contacting, with a reason for every recommendation and an editable, fact-grounded cold-email draft. It is an original implementation built from a minimal brief; Proofr's reference tool (mpped.com / "Mapped") is a workflow reference only, not a source of code, data or design assets.
+
+- **Source of truth:** the five-page Proofr assignment brief in `reference/` (unmodified).
+- **Deadline:** Monday, 7 December 2026, 6:00 PM IST. Internal freeze target: Monday, 7 December 2026, 12:00 PM IST.
+- **Requirement IDs and evidence:** [docs/REQUIREMENTS_TRACEABILITY.md](./docs/REQUIREMENTS_TRACEABILITY.md).
+- **Ambiguities:** [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
+
+## Planned features (not implemented)
+
+1. Add a background by CV upload or structured manual answers; extract education, past companies, skills and interests.
+2. Discover a curated, source-backed set of Indian startups and founders.
+3. Rank founders with explainable, deterministic relevance scoring.
+4. Show each founder's profile with cited evidence.
+5. Generate short personalized email drafts grounded only in sourced facts.
+6. Edit and review every draft; send only a test message to the user's own address.
+7. Track drafted, test-sent, contacted, replied and follow-up states.
+8. Document email discovery, verification limits and cost-per-1,000 methodology.
+
+Strong UI/UX is a bonus; a working end-to-end flow is the priority. See [UX_SPEC.md](./UX_SPEC.md).
+
+## Planned stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React, TypeScript strict, Vite, Tailwind CSS, shadcn/ui (selective), React Router, TanStack Query, React Hook Form, Zod, Lucide |
+| Backend | Node.js, Express, TypeScript strict, REST, Zod validation, centralized error handling |
+| Database | PostgreSQL + Prisma ORM + Prisma migrations |
+| AI | Local/open-source inference via Ollama where practical; deterministic fallbacks mandatory; no paid AI APIs |
+| Resume parsing | Open-source PDF text extraction; validated MIME/extension/size; no trusted filenames |
+| Email | Nodemailer, test delivery to the user's own address only, disabled by default |
+
+See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTURE.md) for structure, [API_CONTRACT.md](./API_CONTRACT.md) and [DATA_MODEL.md](./DATA_MODEL.md) for proposed contracts.
+
+## Engineering documents
+
+| Document | Purpose |
+| --- | --- |
+| [AGENTS.md](./AGENTS.md) | Permanent rules for OpenCode and future coding agents |
+| [DEVELOPMENT.md](./DEVELOPMENT.md) | Phased plan, gates, schedule, recovery priorities |
+| [PROJECT_STATUS.md](./PROJECT_STATUS.md) | Living status, blockers, evidence, next action |
+| [DECISIONS.md](./DECISIONS.md) | Architecture decision records and unresolved choices |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System context, components, flows, deployment, failure paths |
+| [API_CONTRACT.md](./API_CONTRACT.md) | PROPOSED REST endpoints, validation, errors, pagination |
+| [DATA_MODEL.md](./DATA_MODEL.md) | Proposed entities, constraints, indexes, migrations |
+| [SECURITY.md](./SECURITY.md) | Threat model and controls |
+| [AI_STRATEGY.md](./AI_STRATEGY.md) | Extraction, matching, grounding, fallbacks, RAG decision |
+| [DATA_SOURCING.md](./DATA_SOURCING.md) | Startup sourcing, provenance, email discovery, cost method |
+| [TEST_STRATEGY.md](./TEST_STRATEGY.md) | Test layers, fixtures, acceptance gates |
+| [UX_SPEC.md](./UX_SPEC.md) | Pages, components, states, accessibility |
+| [OPEN_SOURCE_POLICY.md](./OPEN_SOURCE_POLICY.md) | Reuse, licensing, attribution, restrictions |
+| [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md) | Candidate libraries and verification status |
+| [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) | Every Proofr deliverable and link |
+| [docs/REQUIREMENTS_TRACEABILITY.md](./docs/REQUIREMENTS_TRACEABILITY.md) | Requirement → implementation → evidence map |
+| [docs/METHODOLOGY_OUTLINE.md](./docs/METHODOLOGY_OUTLINE.md) | Exact Proofr methodology headings and order |
+| [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) | Decisions that must not be silently resolved |
+| [docs/ASSIGNMENT_COMPLIANCE_AUDIT.md](./docs/ASSIGNMENT_COMPLIANCE_AUDIT.md) | Strict requirement-by-requirement audit; Phase 1 gate status |
+
+## Important constraints
+
+- Never commit credentials, `.env` files, personal resumes or the assignment PDF.
+- Never send email to real founders during the assignment. Test sends go to the user's own address only.
+- Never claim an email is verified from syntax or MX checks alone.
+- Do not copy Mapped or any other proprietary implementation; build Reachloom independently.
+- Respect every source site's terms; no scraping against site rules.
+
+Setup and run instructions will be added here once code exists. Until then, this repository is a documentation baseline.

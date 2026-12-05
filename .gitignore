@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.env
+!.env.example
+
+# Assignment and private material
+reference/
+*.pdf
+resume/
+resume*
+cv/
+private/
+
+# Databases and local state
+*.db
+*.sqlite
+*.sqlite-journal
+prisma/*.db
+
+# Logs, temp and OS files
+*.log
+tmp/
+temp/
+*.tmp
+.DS_Store
+Thumbs.db
