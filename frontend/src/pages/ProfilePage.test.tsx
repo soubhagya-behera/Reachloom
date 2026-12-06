@@ -431,6 +431,8 @@ const structuredProfile: Profile = {
     { id: 'i1', kind: 'interest', label: 'consumer AI', detail: null, confidence: 1, confirmed: true },
     { id: 'o1', kind: 'opensource', label: 'facebook/react', organization: 'facebook', category: 'Documentation contributor', description: 'Docs improvements', url: 'https://github.com/facebook/react', detail: null, confidence: 1, confirmed: true },
     { id: 'pp1', kind: 'project', label: 'Apollo', description: 'Realtime dashboard', technologies: ['React'], detail: null, confidence: 0.35, confirmed: false },
+    { id: 'pe1', kind: 'education', label: 'B.Sc Mathematics', organization: 'Some University', detail: null, confidence: 0.8, confirmed: false },
+    { id: 'ps1', kind: 'skill', label: 'GraphQL', category: 'Backend', detail: null, confidence: 0.9, confirmed: false },
   ],
 };
 
@@ -443,7 +445,7 @@ test('renders all structured sections as readable cards with grouped skills', as
   expect(screen.getByText('Software Engineer at Acme Technologies')).toBeInTheDocument();
   expect(screen.getByText('Built checkout features')).toBeInTheDocument();
   expect(screen.getByText(/Pune, India/)).toBeInTheDocument();
-  expect(screen.getByText('Projects')).toBeInTheDocument();
+  expect(screen.getAllByText('Projects').length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText('Founder discovery tool')).toBeInTheDocument();
   expect(screen.getByText('PostgreSQL')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /github\.com\/jane\/reachloom/ })).toBeInTheDocument();
@@ -516,6 +518,23 @@ test('low-confidence proposed records are marked Needs review and editable befor
     expect(mocked.updateFact).toHaveBeenCalledWith('pp1', expect.objectContaining({ description: 'Realtime analytics dashboard' })),
   );
   expect(await screen.findByRole('button', { name: 'Confirm Apollo' })).toBeInTheDocument();
+});
+
+test('groups proposed facts by section with counts and a safe reject-all path for proposals only', async () => {
+  mocked.getProfile.mockResolvedValue(structuredProfile);
+  renderProfile('/profile');
+
+  expect(await screen.findByText('3 pending confirmation')).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { name: /Projects/ }).length).toBeGreaterThanOrEqual(2);
+  expect(screen.getByText('B.Sc Mathematics')).toBeInTheDocument();
+  expect(screen.getByText('GraphQL')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Reject all proposed projects facts' }));
+  expect(screen.getByText(/Reject all 1 proposed projects fact\? Confirmed records are not affected\./)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Reject all' }));
+
+  await waitFor(() => expect(mocked.deleteFact).toHaveBeenCalledWith('pp1'));
+  expect(mocked.deleteFact).not.toHaveBeenCalledWith('p1');
 });
 
 test('requires confirmation before deleting a fact', async () => {

@@ -389,6 +389,19 @@ export function ProfilePage() {
 
   const confirmedFacts = profile.data?.facts.filter((fact) => fact.confirmed) ?? [];
   const proposedFacts = profile.data?.facts.filter((fact) => !fact.confirmed) ?? [];
+  const [rejectingKind, setRejectingKind] = useState<FactKind | null>(null);
+  const [rejectAllError, setRejectAllError] = useState<string | null>(null);
+  const rejectAllProposed = async (kind: FactKind) => {
+    setRejectAllError(null);
+    try {
+      for (const fact of proposedFacts.filter((item) => item.kind === kind)) {
+        await remove.mutateAsync(fact.id);
+      }
+      setRejectingKind(null);
+    } catch (error) {
+      setRejectAllError(error instanceof Error ? error.message : 'Could not reject all proposed facts. Please try again.');
+    }
+  };
   // Upload history: server batches (newest first) merged with the batch from
   // the upload that just completed, de-duplicated by id. The server list
   // stays authoritative once the profile query refetches.
@@ -924,40 +937,70 @@ export function ProfilePage() {
         ) : (
           <>
             <p className="mb-2 text-sm font-medium text-ink">{proposedFacts.length} pending confirmation</p>
-            <ul className="divide-y divide-line-soft">
-              {proposedFacts.map((fact) => (editingId === fact.id ? (
-                <li key={fact.id}>{renderFactEditor(fact)}</li>
-              ) : (
-                <li key={fact.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <Badge tone="warning">{KIND_LABELS[fact.kind]}</Badge>
-                    <span className="text-sm text-ink">{fact.label}</span>
-                    {fact.confidence < 0.5 && <Badge tone="warning">Needs review</Badge>}
-                    {factSubtitle(fact) && <span className="text-xs text-ink-2">{factSubtitle(fact)}</span>}
-                    {factMeta(fact) && <span className="text-xs text-ink-3">{factMeta(fact)}</span>}
-                    {(fact.description || fact.detail) ? (
-                      <span className="basis-full break-words text-xs text-ink-3">
-                        {(fact.description ?? fact.detail ?? '').slice(0, 220)}{(fact.description ?? fact.detail ?? '').length > 220 ? '…' : ''}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-ink-3">From CV extraction</span>
-                    )}
-                    {fact.conflictsWithFactId && (
-                      <span className="basis-full text-xs text-warning-ink">
-                        May update your confirmed {fact.kind} fact{conflictTargetFor(fact) ? `: ${conflictTargetFor(fact)?.label}` : ''} — confirming replaces it, rejecting keeps it.
-                      </span>
-                    )}
-                  </div>
-                  {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => confirm.mutate(fact.id)} disabled={confirm.isPending} aria-label={fact.conflictsWithFactId ? `Confirm and replace ${fact.label}` : `Confirm ${fact.label}`}><Check size={15} /> {fact.conflictsWithFactId ? 'Confirm & replace' : 'Confirm'}</Button>
-                      <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
-                      <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
+            <p className="mb-4 text-sm text-ink-2">Review each record, then confirm, edit or reject it. Nothing is confirmed automatically.</p>
+            <div className="space-y-6">
+              {FACT_GROUPS.map((group) => {
+                const items = proposedFacts.filter((fact) => fact.kind === group.kind);
+                if (items.length === 0) return null;
+                const GroupIcon = group.icon;
+                return (
+                  <div key={group.kind}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+                        <GroupIcon size={17} className="shrink-0 text-ink-3" aria-hidden="true" />
+                        {group.title}
+                        <Badge tone="warning">{items.length} to review</Badge>
+                      </h3>
+                      {rejectingKind === group.kind ? (
+                        <span className="inline-flex flex-wrap items-center gap-1.5 text-sm text-ink-2">
+                          Reject all {items.length} proposed {group.title.toLowerCase()} {items.length === 1 ? 'fact' : 'facts'}? Confirmed records are not affected.
+                          <Button variant="danger" size="sm" onClick={() => void rejectAllProposed(group.kind)} disabled={remove.isPending}>Reject all</Button>
+                          <Button variant="ghost" size="sm" onClick={() => setRejectingKind(null)}>Cancel</Button>
+                        </span>
+                      ) : (
+                        <Button variant="ghost" size="sm" className="text-danger-ink" onClick={() => setRejectingKind(group.kind)} aria-label={`Reject all proposed ${group.title.toLowerCase()} facts`}>
+                          Reject all
+                        </Button>
+                      )}
                     </div>
-                  )}
-                </li>
-              )))}
-            </ul>
+                    <ul className="mt-2 divide-y divide-line-soft rounded-panel border border-line bg-surface px-4">
+                      {items.map((fact) => (editingId === fact.id ? (
+                        <li key={fact.id} className="py-3">{renderFactEditor(fact)}</li>
+                      ) : (
+                        <li key={fact.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-ink">{fact.label}</span>
+                            {fact.confidence < 0.5 && <Badge tone="warning">Needs review</Badge>}
+                            {factSubtitle(fact) && <span className="text-xs text-ink-2">{factSubtitle(fact)}</span>}
+                            {factMeta(fact) && <span className="text-xs text-ink-3">{factMeta(fact)}</span>}
+                            {(fact.description || fact.detail) ? (
+                              <span className="basis-full break-words text-xs text-ink-3">
+                                {(fact.description ?? fact.detail ?? '').slice(0, 220)}{(fact.description ?? fact.detail ?? '').length > 220 ? '…' : ''}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-ink-3">From CV extraction</span>
+                            )}
+                            {fact.conflictsWithFactId && (
+                              <span className="basis-full text-xs text-warning-ink">
+                                May update your confirmed {fact.kind} fact{conflictTargetFor(fact) ? `: ${conflictTargetFor(fact)?.label}` : ''} — confirming replaces it, rejecting keeps it.
+                              </span>
+                            )}
+                          </div>
+                          {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
+                            <div className="flex shrink-0 items-center gap-1">
+                              <Button variant="ghost" size="sm" onClick={() => confirm.mutate(fact.id)} disabled={confirm.isPending} aria-label={fact.conflictsWithFactId ? `Confirm and replace ${fact.label}` : `Confirm ${fact.label}`}><Check size={15} /> {fact.conflictsWithFactId ? 'Confirm & replace' : 'Confirm'}</Button>
+                              <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
+                              <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
+                            </div>
+                          )}
+                        </li>
+                      )))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+            {rejectAllError && <div className="mt-3"><StateMessage>{rejectAllError}</StateMessage></div>}
           </>
         )}
         {remove.isError && <div className="mt-3"><StateMessage>{remove.error.message}</StateMessage></div>}
