@@ -58,8 +58,18 @@ describe('draft template honesty and quality', () => {
       founderExperience: 'BFSI operators before founding RevRag AI.',
       startupName: 'RevRag AI',
     });
-    expect(body).toContain('You are CEO & Co-Founder at RevRag AI.');
+    expect(body).toContain("I saw you're CEO & Co-Founder at RevRag AI.");
     expect(body).not.toContain('BFSI operators before founding');
+  });
+
+  it('lowercases the startup description fragment after the em dash intro', () => {
+    const body = buildDraftBody({
+      ...base,
+      startupName: 'RevRag AI',
+      startupDescription: 'Builds AI agents for Indian BFSI apps. Extra detail here.',
+    });
+    expect(body).toContain('I came across RevRag AI — builds AI agents for Indian BFSI apps.');
+    expect(body).not.toContain('— Builds');
   });
 
   it('uses employer-list founder experience verbatim', () => {
@@ -69,7 +79,7 @@ describe('draft template honesty and quality', () => {
 
   it('falls back to the role line without founder experience and signs off with the candidate name', () => {
     const body = buildDraftBody({ ...base, founderExperience: null });
-    expect(body).toContain('You are Co-founder & CEO at Qubera.');
+    expect(body).toContain("I saw you're Co-founder & CEO at Qubera.");
     expect(body.trimEnd().endsWith('Best regards,\nAlex Sharma')).toBe(true);
   });
 

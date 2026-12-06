@@ -64,6 +64,15 @@ export function tokenize(value: string | null | undefined, excluded?: Set<string
   return tokens;
 }
 
+function surfaceWordFor(token: string, texts: (string | null | undefined)[]): string | null {
+  for (const text of texts) {
+    for (const word of (text ?? '').split(/[^A-Za-z0-9+#]+/)) {
+      if (word.toLowerCase().startsWith(token)) return word;
+    }
+  }
+  return null;
+}
+
 function phraseKey(value: string): string {
   return [...tokenize(value)].sort().join(' ');
 }
@@ -176,7 +185,10 @@ export function scoreCandidate(
   }
   const interestToken = [...interestTokens].find((token) => startupTokens.has(token));
   if (interestToken) {
-    pushReason(MatchFactor.sector_interest, `Your interest in ${interestToken} matches ${founder.startup.name}`);
+    const display =
+      surfaceWordFor(interestToken, [...facts.filter((item) => item.kind === 'interest').map((item) => item.label), startupText]) ??
+      interestToken;
+    pushReason(MatchFactor.sector_interest, `Your interest in ${display} matches ${founder.startup.name}`);
   }
 
   const experienceTokens = new Set<string>();
@@ -186,7 +198,12 @@ export function scoreCandidate(
   }
   const experienceToken = [...experienceTokens].find((token) => founderTokens.has(token));
   if (experienceToken) {
-    pushReason(MatchFactor.shared_experience, `Shared experience domain: ${experienceToken}`);
+    const display =
+      surfaceWordFor(experienceToken, [
+        ...facts.filter((item) => item.kind === 'experience').flatMap((item) => [item.label, item.detail]),
+        founderText,
+      ]) ?? experienceToken;
+    pushReason(MatchFactor.shared_experience, `Shared experience domain: ${display}`);
   }
 
   const educationTokens = new Set<string>();
@@ -205,7 +222,8 @@ export function scoreCandidate(
   const startupLocationTokens = tokenize(founder.startup.location, STOPWORDS);
   const locationToken = [...profileLocationTokens].find((token) => startupLocationTokens.has(token));
   if (locationToken) {
-    pushReason(MatchFactor.location, `Location overlap: ${locationToken}`);
+    const display = surfaceWordFor(locationToken, [profileLocation, founder.startup.location]) ?? locationToken;
+    pushReason(MatchFactor.location, `Location overlap: ${display}`);
   }
 
   const wantsEarlyStage = [...interestTokens].includes('early');
