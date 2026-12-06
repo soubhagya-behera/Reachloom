@@ -1,4 +1,4 @@
-import { healthSchema, type Draft, type FounderDetail, type HealthResponse, type MatchItem, type OutreachEvent, type Profile, type ProfileFact, type StartupSummary } from '../types/contracts';
+import { healthSchema, type Draft, type FactInputPayload, type FactPatchPayload, type FounderDetail, type HealthResponse, type MatchItem, type OutreachEvent, type Profile, type ProfileFact, type StartupSummary } from '../types/contracts';
 
 // Local development goes through the Vite `/api` proxy (see vite.config.ts),
 // so the default base is empty (same-origin relative URLs, no CORS dependency).
@@ -113,11 +113,11 @@ export const api = {
       retainedFile: boolean;
     };
   },
-  addFact: (fact: { kind: string; label: string; detail?: string }) =>
+  addFact: (fact: FactInputPayload) =>
     request('/api/profile/facts', { method: 'POST', body: JSON.stringify(fact) }),
   confirmFact: (id: string) =>
     request(`/api/profile/facts/${id}`, { method: 'PATCH', body: JSON.stringify({ confirmed: true }) }),
-  updateFact: (id: string, patch: { label?: string; kind?: string }) =>
+  updateFact: (id: string, patch: FactPatchPayload) =>
     request<ProfileFact>(`/api/profile/facts/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   deleteFact: (id: string) => request<void>(`/api/profile/facts/${id}`, { method: 'DELETE' }),
   listStartups: (search = '') => request<{ items: StartupSummary[]; total: number }>(`/api/startups?limit=100${search ? `&search=${encodeURIComponent(search)}` : ''}`),

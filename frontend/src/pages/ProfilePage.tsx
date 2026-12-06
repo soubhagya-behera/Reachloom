@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Circle, FileText, FileUp, Pencil, Plus, RefreshCw, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
+import { Award, Briefcase, Check, Circle, CodeXml, ExternalLink, FileText, FileUp, FolderGit2, GitPullRequest, GraduationCap, Pencil, Plus, RefreshCw, RotateCcw, Sparkles, Tag, Trash2, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { api, httpStatusOfError, isConnectionError, workspaceStatusOfError } from '../lib/api';
 import { SAMPLE_PROFILE } from '../lib/sampleProfile';
-import type { CvExtractionBatch, FactKind, Profile, ProfileFact } from '../types/contracts';
-import { Badge, Button, Input, Label, Section, Skeleton, StateMessage } from '../components/ui';
+import type { CvExtractionBatch, FactInputPayload, FactKind, Profile, ProfileFact } from '../types/contracts';
+import { Badge, Button, Input, Label, Section, Skeleton, StateMessage, Textarea } from '../components/ui';
 
 type FormValues = { name: string; headline: string; location: string };
 
@@ -36,12 +36,118 @@ function writeWorkspaceSeen(value: boolean): void {
   }
 }
 
-const FACT_GROUPS: { kind: FactKind; title: string; emptyText: string; placeholder: string }[] = [
-  { kind: 'education', title: 'Education', emptyText: 'No education yet — add your degree, institution or qualification.', placeholder: 'e.g. B.Tech in Computer Science' },
-  { kind: 'experience', title: 'Experience', emptyText: 'No experience yet — add companies, roles or internships.', placeholder: 'e.g. Frontend engineer intern' },
-  { kind: 'skill', title: 'Skills', emptyText: 'No skills yet — add the capabilities you work with.', placeholder: 'e.g. TypeScript' },
-  { kind: 'interest', title: 'Interests', emptyText: 'No interests yet — add topics you follow or want to explore.', placeholder: 'e.g. consumer AI' },
+const FACT_GROUPS: { kind: FactKind; title: string; icon: typeof GraduationCap; emptyText: string; placeholder: string }[] = [
+  { kind: 'education', title: 'Education', icon: GraduationCap, emptyText: 'No education yet — add your degree, institution or qualification.', placeholder: 'e.g. B.Tech in Computer Science' },
+  { kind: 'experience', title: 'Experience', icon: Briefcase, emptyText: 'No experience yet — add companies, roles or internships.', placeholder: 'e.g. Frontend engineer intern' },
+  { kind: 'project', title: 'Projects', icon: FolderGit2, emptyText: 'No projects yet — add a project you have built or shipped.', placeholder: 'e.g. Reachloom' },
+  { kind: 'skill', title: 'Skills', icon: CodeXml, emptyText: 'No skills yet — add the capabilities you work with.', placeholder: 'e.g. TypeScript' },
+  { kind: 'certification', title: 'Certifications', icon: Award, emptyText: 'No certifications yet — add a credential to showcase it.', placeholder: 'e.g. AWS Certified Cloud Practitioner' },
+  { kind: 'interest', title: 'Interests', icon: Tag, emptyText: 'No interests yet — add topics you follow or want to explore.', placeholder: 'e.g. consumer AI' },
+  { kind: 'opensource', title: 'Open-source contributions', icon: GitPullRequest, emptyText: 'No open-source contributions yet — add a contribution or repository.', placeholder: 'e.g. facebook/react' },
 ];
+
+const KIND_LABELS: Record<FactKind, string> = {
+  education: 'Education',
+  experience: 'Experience',
+  project: 'Project',
+  skill: 'Skill',
+  certification: 'Certification',
+  interest: 'Interest',
+  opensource: 'Open-source',
+};
+
+type FactFormFields = {
+  label: string;
+  organization: string;
+  category: string;
+  employmentType: string;
+  description: string;
+  grade: string;
+  location: string;
+  url: string;
+  startLabel: string;
+  endLabel: string;
+  technologies: string;
+};
+
+function emptyFactFields(): FactFormFields {
+  return { label: '', organization: '', category: '', employmentType: '', description: '', grade: '', location: '', url: '', startLabel: '', endLabel: '', technologies: '' };
+}
+
+function factToFields(fact: ProfileFact): FactFormFields {
+  return {
+    label: fact.label,
+    organization: fact.organization ?? '',
+    category: fact.category ?? '',
+    employmentType: fact.employmentType ?? '',
+    description: fact.description ?? '',
+    grade: fact.grade ?? '',
+    location: fact.location ?? '',
+    url: fact.url ?? '',
+    startLabel: fact.startLabel ?? '',
+    endLabel: fact.endLabel ?? '',
+    technologies: (fact.technologies ?? []).join(', '),
+  };
+}
+
+const STRUCTURED_STRING_KEYS = ['organization', 'category', 'employmentType', 'description', 'grade', 'location', 'url', 'startLabel', 'endLabel'] as const;
+
+function fieldsToPayload(kind: FactKind, fields: FactFormFields): FactInputPayload {
+  const payload: Record<string, unknown> = { kind, label: fields.label.trim() };
+  for (const key of STRUCTURED_STRING_KEYS) {
+    const value = fields[key].trim();
+    if (value) payload[key] = value;
+  }
+  const technologies = fields.technologies.split(',').map((item) => item.trim()).filter(Boolean);
+  if (technologies.length > 0) payload.technologies = technologies;
+  return payload as unknown as FactInputPayload;
+}
+
+// For edits, also send cleared fields (empty string → null server-side) when
+// the saved fact previously had a value, so clearing a field actually saves.
+function editFieldsToPayload(kind: FactKind, fields: FactFormFields, base: ProfileFact): FactInputPayload {
+  const payload = fieldsToPayload(kind, fields) as unknown as Record<string, unknown>;
+  for (const key of STRUCTURED_STRING_KEYS) {
+    if (!(key in payload) && base[key]) payload[key] = '';
+  }
+  if (!('technologies' in payload) && (base.technologies?.length ?? 0) > 0) payload.technologies = [];
+  return payload as unknown as FactInputPayload;
+}
+
+const FACT_FIELD_CONFIG: Record<FactKind, { key: Exclude<keyof FactFormFields, 'label'>; label: string; placeholder?: string; textarea?: boolean }[]> = {
+  education: [
+    { key: 'organization', label: 'Institution', placeholder: 'e.g. IIT Delhi' },
+    { key: 'grade', label: 'Grade / CGPA', placeholder: 'e.g. 8.7' },
+    { key: 'startLabel', label: 'Start year', placeholder: 'e.g. 2020' },
+    { key: 'endLabel', label: 'End year', placeholder: 'e.g. 2024' },
+  ],
+  experience: [
+    { key: 'organization', label: 'Company', placeholder: 'e.g. Acme Technologies' },
+    { key: 'employmentType', label: 'Employment type', placeholder: 'e.g. Full-time, Internship' },
+    { key: 'location', label: 'Location', placeholder: 'e.g. Pune, India' },
+    { key: 'startLabel', label: 'Start', placeholder: 'e.g. Jan 2023' },
+    { key: 'endLabel', label: 'End', placeholder: 'e.g. Present' },
+    { key: 'description', label: 'Responsibilities and achievements', textarea: true, placeholder: 'What you worked on and what you achieved…' },
+  ],
+  project: [
+    { key: 'description', label: 'Description', textarea: true, placeholder: 'What the project does and why it matters…' },
+    { key: 'technologies', label: 'Technologies (comma-separated)', placeholder: 'React, TypeScript, PostgreSQL' },
+    { key: 'url', label: 'Repository / demo URL', placeholder: 'https://github.com/…' },
+  ],
+  skill: [{ key: 'category', label: 'Group (optional)', placeholder: 'e.g. Languages' }],
+  certification: [
+    { key: 'organization', label: 'Issuing organisation', placeholder: 'e.g. Amazon Web Services' },
+    { key: 'startLabel', label: 'Date', placeholder: 'e.g. Mar 2024' },
+    { key: 'url', label: 'Credential URL (optional)', placeholder: 'https://…' },
+  ],
+  interest: [],
+  opensource: [
+    { key: 'organization', label: 'Organisation / project', placeholder: 'e.g. facebook/react' },
+    { key: 'category', label: 'Role', placeholder: 'e.g. Documentation contributor' },
+    { key: 'description', label: 'Contribution details', textarea: true, placeholder: 'What you contributed…' },
+    { key: 'url', label: 'Repository URL', placeholder: 'https://github.com/…' },
+  ],
+};
 
 function splitComma(value: string): string[] {
   return value.split(',').map((label) => label.trim()).filter(Boolean);
@@ -203,35 +309,38 @@ export function ProfilePage() {
   });
 
   const [addingKind, setAddingKind] = useState<FactKind | null>(null);
-  const [newFactLabel, setNewFactLabel] = useState('');
+  const [newFactFields, setNewFactFields] = useState<FactFormFields>(emptyFactFields);
   const addFactMut = useMutation({
-    mutationFn: (input: { kind: FactKind; label: string }) => api.addFact(input),
+    mutationFn: (input: FactInputPayload) => api.addFact(input),
     onSuccess: () => {
-      setNewFactLabel('');
+      setNewFactFields(emptyFactFields());
       setAddingKind(null);
       invalidateProfile();
     },
   });
   const openAdd = (kind: FactKind) => {
     setAddingKind(kind);
-    setNewFactLabel('');
+    setNewFactFields(emptyFactFields());
     addFactMut.reset();
   };
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editLabel, setEditLabel] = useState('');
+  const [editFields, setEditFields] = useState<FactFormFields>(emptyFactFields);
   const [editKind, setEditKind] = useState<FactKind>('skill');
+  const [editSnapshot, setEditSnapshot] = useState('');
   const editFact = useMutation({
-    mutationFn: (input: { id: string; label: string; kind: FactKind }) => api.updateFact(input.id, { label: input.label, kind: input.kind }),
+    mutationFn: (input: { id: string; patch: FactInputPayload }) => api.updateFact(input.id, input.patch),
     onSuccess: () => {
       setEditingId(null);
       invalidateProfile();
     },
   });
   const startEdit = (fact: ProfileFact) => {
+    const fields = factToFields(fact);
     setEditingId(fact.id);
-    setEditLabel(fact.label);
+    setEditFields(fields);
     setEditKind(fact.kind);
+    setEditSnapshot(JSON.stringify({ kind: fact.kind, ...fields }));
     editFact.reset();
   };
 
@@ -332,12 +441,43 @@ export function ProfilePage() {
             : 'Not saved yet';
   const saveDisabled = savePending || profile.isPending || (sampleActive && !sampleConfirmed) || (!sampleActive && Boolean(profile.data) && !formState.isDirty);
 
+  const renderStructuredFields = (
+    kind: FactKind,
+    fields: FactFormFields,
+    updateField: (key: keyof FactFormFields, value: string) => void,
+    idPrefix: string,
+  ) => (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      {FACT_FIELD_CONFIG[kind].map((field) => (
+        <div key={field.key} className={field.textarea ? 'sm:col-span-2' : undefined}>
+          <Label htmlFor={`${idPrefix}-${field.key}`}>{field.label}</Label>
+          {field.textarea ? (
+            <Textarea
+              id={`${idPrefix}-${field.key}`}
+              rows={3}
+              value={fields[field.key]}
+              placeholder={field.placeholder}
+              onChange={(event) => updateField(field.key, event.target.value)}
+            />
+          ) : (
+            <Input
+              id={`${idPrefix}-${field.key}`}
+              value={fields[field.key]}
+              placeholder={field.placeholder}
+              onChange={(event) => updateField(field.key, event.target.value)}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
   const renderFactEditor = (fact: ProfileFact) => (
-    <div className="w-full py-2">
+    <div className="w-full rounded-panel border border-line bg-surface-sunk p-4">
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-44 flex-1">
           <Label htmlFor={`edit-fact-${fact.id}`}>Fact value</Label>
-          <Input id={`edit-fact-${fact.id}`} value={editLabel} onChange={(event) => setEditLabel(event.target.value)} />
+          <Input id={`edit-fact-${fact.id}`} value={editFields.label} onChange={(event) => setEditFields((current) => ({ ...current, label: event.target.value }))} />
         </div>
         <div>
           <Label htmlFor={`edit-kind-${fact.id}`}>Category</Label>
@@ -347,16 +487,23 @@ export function ProfilePage() {
             onChange={(event) => setEditKind(event.target.value as FactKind)}
             className="h-10 rounded-control border border-line bg-surface px-2 text-sm text-ink"
           >
-            <option value="education">Education</option>
-            <option value="experience">Experience</option>
-            <option value="skill">Skill</option>
-            <option value="interest">Interest</option>
+            {(Object.keys(KIND_LABELS) as FactKind[]).map((kind) => (
+              <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>
+            ))}
           </select>
         </div>
+      </div>
+      {renderStructuredFields(editKind, editFields, (key, value) => setEditFields((current) => ({ ...current, [key]: value })), `edit-${fact.id}`)}
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button
           size="sm"
-          onClick={() => editFact.mutate({ id: fact.id, label: editLabel.trim(), kind: editKind })}
-          disabled={editFact.isPending || !editLabel.trim() || editLabel.trim().length > 200 || (editLabel.trim() === fact.label && editKind === fact.kind)}
+          onClick={() => editFact.mutate({ id: fact.id, patch: editFieldsToPayload(editKind, editFields, fact) })}
+          disabled={
+            editFact.isPending ||
+            !editFields.label.trim() ||
+            editFields.label.trim().length > 200 ||
+            JSON.stringify({ kind: editKind, ...editFields }) === editSnapshot
+          }
         >
           Save fact
         </Button>
@@ -374,12 +521,98 @@ export function ProfilePage() {
     </span>
   );
 
+  const factMeta = (fact: ProfileFact): string => {
+    const parts: string[] = [];
+    const range = fact.startLabel && fact.endLabel ? `${fact.startLabel} – ${fact.endLabel}` : fact.startLabel || fact.endLabel || '';
+    if (range) parts.push(range);
+    if (fact.grade) parts.push(`Grade ${fact.grade}`);
+    if (fact.employmentType) parts.push(fact.employmentType);
+    if (fact.location) parts.push(fact.location);
+    return parts.join(' · ');
+  };
+
+  const factSubtitle = (fact: ProfileFact): string | null => {
+    if (!fact.organization) return null;
+    return fact.label.toLowerCase().includes(fact.organization.toLowerCase()) ? null : fact.organization;
+  };
+
+  const renderFactUrl = (fact: ProfileFact) => {
+    if (!fact.url || !/^https?:\/\//i.test(fact.url)) return null;
+    let label = fact.url;
+    try {
+      const parsed = new URL(fact.url);
+      label = `${parsed.hostname}${parsed.pathname === '/' ? '' : parsed.pathname}`;
+    } catch {
+      label = fact.url;
+    }
+    return (
+      <a href={fact.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex max-w-full items-center gap-1 break-all text-sm text-accent hover:underline">
+        <ExternalLink size={13} className="shrink-0" /> {label.length > 72 ? `${label.slice(0, 72)}…` : label}
+      </a>
+    );
+  };
+
+  const renderFactCard = (fact: ProfileFact) => (
+    <div className="rounded-panel border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(23_23_26/0.05)]">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="break-words text-[15px] font-medium leading-snug text-ink">{fact.label}</p>
+          {factSubtitle(fact) && <p className="mt-0.5 break-words text-sm text-ink-2">{factSubtitle(fact)}</p>}
+          {factMeta(fact) && <p className="mt-1 text-xs text-ink-3">{factMeta(fact)}</p>}
+        </div>
+        {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
+          <div className="flex shrink-0 items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
+            <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
+          </div>
+        )}
+      </div>
+      {(fact.description || fact.detail) && (
+        <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-ink-2">{fact.description || fact.detail}</p>
+      )}
+      {(fact.technologies?.length ?? 0) > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {(fact.technologies ?? []).map((tech) => (
+            <span key={tech} className="rounded-full bg-surface-sunk px-2 py-0.5 text-xs font-medium text-ink-2">{tech}</span>
+          ))}
+        </div>
+      )}
+      {renderFactUrl(fact)}
+    </div>
+  );
+
+  const renderChip = (fact: ProfileFact) => (editingId === fact.id ? (
+    <div key={fact.id} className="w-full">{renderFactEditor(fact)}</div>
+  ) : confirmingDeleteId === fact.id ? (
+    <span key={fact.id} className="inline-flex items-center">{renderDeleteConfirm(fact)}</span>
+  ) : (
+    <span key={fact.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-accent-wash py-1 pl-3 pr-1.5 text-sm text-ink">
+      {fact.label}
+      <button type="button" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-ink"><Pencil size={12} /></button>
+      <button type="button" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-danger-ink"><X size={12} /></button>
+    </span>
+  ));
+
   const renderGroup = (group: (typeof FACT_GROUPS)[number]) => {
     const facts = confirmedFacts.filter((fact) => fact.kind === group.kind);
+    const GroupIcon = group.icon;
+    const skillGroups: { category: string; items: ProfileFact[] }[] = [];
+    if (group.kind === 'skill') {
+      for (const fact of facts) {
+        const category = fact.category?.trim() || 'Skills';
+        let bucket = skillGroups.find((entry) => entry.category === category);
+        if (!bucket) {
+          bucket = { category, items: [] };
+          skillGroups.push(bucket);
+        }
+        bucket.items.push(fact);
+      }
+    }
     return (
       <div key={group.kind}>
         <div className="flex items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            <GroupIcon size={17} className="shrink-0 text-ink-3" aria-hidden="true" />
             {group.title}
             <Badge tone="neutral">{facts.length}</Badge>
           </h3>
@@ -388,64 +621,62 @@ export function ProfilePage() {
           </Button>
         </div>
         {addingKind === group.kind && (
-          <>
-            <form
-              className="mt-2 flex flex-wrap items-end gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                addFactMut.mutate({ kind: group.kind, label: newFactLabel.trim() });
-              }}
-            >
+          <form
+            className="mt-3 rounded-panel border border-line bg-surface-sunk p-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              addFactMut.mutate(fieldsToPayload(group.kind, newFactFields));
+            }}
+          >
+            <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-44 flex-1">
                 <Label htmlFor={`new-fact-${group.kind}`}>New {group.title.toLowerCase()} fact</Label>
                 <Input
                   id={`new-fact-${group.kind}`}
-                  value={newFactLabel}
-                  onChange={(event) => setNewFactLabel(event.target.value)}
+                  value={newFactFields.label}
+                  onChange={(event) => setNewFactFields((current) => ({ ...current, label: event.target.value }))}
                   placeholder={group.placeholder}
                   autoFocus
                 />
               </div>
-              <Button type="submit" size="sm" disabled={addFactMut.isPending || !newFactLabel.trim() || newFactLabel.trim().length > 200}>Add fact</Button>
+            </div>
+            {renderStructuredFields(group.kind, newFactFields, (key, value) => setNewFactFields((current) => ({ ...current, [key]: value })), `new-${group.kind}`)}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button type="submit" size="sm" disabled={addFactMut.isPending || !newFactFields.label.trim() || newFactFields.label.trim().length > 200}>Add fact</Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setAddingKind(null)}>Cancel</Button>
-            </form>
+            </div>
             {addFactMut.isError && <div className="mt-2"><StateMessage>{addFactMut.error.message}</StateMessage></div>}
-          </>
+          </form>
         )}
         {facts.length === 0 ? (
           <div className="mt-2"><StateMessage tone="empty">{group.emptyText}</StateMessage></div>
         ) : group.kind === 'skill' ? (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {facts.map((fact) => (editingId === fact.id ? (
-              <div key={fact.id} className="w-full">{renderFactEditor(fact)}</div>
-            ) : confirmingDeleteId === fact.id ? (
-              <span key={fact.id} className="inline-flex items-center">{renderDeleteConfirm(fact)}</span>
-            ) : (
-              <span key={fact.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-accent-wash py-1 pl-3 pr-1.5 text-sm text-ink">
-                {fact.label}
-                <button type="button" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-ink"><Pencil size={12} /></button>
-                <button type="button" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-danger-ink"><X size={12} /></button>
-              </span>
-            )))}
+          <div className="mt-3 space-y-3">
+            {skillGroups.map((bucket) => (
+              <div key={bucket.category}>
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">{bucket.category}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">{bucket.items.map(renderChip)}</div>
+              </div>
+            ))}
           </div>
-        ) : (
-          <ul className="mt-1 divide-y divide-line-soft">
+        ) : group.kind === 'interest' ? (
+          <div className="mt-2 flex flex-wrap gap-2">{facts.map(renderChip)}</div>
+        ) : group.kind === 'education' ? (
+          <ul className="relative ml-1 mt-3 space-y-3 border-l border-line pl-5">
             {facts.map((fact) => (editingId === fact.id ? (
               <li key={fact.id}>{renderFactEditor(fact)}</li>
             ) : (
-              <li key={fact.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0">
-                  <span className="text-sm text-ink">{fact.label}</span>
-                  {fact.detail && <span className="ml-2 text-xs text-ink-3">{fact.detail}</span>}
-                </div>
-                {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
-                    <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
-                  </div>
-                )}
+              <li key={fact.id} className="relative">
+                <span aria-hidden="true" className="absolute -left-[26px] top-5 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-surface" />
+                {renderFactCard(fact)}
               </li>
             )))}
+          </ul>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {facts.map((fact) => (
+              <li key={fact.id}>{editingId === fact.id ? renderFactEditor(fact) : renderFactCard(fact)}</li>
+            ))}
           </ul>
         )}
       </div>
@@ -460,6 +691,7 @@ export function ProfilePage() {
         return (
           <div key={group.kind}>
             <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <group.icon size={17} className="shrink-0 text-ink-3" aria-hidden="true" />
               {group.title}
               <Badge tone="warning">Sample</Badge>
               <Badge tone="neutral">{facts.length}</Badge>
@@ -671,13 +903,13 @@ export function ProfilePage() {
         )}
       </Section>
 
-      <Section title="Professional background" caption="Confirmed facts power matching and draft grounding. Each fact is stored in its own category — edit any fact inline; changes save immediately and never create duplicates.">
+      <Section title="Professional background" caption="Confirmed education, experience, skills and interests power matching and draft grounding. Projects, certifications and open-source contributions complete your profile display. Edit any record inline; changes save immediately and never create duplicates.">
         {profile.isPending ? (
           <Skeleton lines={5} />
         ) : sampleActive ? (
           renderSampleGroups()
         ) : (
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="space-y-10">
             {FACT_GROUPS.map((group) => renderGroup(group))}
           </div>
         )}
@@ -698,11 +930,18 @@ export function ProfilePage() {
               ) : (
                 <li key={fact.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <Badge tone="warning">{fact.kind}</Badge>
+                    <Badge tone="warning">{KIND_LABELS[fact.kind]}</Badge>
                     <span className="text-sm text-ink">{fact.label}</span>
-                    {fact.detail
-                      ? <span className="text-xs text-ink-3">{fact.detail}</span>
-                      : <span className="text-xs text-ink-3">From CV extraction</span>}
+                    {fact.confidence < 0.5 && <Badge tone="warning">Needs review</Badge>}
+                    {factSubtitle(fact) && <span className="text-xs text-ink-2">{factSubtitle(fact)}</span>}
+                    {factMeta(fact) && <span className="text-xs text-ink-3">{factMeta(fact)}</span>}
+                    {(fact.description || fact.detail) ? (
+                      <span className="basis-full break-words text-xs text-ink-3">
+                        {(fact.description ?? fact.detail ?? '').slice(0, 220)}{(fact.description ?? fact.detail ?? '').length > 220 ? '…' : ''}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-ink-3">From CV extraction</span>
+                    )}
                     {fact.conflictsWithFactId && (
                       <span className="basis-full text-xs text-warning-ink">
                         May update your confirmed {fact.kind} fact{conflictTargetFor(fact) ? `: ${conflictTargetFor(fact)?.label}` : ''} — confirming replaces it, rejecting keeps it.
