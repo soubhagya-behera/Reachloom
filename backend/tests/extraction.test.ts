@@ -144,6 +144,8 @@ describe('golden real-CV extraction (sanitized fixture)', () => {
     expect(experience[0].organization).toContain('Seeree Services');
     expect(experience[0].location).toContain('Bhubaneswar');
     expect(experience[0].description).toContain('Built Spring Boot banking workflows');
+    expect(experience[0].description).toContain('transaction business logic');
+    expect(experience[0].description).not.toContain('business • logic');
     expect(experience[0].description).toContain('80%+');
     expect(experience[0].description).not.toContain('Apr. 2026');
   });
@@ -194,7 +196,15 @@ describe('golden real-CV extraction (sanitized fixture)', () => {
     const opensource = byKind('opensource');
     expect(opensource.length).toBeGreaterThanOrEqual(4);
     expect(opensource.map((fact) => fact.label)).toEqual(expect.arrayContaining(['Kestra', 'Quarkus']));
-    expect(opensource.every((fact) => (fact.description ?? '').includes('Merged contributions') || fact.label === 'Kestra')).toBe(true);
+    const byLabel = (label: string) => opensource.find((fact) => fact.label === label);
+    expect(byLabel('Kestra')?.description).toContain('Avro');
+    expect(byLabel('Kestra')?.description).not.toContain('Streamshub PR');
+    expect(byLabel('Streamshub Console')?.description).toContain('Streamshub PR');
+    expect(byLabel('Streamshub Console')?.description).not.toContain('Kestra PR');
+    expect(byLabel('Quarkus')?.description).toContain('Quarkus #57221');
+    expect(byLabel('Quarkus')?.description).not.toContain('MCP Java Testkit');
+    expect(byLabel('MCP Java Testkit')?.description).toContain('MCP Java Testkit #25');
+    expect(byLabel('MCP Java Testkit')?.description).not.toContain('Quarkus #');
     expect(byKind('experience').some((fact) => fact.label.includes('Kestra'))).toBe(false);
   });
 

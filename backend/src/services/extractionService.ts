@@ -459,9 +459,21 @@ function parseFallback(line: string): ExtractedFact | null {
   return null;
 }
 
-function appendDescription(fact: ExtractedFact, bullet: string): void {
-  const addition = bullet.slice(0, 500);
-  fact.description = fact.description ? `${fact.description} • ${addition}`.slice(0, 2000) : addition;
+function appendDescription(fact: ExtractedFact, addition: string, joiner: 'bullet' | 'continuation' = 'bullet'): void {
+  const clean = addition.trim().slice(0, 500);
+  if (!clean) return;
+  const existing = fact.description ?? '';
+  if (!existing) {
+    fact.description = clean;
+    return;
+  }
+  const joined =
+    joiner === 'continuation'
+      ? existing.endsWith('-') && /^[a-z]/.test(clean)
+        ? `${existing}${clean}`
+        : `${existing} ${clean}`
+      : `${existing} • ${clean}`;
+  fact.description = joined.slice(0, 2000);
 }
 
 export function extractFactsFromText(text: string): ExtractedFact[] {
@@ -481,6 +493,52 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
   const pushEntry = (fact: ExtractedFact): ExtractedFact | null => {
     if (pushUnique(facts, fact)) return fact;
     return facts.find((item) => item.kind === fact.kind && canonicalSkillKey(item.label) === canonicalSkillKey(fact.label)) ?? null;
+  };
+
+  // Open-source bullets often describe several organisations in one block.
+  // Buffer the block, then attribute each clause to the organisation whose
+  // name introduces it instead of copying the whole block onto every record.
+  let ossBuffer: string[] = [];
+  const flushOssBuffer = (): void => {
+    if (ossBuffer.length === 0) return;
+    const text = ossBuffer.join(' ');
+    ossBuffer = [];
+    if (currentGroup.length === 0) return;
+    interface OssMention {
+      entry: ExtractedFact;
+      start: number;
+    }
+    const mentions: OssMention[] = [];
+    const lowerText = text.toLowerCase();
+    for (const entry of currentGroup) {
+      const needle = (entry.organization || entry.label).split(/\s+/)[0]?.toLowerCase();
+      if (!needle) continue;
+      let idx = lowerText.indexOf(needle);
+      while (idx >= 0) {
+        mentions.push({ entry, start: idx });
+        idx = lowerText.indexOf(needle, idx + needle.length);
+      }
+    }
+    if (mentions.length === 0) {
+      currentGroup.forEach((entry) => appendDescription(entry, text, 'bullet'));
+      return;
+    }
+    mentions.sort((a, b) => a.start - b.start);
+    const prefix = text.slice(0, mentions[0].start).trim();
+    if (prefix && !/^(merged|submitted|made)\s+contributions?\s+to\s*$/i.test(prefix)) {
+      appendDescription(mentions[0].entry, prefix, 'bullet');
+    }
+    mentions.forEach((mention, index) => {
+      const end = index + 1 < mentions.length ? mentions[index + 1].start : text.length;
+      const segment = text
+        .slice(mention.start, end)
+        .trim()
+        .replace(/^(and|,)\s+/i, '')
+        .replace(/\s+and\s*$/i, '')
+        .replace(/[,;]\s*$/, '')
+        .trim();
+      if (segment) appendDescription(mention.entry, segment, 'bullet');
+    });
   };
 
   const pushSkills = (content: string): void => {
@@ -542,7 +600,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
       /\.$/.test(cleaned) &&
       !cleaned.includes('|')
     ) {
-      appendDescription(current, cleaned);
+      appendDescription(current, cleaned, 'continuation');
       return;
     }
     const looksLikeExperienceStart = (line: string): boolean => {
@@ -586,8 +644,8 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
       if (temp.technologies?.length) {
         entry.technologies = [...new Set([...(entry.technologies ?? []), ...temp.technologies])];
       }
-      if (temp.description) appendDescription(entry, temp.description);
-      else if (!temp.organization && !temp.startLabel && !temp.location) appendDescription(entry, cleanedLine);
+      if (temp.description) appendDescription(entry, temp.description, 'continuation');
+      else if (!temp.organization && !temp.startLabel && !temp.location) appendDescription(entry, cleanedLine, 'continuation');
     };
 
     const looksLikeProjectStart = (line: string, nextLine?: string): boolean => {
@@ -636,7 +694,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
             if (!current.grade && temp.grade) current.grade = temp.grade;
             if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
             if (!current.endLabel && temp.endLabel) current.endLabel = temp.endLabel;
-            if (temp.description) appendDescription(current, temp.description);
+            if (temp.description) appendDescription(current, temp.description, 'continuation');
             return;
           }
           const institutionLine = /(university|college|institute|school|management|academy|iit|iim|bits)/i.test(raw);
@@ -654,7 +712,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
           if (!current.grade && temp.grade) current.grade = temp.grade;
           if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
           if (!current.endLabel && temp.endLabel) current.endLabel = temp.endLabel;
-          if (temp.description) appendDescription(current, temp.description);
+          if (temp.description) appendDescription(current, temp.description, 'continuation');
           return;
         }
         const pushed = pushEntry(temp);
@@ -720,7 +778,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
             }
             current.technologies = merged;
           }
-          appendDescription(current, temp.description ?? cleaned);
+          appendDescription(current, temp.description ?? cleaned, 'continuation');
           return;
         }
         const fact = parseProject(raw, 0.8);
@@ -744,7 +802,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
             if (!current.organization && temp.organization) current.organization = temp.organization;
             if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
             if (!current.url && temp.url) current.url = temp.url;
-            if (temp.description) appendDescription(current, temp.description);
+            if (temp.description) appendDescription(current, temp.description, 'continuation');
             continue;
           }
           const pushed = pushEntry(temp);
@@ -756,6 +814,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
         const urls = extractUrls(raw);
         const githubUrl = urls.find((item) => /github\.com/i.test(item));
         if (githubUrl) {
+          flushOssBuffer();
           const fact = parseOpensource(raw, 0.8);
           if (fact) {
             const pushed = pushEntry(fact);
@@ -772,6 +831,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
           !cleaned.endsWith('.') &&
           orgParts.every((part) => part.split(/\s+/).length <= 5 && /^[A-Z]/.test(part));
         if (looksLikeOrgList) {
+          flushOssBuffer();
           const group: ExtractedFact[] = [];
           for (const part of orgParts) {
             const orgName = part.replace(/\s+(Remote|Hybrid|Onsite|On-site)$/i, '').trim();
@@ -786,7 +846,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
           return;
         }
         if (currentGroup.length > 0) {
-          currentGroup.forEach((entry) => appendDescription(entry, cleaned));
+          ossBuffer.push(cleaned);
           return;
         }
         const fact = parseOpensource(raw, 0.8);
@@ -825,6 +885,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
     if (cleanedLine.length <= 60) {
       const heading = headingSection(cleanedLine);
       if (heading) {
+        flushOssBuffer();
         section = heading;
         skillCategory = undefined;
         current = null;
@@ -840,6 +901,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
     if (inline) {
       const inlineSection = headingSection(inline[1]);
       if (inlineSection) {
+        flushOssBuffer();
         section = inlineSection;
         skillCategory = undefined;
         current = null;
@@ -853,7 +915,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
     const isBullet = /^[•·\-–—*]/.test(repairedLine);
     if (isBullet && section !== 'summary' && section !== 'skills' && section !== 'interests') {
       if (section === 'opensource' && currentGroup.length > 0) {
-        currentGroup.forEach((entry) => appendDescription(entry, cleanedLine));
+        ossBuffer.push(cleanedLine);
         continue;
       }
       if (current) {
@@ -864,6 +926,8 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
 
     dispatch(content, lines[lineIndex + 1]);
   }
+
+  flushOssBuffer();
 
   // Whole-text skills scan (pre-existing behaviour), with alias-aware
   // dedupe so e.g. PostgreSQL/postgres and Node.js/nodejs collapse to one.
