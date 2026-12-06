@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ExternalLink, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { isNoProfileError } from '../lib/dashboard';
 import { Badge, Card, Skeleton, StateMessage } from '../components/ui';
 
 export function MatchesPage() {
@@ -23,7 +24,9 @@ export function MatchesPage() {
         {matches.isPending && <Skeleton lines={8} />}
         {matches.isError && (
           <div className="space-y-2">
-            <StateMessage>{matches.error.message}</StateMessage>
+            {isNoProfileError(matches.error)
+              ? <StateMessage tone="empty">No matches yet — ranking needs your confirmed background first.</StateMessage>
+              : <StateMessage>{matches.error.message}</StateMessage>}
             <p className="text-sm text-slate-600">
               <Link className="text-indigo-600 underline" to="/profile">Add your background first</Link> — confirmed skills, interests, education and experience power the ranking.
             </p>

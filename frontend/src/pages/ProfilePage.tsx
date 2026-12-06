@@ -1,159 +1,748 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, FileUp, RefreshCw, Sparkles, Trash2, X } from 'lucide-react';
+import { Check, Circle, FileText, FileUp, Pencil, Plus, RefreshCw, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../lib/api';
+import { api, httpStatusOfError, isConnectionError, workspaceStatusOfError } from '../lib/api';
 import { SAMPLE_PROFILE } from '../lib/sampleProfile';
-import type { FactKind } from '../types/contracts';
-import { Badge, Button, Card, Input, Label, Skeleton, StateMessage } from '../components/ui';
+import type { CvExtractionBatch, FactKind, Profile, ProfileFact } from '../types/contracts';
+import { Badge, Button, Input, Label, Section, Skeleton, StateMessage } from '../components/ui';
 
-type FormValues = { headline: string; location: string; education: string; experience: string; skills: string; interests: string };
+type FormValues = { name: string; headline: string; location: string };
 
-const EMPTY_FORM: FormValues = { headline: '', location: '', education: '', experience: '', skills: '', interests: '' };
+const EMPTY_FORM: FormValues = { name: '', headline: '', location: '' };
+
+// Non-sensitive marker only (no token, no workspace id): remembers that this
+// browser previously had a Reachloom workspace, so a later visit that finds
+// no profile can honestly say the workspace was lost (cookies/storage
+// cleared or the 180-day workspace expired) instead of silently starting
+// over. The workspace credential itself lives only in the HttpOnly cookie.
+const WORKSPACE_SEEN_KEY = 'reachloom_workspace_seen';
+
+function readWorkspaceSeen(): boolean {
+  try {
+    return window.localStorage.getItem(WORKSPACE_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeWorkspaceSeen(value: boolean): void {
+  try {
+    if (value) window.localStorage.setItem(WORKSPACE_SEEN_KEY, '1');
+    else window.localStorage.removeItem(WORKSPACE_SEEN_KEY);
+  } catch {
+    return;
+  }
+}
+
+const FACT_GROUPS: { kind: FactKind; title: string; emptyText: string; placeholder: string }[] = [
+  { kind: 'education', title: 'Education', emptyText: 'No education yet — add your degree, institution or qualification.', placeholder: 'e.g. B.Tech in Computer Science' },
+  { kind: 'experience', title: 'Experience', emptyText: 'No experience yet — add companies, roles or internships.', placeholder: 'e.g. Frontend engineer intern' },
+  { kind: 'skill', title: 'Skills', emptyText: 'No skills yet — add the capabilities you work with.', placeholder: 'e.g. TypeScript' },
+  { kind: 'interest', title: 'Interests', emptyText: 'No interests yet — add topics you follow or want to explore.', placeholder: 'e.g. consumer AI' },
+];
+
+function splitComma(value: string): string[] {
+  return value.split(',').map((label) => label.trim()).filter(Boolean);
+}
+
+function parseSampleFacts(): { kind: FactKind; label: string }[] {
+  return [
+    ...splitComma(SAMPLE_PROFILE.education).map((label) => ({ kind: 'education' as const, label })),
+    ...splitComma(SAMPLE_PROFILE.experience).map((label) => ({ kind: 'experience' as const, label })),
+    ...splitComma(SAMPLE_PROFILE.skills).map((label) => ({ kind: 'skill' as const, label })),
+    ...splitComma(SAMPLE_PROFILE.interests).map((label) => ({ kind: 'interest' as const, label })),
+  ];
+}
+
+function formatBatchDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function batchFileName(batch: CvExtractionBatch): string {
+  return batch.fileName?.trim() ? batch.fileName : 'Uploaded CV';
+}
+
+function savedFormValues(profile: Profile | null | undefined): FormValues {
+  return profile
+    ? { name: profile.name ?? '', headline: profile.headline, location: profile.location ?? '' }
+    : EMPTY_FORM;
+}
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [dragActive, setDragActive] = useState(false);
   const [sampleActive, setSampleActive] = useState(false);
   const [sampleConfirmed, setSampleConfirmed] = useState(false);
+  const [sampleFacts, setSampleFacts] = useState<{ kind: FactKind; label: string }[] | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
   const [searchParams] = useSearchParams();
   const sampleApplied = useRef(false);
-  const { register, handleSubmit, reset } = useForm<FormValues>({
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const savedFlashTimeoutRef = useRef<number | null>(null);
+  const { register, handleSubmit, reset, formState } = useForm<FormValues>({
     defaultValues: EMPTY_FORM,
   });
 
-  useEffect(() => {
-    if (searchParams.get('sample') === '1' && !sampleApplied.current) {
-      sampleApplied.current = true;
-      reset(SAMPLE_PROFILE);
-      setSampleActive(true);
-      setSampleConfirmed(false);
-    }
-  }, [reset, searchParams]);
+  const profile = useQuery({ queryKey: ['profile'], queryFn: api.getProfile, retry: false });
 
-  const applySample = () => {
-    reset(SAMPLE_PROFILE);
+  const [workspaceSeen, setWorkspaceSeen] = useState<boolean>(readWorkspaceSeen);
+  useEffect(() => {
+    if (profile.data) {
+      writeWorkspaceSeen(true);
+      setWorkspaceSeen(true);
+    }
+  }, [profile.data]);
+
+  const markSaved = (values: FormValues) => {
+    reset(values);
+    setSavedFlash(true);
+    if (savedFlashTimeoutRef.current) window.clearTimeout(savedFlashTimeoutRef.current);
+    savedFlashTimeoutRef.current = window.setTimeout(() => setSavedFlash(false), 3000);
+  };
+
+  const activateSample = () => {
+    reset({ name: SAMPLE_PROFILE.name, headline: SAMPLE_PROFILE.headline, location: SAMPLE_PROFILE.location });
+    setSampleFacts(parseSampleFacts());
     setSampleActive(true);
     setSampleConfirmed(false);
   };
 
+  useEffect(() => {
+    if (searchParams.get('sample') === '1' && !sampleApplied.current) {
+      sampleApplied.current = true;
+      activateSample();
+    }
+  }, [searchParams]);
+
   const clearSample = () => {
-    reset(EMPTY_FORM);
+    setSampleFacts(null);
     setSampleActive(false);
     setSampleConfirmed(false);
+    reset(savedFormValues(profile.data));
   };
 
-  const profile = useQuery({ queryKey: ['profile'], queryFn: api.getProfile, retry: false });
-  const save = useMutation({
-    mutationFn: api.createProfile,
-    onSuccess: () => {
-      setSampleActive(false);
-      setSampleConfirmed(false);
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+  // Load saved personal information into the form instead of leaving example
+  // placeholders as if they were values. Skipped while the sample prefill is
+  // active or the user has unsaved typing; re-applied only when the saved
+  // profile object actually changes.
+  const lastHydratedDataRef = useRef<Profile | null>(null);
+  useEffect(() => {
+    const data = profile.data ?? null;
+    if (!data || sampleActive || formState.isDirty) return;
+    if (lastHydratedDataRef.current === data) return;
+    lastHydratedDataRef.current = data;
+    reset(savedFormValues(data));
+  }, [profile.data, sampleActive, formState.isDirty, reset]);
+
+  // Warn before losing unsaved personal-info typing on tab close/reload.
+  useEffect(() => {
+    if (!formState.isDirty && !sampleActive) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [formState.isDirty, sampleActive]);
+
+  const invalidateProfile = () => queryClient.invalidateQueries({ queryKey: ['profile'] });
+
+  const updatePersonal = useMutation({
+    mutationFn: api.updateProfile,
+    onSuccess: (_data, variables) => {
+      markSaved({
+        name: variables.name ?? '',
+        headline: variables.headline ?? '',
+        location: variables.location ?? '',
+      });
+      invalidateProfile();
     },
   });
+  const createProfileMut = useMutation({
+    mutationFn: api.createProfile,
+    onSuccess: (_data, variables) => {
+      markSaved({
+        name: variables.name ?? '',
+        headline: variables.headline,
+        location: variables.location ?? '',
+      });
+      setSampleActive(false);
+      setSampleFacts(null);
+      setSampleConfirmed(false);
+      invalidateProfile();
+    },
+  });
+  const savePending = updatePersonal.isPending || createProfileMut.isPending;
+  const saveError = updatePersonal.error ?? createProfileMut.error;
+
+  const [lastBatch, setLastBatch] = useState<CvExtractionBatch | null>(null);
   const upload = useMutation({
     mutationFn: (selected: File) => api.uploadResume(selected),
-    onSuccess: () => {
+    onSuccess: (data, selected) => {
+      setLastBatch({
+        id: data.batch?.id ?? 'pending-batch',
+        fileName: data.batch?.fileName ?? selected.name,
+        fileType: data.batch?.fileType ?? 'PDF',
+        totalExtracted: data.batch?.totalExtracted ?? 0,
+        addedCount: data.addedCount ?? data.batch?.addedCount ?? 0,
+        duplicatesSkipped: data.duplicatesSkipped ?? data.batch?.duplicatesSkipped ?? 0,
+        conflicts: data.conflictCount ?? data.batch?.conflicts ?? 0,
+        createdAt: data.batch?.createdAt ?? new Date().toISOString(),
+      });
       setFile(null);
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      invalidateProfile();
     },
   });
   const confirm = useMutation({
     mutationFn: (id: string) => api.confirmFact(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => invalidateProfile(),
   });
+
+  const [addingKind, setAddingKind] = useState<FactKind | null>(null);
+  const [newFactLabel, setNewFactLabel] = useState('');
+  const addFactMut = useMutation({
+    mutationFn: (input: { kind: FactKind; label: string }) => api.addFact(input),
+    onSuccess: () => {
+      setNewFactLabel('');
+      setAddingKind(null);
+      invalidateProfile();
+    },
+  });
+  const openAdd = (kind: FactKind) => {
+    setAddingKind(kind);
+    setNewFactLabel('');
+    addFactMut.reset();
+  };
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editLabel, setEditLabel] = useState('');
+  const [editKind, setEditKind] = useState<FactKind>('skill');
+  const editFact = useMutation({
+    mutationFn: (input: { id: string; label: string; kind: FactKind }) => api.updateFact(input.id, { label: input.label, kind: input.kind }),
+    onSuccess: () => {
+      setEditingId(null);
+      invalidateProfile();
+    },
+  });
+  const startEdit = (fact: ProfileFact) => {
+    setEditingId(fact.id);
+    setEditLabel(fact.label);
+    setEditKind(fact.kind);
+    editFact.reset();
+  };
+
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const remove = useMutation({
     mutationFn: (id: string) => api.deleteFact(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => {
+      setConfirmingDeleteId(null);
+      invalidateProfile();
+    },
   });
 
-  const splitFacts = (value: string, kind: FactKind) =>
-    value.split(',').map((label) => ({ kind, label: label.trim() })).filter((fact) => fact.label.length > 0);
+  const handleFile = (selected: File | null) => {
+    setFileError(null);
+    if (!selected) return;
+    if (selected.size > 5 * 1024 * 1024) {
+      setFileError('That file is larger than 5 MB. Please choose a smaller PDF.');
+      return;
+    }
+    if (!/\.pdf$/i.test(selected.name) && selected.type !== 'application/pdf') {
+      setFileError('Please choose a PDF file.');
+      return;
+    }
+    setFile(selected);
+  };
 
   const onSubmit = handleSubmit((values) => {
-    if (sampleActive && !sampleConfirmed) return;
-    const facts = [
-      ...splitFacts(values.education, 'education'),
-      ...splitFacts(values.experience, 'experience'),
-      ...splitFacts(values.skills, 'skill'),
-      ...splitFacts(values.interests, 'interest'),
-    ];
-    save.mutate({ headline: values.headline, location: values.location || undefined, facts });
-    reset();
+    const name = values.name.trim() || undefined;
+    const headline = values.headline.trim();
+    const location = values.location.trim() || undefined;
+    if (sampleActive) {
+      if (!sampleConfirmed) return;
+      createProfileMut.mutate({ name, headline, location, facts: sampleFacts ?? [] });
+      return;
+    }
+    if (!profile.data) {
+      createProfileMut.mutate({ name, headline, location, facts: [] });
+      return;
+    }
+    updatePersonal.mutate({
+      name: values.name.trim() ? values.name.trim() : null,
+      headline,
+      location: values.location.trim() ? values.location.trim() : null,
+    });
   });
 
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold">Your background</h1>
-      <p className="mt-1 text-sm text-slate-500">Facts here power ranking and grounded drafts. Only confirm what is true.</p>
+  const confirmedFacts = profile.data?.facts.filter((fact) => fact.confirmed) ?? [];
+  const proposedFacts = profile.data?.facts.filter((fact) => !fact.confirmed) ?? [];
+  // Upload history: server batches (newest first) merged with the batch from
+  // the upload that just completed, de-duplicated by id. The server list
+  // stays authoritative once the profile query refetches.
+  const historyBatches: CvExtractionBatch[] = [];
+  const seenBatchIds = new Set<string>();
+  for (const batch of [lastBatch, ...(profile.data?.extractionBatches ?? [])]) {
+    if (batch && !seenBatchIds.has(batch.id)) {
+      seenBatchIds.add(batch.id);
+      historyBatches.push(batch);
+    }
+  }
+  const latestBatch = historyBatches[0] ?? null;
+  const conflictTargetFor = (fact: ProfileFact) =>
+    fact.conflictsWithFactId ? profile.data?.facts.find((item) => item.id === fact.conflictsWithFactId) : undefined;
+  // Lost-workspace notice only when the backend explicitly issued a fresh
+  // workspace (`x-reachloom-workspace: created`, i.e. the cookie was absent,
+  // unknown or expired) in response to the profile 404, and this browser
+  // previously had a workspace (marker). A `restored` session with no
+  // profile yet/post-reset, network failures and server errors show the
+  // normal empty/error states instead.
+  const showLostWorkspaceNotice =
+    workspaceSeen &&
+    !profile.data &&
+    !profile.isPending &&
+    profile.isError &&
+    profile.error !== null &&
+    httpStatusOfError(profile.error) === 404 &&
+    workspaceStatusOfError(profile.error) === 'created';
+  const readiness = [
+    { label: 'Headline', done: Boolean(profile.data?.headline?.trim()) },
+    { label: 'Location', done: Boolean(profile.data?.location?.trim()) },
+    { label: 'Education', done: confirmedFacts.some((fact) => fact.kind === 'education') },
+    { label: 'Experience', done: confirmedFacts.some((fact) => fact.kind === 'experience') },
+    { label: 'Skills', done: confirmedFacts.some((fact) => fact.kind === 'skill') },
+    { label: 'Interests', done: confirmedFacts.some((fact) => fact.kind === 'interest') },
+  ];
+  const nameAdded = Boolean(profile.data?.name?.trim());
+  const readinessDone = readiness.filter((item) => item.done).length;
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <h2 className="font-semibold">Add manually</h2>
+  const headerState = sampleActive
+    ? 'Sample — not saved'
+    : savePending
+      ? 'Saving…'
+      : saveError && formState.isDirty
+        ? 'Save failed — retry'
+        : formState.isDirty
+          ? 'Unsaved changes'
+          : profile.data
+            ? 'Saved'
+            : 'Not saved yet';
+  const saveDisabled = savePending || profile.isPending || (sampleActive && !sampleConfirmed) || (!sampleActive && Boolean(profile.data) && !formState.isDirty);
+
+  const renderFactEditor = (fact: ProfileFact) => (
+    <div className="w-full py-2">
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="min-w-44 flex-1">
+          <Label htmlFor={`edit-fact-${fact.id}`}>Fact value</Label>
+          <Input id={`edit-fact-${fact.id}`} value={editLabel} onChange={(event) => setEditLabel(event.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor={`edit-kind-${fact.id}`}>Category</Label>
+          <select
+            id={`edit-kind-${fact.id}`}
+            value={editKind}
+            onChange={(event) => setEditKind(event.target.value as FactKind)}
+            className="h-10 rounded-control border border-line bg-surface px-2 text-sm text-ink"
+          >
+            <option value="education">Education</option>
+            <option value="experience">Experience</option>
+            <option value="skill">Skill</option>
+            <option value="interest">Interest</option>
+          </select>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => editFact.mutate({ id: fact.id, label: editLabel.trim(), kind: editKind })}
+          disabled={editFact.isPending || !editLabel.trim() || editLabel.trim().length > 200 || (editLabel.trim() === fact.label && editKind === fact.kind)}
+        >
+          Save fact
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => { setEditingId(null); editFact.reset(); }}>Cancel</Button>
+      </div>
+      {editFact.isError && <div className="mt-2"><StateMessage>{editFact.error.message}</StateMessage></div>}
+    </div>
+  );
+
+  const renderDeleteConfirm = (fact: ProfileFact) => (
+    <span className="inline-flex items-center gap-1.5 text-sm text-ink-2">
+      Delete this fact?
+      <Button variant="danger" size="sm" onClick={() => remove.mutate(fact.id)} disabled={remove.isPending} aria-label={`Confirm delete ${fact.label}`}>Delete</Button>
+      <Button variant="ghost" size="sm" onClick={() => setConfirmingDeleteId(null)}>Cancel</Button>
+    </span>
+  );
+
+  const renderGroup = (group: (typeof FACT_GROUPS)[number]) => {
+    const facts = confirmedFacts.filter((fact) => fact.kind === group.kind);
+    return (
+      <div key={group.kind}>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            {group.title}
+            <Badge tone="neutral">{facts.length}</Badge>
+          </h3>
+          <Button variant="ghost" size="sm" onClick={() => openAdd(group.kind)} disabled={!profile.data} aria-label={`Add ${group.title.toLowerCase()} fact`}>
+            <Plus size={14} /> Add
+          </Button>
+        </div>
+        {addingKind === group.kind && (
+          <>
+            <form
+              className="mt-2 flex flex-wrap items-end gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addFactMut.mutate({ kind: group.kind, label: newFactLabel.trim() });
+              }}
+            >
+              <div className="min-w-44 flex-1">
+                <Label htmlFor={`new-fact-${group.kind}`}>New {group.title.toLowerCase()} fact</Label>
+                <Input
+                  id={`new-fact-${group.kind}`}
+                  value={newFactLabel}
+                  onChange={(event) => setNewFactLabel(event.target.value)}
+                  placeholder={group.placeholder}
+                  autoFocus
+                />
+              </div>
+              <Button type="submit" size="sm" disabled={addFactMut.isPending || !newFactLabel.trim() || newFactLabel.trim().length > 200}>Add fact</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setAddingKind(null)}>Cancel</Button>
+            </form>
+            {addFactMut.isError && <div className="mt-2"><StateMessage>{addFactMut.error.message}</StateMessage></div>}
+          </>
+        )}
+        {facts.length === 0 ? (
+          <div className="mt-2"><StateMessage tone="empty">{group.emptyText}</StateMessage></div>
+        ) : group.kind === 'skill' ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {facts.map((fact) => (editingId === fact.id ? (
+              <div key={fact.id} className="w-full">{renderFactEditor(fact)}</div>
+            ) : confirmingDeleteId === fact.id ? (
+              <span key={fact.id} className="inline-flex items-center">{renderDeleteConfirm(fact)}</span>
+            ) : (
+              <span key={fact.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-accent-wash py-1 pl-3 pr-1.5 text-sm text-ink">
+                {fact.label}
+                <button type="button" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-ink"><Pencil size={12} /></button>
+                <button type="button" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-danger-ink"><X size={12} /></button>
+              </span>
+            )))}
+          </div>
+        ) : (
+          <ul className="mt-1 divide-y divide-line-soft">
+            {facts.map((fact) => (editingId === fact.id ? (
+              <li key={fact.id}>{renderFactEditor(fact)}</li>
+            ) : (
+              <li key={fact.id} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <span className="text-sm text-ink">{fact.label}</span>
+                  {fact.detail && <span className="ml-2 text-xs text-ink-3">{fact.detail}</span>}
+                </div>
+                {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
+                    <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
+                  </div>
+                )}
+              </li>
+            )))}
+          </ul>
+        )}
+      </div>
+    );
+  };
+
+  const renderSampleGroups = () => (
+    <div className="space-y-6">
+      <p className="text-sm text-ink-2">Sample facts below are demonstration data — nothing is saved until you tick the confirmation in Personal information and save.</p>
+      {FACT_GROUPS.map((group) => {
+        const facts = (sampleFacts ?? []).filter((fact) => fact.kind === group.kind);
+        return (
+          <div key={group.kind}>
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              {group.title}
+              <Badge tone="warning">Sample</Badge>
+              <Badge tone="neutral">{facts.length}</Badge>
+            </h3>
+            {facts.length === 0 ? (
+              <div className="mt-2"><StateMessage tone="empty">{group.emptyText}</StateMessage></div>
+            ) : group.kind === 'skill' ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {facts.map((fact) => (
+                  <span key={`${fact.kind}-${fact.label}`} className="inline-flex items-center gap-1 rounded-full border border-line bg-accent-wash py-1 pl-3 pr-1.5 text-sm text-ink">
+                    {fact.label}
+                    <button type="button" onClick={() => setSampleFacts((current) => (current ?? []).filter((item) => item !== fact))} aria-label={`Remove sample ${fact.label}`} className="rounded-full p-1 text-ink-3 hover:text-danger-ink"><X size={12} /></button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <ul className="mt-1 divide-y divide-line-soft">
+                {facts.map((fact) => (
+                  <li key={`${fact.kind}-${fact.label}`} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-sm text-ink">{fact.label}</span>
+                    <Button variant="ghost" size="sm" onClick={() => setSampleFacts((current) => (current ?? []).filter((item) => item !== fact))} aria-label={`Remove sample ${fact.label}`}><X size={15} /></Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-ink">Your professional profile</h1>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-2">Build a verified profile that helps Reachloom discover founders relevant to your background.</p>
+          <p className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+            <Badge tone={headerState === 'Saved' ? 'success' : headerState === 'Unsaved changes' || headerState === 'Save failed — retry' ? 'warning' : 'neutral'}>{headerState}</Badge>
+            <span>{readinessDone} of 6 complete</span>
+          </p>
+        </div>
+      </header>
+
+      {profile.isError && isConnectionError(profile.error) && <StateMessage>{profile.error.message}</StateMessage>}
+
+      {showLostWorkspaceNotice && (
+        <div role="status" className="rounded-control border border-warning-bg bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
+          <strong>We couldn&apos;t find your previous Reachloom profile in this browser.</strong>
+          <p className="mt-1">Reachloom profiles are tied to a private browser workspace (a secure cookie), not an account. If cookies or site storage were cleared, or the workspace went unused for 180 days, the previous profile can&apos;t be recovered from here. Saving below starts a fresh profile in a new workspace — nothing has been copied from the old one, and this message is not a recovery of it.</p>
+        </div>
+      )}
+
+      <Section title="Personal information" caption="Your name is used only to sign draft emails. Headline and location help Reachloom frame relevant matches.">
+        {sampleActive && (
+          <div role="status" className="mb-4 rounded-control border border-warning-bg bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
+            <p><strong>Demonstration sample profile — not saved.</strong> Personal information and facts below are prefilled with sample data only. Nothing has been created or changed in your saved profile.</p>
+            {profile.data && <p className="mt-1">You already have a saved profile. Saving this sample updates its personal information and adds any sample facts that aren&apos;t already there — it never replaces or deletes your existing facts, drafts or history.</p>}
+            <p className="mt-1">Edit the values to make them your own, or confirm below to save the sample as-is. Clear the sample data to return to your saved profile.</p>
+          </div>
+        )}
+        <form id="personal-info-form" onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="name">Full name (optional)</Label>
+            <Input id="name" {...register('name')} placeholder="Shown only as the sign-off on draft emails" />
+          </div>
+          <div>
+            <Label htmlFor="location">Location</Label>
+            <Input id="location" {...register('location')} placeholder="e.g. Bengaluru" />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="headline">Professional headline</Label>
+            <Input id="headline" {...register('headline', { required: true })} placeholder="e.g. Product engineer interested in consumer AI" />
+            {formState.errors.headline && <p className="mt-1 text-sm text-danger-ink">Headline is required.</p>}
+          </div>
           {sampleActive && (
-            <div role="status" className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              <p><strong>Demonstration sample profile — not saved.</strong> The form below is prefilled with sample data only. Nothing has been created or changed in your saved profile.</p>
-              {profile.data && <p className="mt-1">You already have a saved profile. Saving this sample would create a new saved profile from these values and ranking would use the newest saved profile.</p>}
-              <p className="mt-1">Edit the values to make them your own, or confirm below to save the sample as-is.</p>
+            <label className="flex items-start gap-2 sm:col-span-2" htmlFor="sample-confirm">
+              <input id="sample-confirm" type="checkbox" checked={sampleConfirmed} onChange={(event) => setSampleConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+              <span className="text-sm text-ink-2">I understand this is demonstration sample data, and I want to save it as my profile.</span>
+            </label>
+          )}
+        </form>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button type="submit" form="personal-info-form" disabled={saveDisabled}>
+            {savePending ? 'Saving…' : sampleActive ? 'Save sample profile' : 'Save changes'}
+          </Button>
+          <Button type="button" variant="ghost" onClick={activateSample}><Sparkles size={16} /> Prefill sample profile</Button>
+          {sampleActive && <Button type="button" variant="ghost" onClick={clearSample}><X size={16} /> Clear sample data</Button>}
+          {savedFlash && !savePending && <span className="text-sm font-medium text-success-ink" role="status">Profile saved.</span>}
+        </div>
+        {saveError && <div className="mt-3"><StateMessage>{saveError.message}</StateMessage><p className="mt-1 text-sm text-ink-2">Your changes are still in the form — fix the problem and save again.</p></div>}
+      </Section>
+
+      <Section title="Import from CV" caption="Upload a PDF (up to 5 MB). We extract proposed facts for your review below — the original file is not retained, and nothing is confirmed automatically. Uploading another CV adds new proposed facts to your existing profile; it never replaces it.">
+        <div
+          onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragActive(false);
+            handleFile(event.dataTransfer.files?.[0] ?? null);
+          }}
+          className={`rounded-panel border-2 border-dashed p-6 text-center transition-colors duration-150 ${dragActive ? 'border-accent bg-accent-wash' : 'border-line bg-surface-sunk'}`}
+        >
+          <FileUp size={22} className="mx-auto text-ink-3" aria-hidden="true" />
+          <p className="mt-2 text-sm font-medium text-ink">{latestBatch ? 'Upload another CV' : 'Drag & drop your CV here'}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">
+            {latestBatch
+              ? 'New facts are added as proposals for your review. Your confirmed facts, drafts and outreach history are preserved — this never replaces your profile.'
+              : 'PDF only, up to 5 MB. The original file is not retained after extraction.'}
+          </p>
+          {latestBatch && <p className="mt-1 text-sm text-ink-2">PDF only, up to 5 MB. The original file is not retained after extraction.</p>}
+          <div className="mt-3">
+            <Button type="button" variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>Browse files</Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              aria-label="CV file"
+              onChange={(event) => handleFile(event.target.files?.[0] ?? null)}
+            />
+          </div>
+          {file && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <span className="max-w-full break-all text-sm text-ink">{file.name} <span className="text-ink-3">({Math.max(1, Math.round(file.size / 1024))} KB)</span></span>
+              <Button type="button" size="sm" onClick={() => file && upload.mutate(file)} disabled={upload.isPending}>
+                {upload.isPending && <RefreshCw size={14} className="animate-spin" />}
+                {upload.isPending ? 'Extracting…' : 'Extract facts'}
+              </Button>
+              {!upload.isPending && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setFile(null); upload.reset(); }} aria-label="Remove selected file">
+                  <X size={14} /> Remove
+                </Button>
+              )}
             </div>
           )}
-          <form className="mt-4 space-y-4" onSubmit={onSubmit}>
-            <div><Label htmlFor="headline">Headline</Label><Input id="headline" {...register('headline', { required: true })} placeholder="Product engineer interested in consumer AI" /></div>
-            <div><Label htmlFor="location">Location</Label><Input id="location" {...register('location')} placeholder="Bengaluru" /></div>
-            <div><Label htmlFor="education">Education (comma separated)</Label><Input id="education" {...register('education')} placeholder="B.Tech, Computer Science" /></div>
-            <div><Label htmlFor="experience">Past companies / experience (comma separated)</Label><Input id="experience" {...register('experience')} placeholder="Frontend engineer intern" /></div>
-            <div><Label htmlFor="skills">Skills (comma separated)</Label><Input id="skills" {...register('skills')} placeholder="React, TypeScript, PostgreSQL" /></div>
-            <div><Label htmlFor="interests">Interests (comma separated)</Label><Input id="interests" {...register('interests')} placeholder="consumer AI, early-stage" /></div>
-            {sampleActive && (
-              <label className="flex items-start gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700" htmlFor="sample-confirm">
-                <input id="sample-confirm" type="checkbox" checked={sampleConfirmed} onChange={(event) => setSampleConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 accent-indigo-600" />
-                <span>I understand this is demonstration sample data, and I want to save it as my profile.</span>
-              </label>
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" disabled={save.isPending || (sampleActive && !sampleConfirmed)}>{save.isPending ? 'Saving…' : sampleActive ? 'Save sample profile' : 'Save background'}</Button>
-              <Button type="button" variant="ghost" onClick={applySample}><Sparkles size={16} /> Prefill sample profile</Button>
-              {sampleActive && <Button type="button" variant="ghost" onClick={clearSample}><X size={16} /> Clear sample data</Button>}
-            </div>
-            <p className="text-xs text-slate-500">The sample profile only prefills this form so you can evaluate matching quickly — it is demonstration data, not your saved profile, until you explicitly confirm above and save.</p>
-          </form>
-          {save.isError && <div className="mt-3"><StateMessage>{save.error.message}</StateMessage></div>}
-        </Card>
-
-        <Card>
-          <h2 className="font-semibold">Or upload a CV</h2>
-          <p className="mt-1 text-xs text-slate-500">PDF only, up to 5 MB. The original file is not retained.</p>
-          <div className="mt-4 flex items-center gap-3">
-            <input type="file" accept="application/pdf,.pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="text-sm" />
-            <Button variant="secondary" disabled={!file || upload.isPending} onClick={() => file && upload.mutate(file)}><FileUp size={16} /> Extract</Button>
-          </div>
-          {upload.isError && <div className="mt-3"><StateMessage>{upload.error.message}</StateMessage></div>}
-          {upload.isSuccess && <div className="mt-3"><StateMessage tone="empty">Extracted {upload.data.profile.facts.length} proposed facts. Confirm them below.</StateMessage></div>}
-        </Card>
-      </div>
-
-      <Card className="mt-6">
-        <div className="flex items-center justify-between"><h2 className="font-semibold">Confirmed and proposed facts</h2><Badge>{profile.data?.facts.length ?? 0} facts</Badge></div>
-        {profile.isPending && <div className="mt-4"><Skeleton /></div>}
-        {profile.isError && <div className="mt-4"><StateMessage>Add your background to begin.</StateMessage></div>}
-        {profile.data?.facts.length === 0 && <div className="mt-4"><StateMessage tone="empty">No facts yet. Add education, experience, skills and interests above — or use the sample profile.</StateMessage></div>}
-        <ul className="mt-4 divide-y divide-slate-100">
-          {profile.data?.facts.map((fact) => (
-            <li key={fact.id} className="flex items-center justify-between gap-3 py-3">
-              <div><Badge tone="info">{fact.kind}</Badge><span className="ml-2 text-sm">{fact.label}</span>{fact.detail && <span className="ml-2 text-xs text-slate-400">{fact.detail}</span>}</div>
-              <div className="flex items-center gap-2">
-                {!fact.confirmed && <Button variant="ghost" onClick={() => confirm.mutate(fact.id)} aria-label={`Confirm ${fact.label}`}><Check size={16} /></Button>}
-                {fact.confirmed && <Badge tone="success">confirmed</Badge>}
-                <Button variant="danger" onClick={() => remove.mutate(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={16} /></Button>
+          {upload.isPending && (
+            <>
+              <div className="mx-auto mt-4 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Uploading and extracting CV">
+                <div className="h-full w-1/2 animate-pulse rounded-full bg-accent" />
               </div>
+              <p className="mt-3 text-sm text-ink-2" role="status">Uploading and extracting facts from your CV…</p>
+            </>
+          )}
+        </div>
+        {fileError && <div className="mt-3"><StateMessage>{fileError}</StateMessage></div>}
+        {upload.isError && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1"><StateMessage>{upload.error.message} The upload was not completed — nothing was added and your existing profile is unchanged.</StateMessage></div>
+            {file && (
+              <Button type="button" variant="secondary" size="sm" onClick={() => file && upload.mutate(file)} disabled={upload.isPending}>
+                <RotateCcw size={14} /> Retry upload
+              </Button>
+            )}
+          </div>
+        )}
+        {upload.isPending ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-panel border border-line bg-surface p-4" aria-busy="true">
+            <span className="rounded-control bg-accent-wash p-2 text-accent"><FileText size={20} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-all text-sm font-medium text-ink">{file?.name ?? 'Your CV'}</span>
+              <span className="block text-sm text-ink-2">Uploading and extracting facts…</span>
+            </span>
+            <Badge tone="info">Processing</Badge>
+          </div>
+        ) : latestBatch && (
+          <div className="mt-4 rounded-panel border border-line bg-surface p-4">
+            <div className="flex flex-wrap items-start gap-3">
+              <span className="rounded-control bg-accent-wash p-2 text-accent"><FileText size={20} aria-hidden="true" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-all text-sm font-medium text-ink">{batchFileName(latestBatch)}</span>
+                <span className="block text-sm text-ink-2">{latestBatch.fileType ?? 'PDF'} · Uploaded {formatBatchDate(latestBatch.createdAt)}</span>
+              </span>
+              <Badge tone="success">Completed</Badge>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div><dt className="text-xs font-medium text-ink-2">Facts extracted</dt><dd className="mt-0.5 text-lg font-semibold text-ink">{latestBatch.totalExtracted}</dd></div>
+              <div><dt className="text-xs font-medium text-ink-2">New proposed facts added</dt><dd className="mt-0.5 text-lg font-semibold text-ink">{latestBatch.addedCount}</dd></div>
+              <div><dt className="text-xs font-medium text-ink-2">Duplicates skipped</dt><dd className="mt-0.5 text-lg font-semibold text-ink">{latestBatch.duplicatesSkipped}</dd></div>
+              <div><dt className="text-xs font-medium text-ink-2">Potential conflicts</dt><dd className="mt-0.5 text-lg font-semibold text-ink">{latestBatch.conflicts}</dd></div>
+            </dl>
+            <p className="mt-3 text-sm text-ink-2">
+              {latestBatch.addedCount} new proposed fact{latestBatch.addedCount === 1 ? '' : 's'} added for review, {latestBatch.duplicatesSkipped} duplicate{latestBatch.duplicatesSkipped === 1 ? '' : 's'} already on your profile skipped
+              {latestBatch.conflicts > 0 ? `, and ${latestBatch.conflicts} may update a confirmed fact` : ''}. Review proposed facts below.
+            </p>
+            <div className="mt-3">
+              <Button type="button" variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
+                <FileUp size={14} /> Upload another CV
+              </Button>
+            </div>
+          </div>
+        )}
+        {historyBatches.length > 1 && (
+          <div className="mt-5">
+            <h3 className="text-sm font-semibold text-ink">Upload history</h3>
+            <ul className="mt-2 divide-y divide-line-soft overflow-hidden rounded-panel border border-line bg-surface">
+              {historyBatches.map((batch) => (
+                <li key={batch.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+                  <FileText size={16} className="shrink-0 text-ink-3" aria-hidden="true" />
+                  <span className="min-w-0 break-all text-sm font-medium text-ink">{batchFileName(batch)}</span>
+                  <span className="text-sm text-ink-2">{formatBatchDate(batch.createdAt)}</span>
+                  <Badge tone="success">Completed</Badge>
+                  <span className="text-sm text-ink-2 sm:ml-auto">{batch.totalExtracted} extracted · {batch.addedCount} new · {batch.duplicatesSkipped} duplicates skipped · {batch.conflicts} conflicts</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+
+      <Section title="Professional background" caption="Confirmed facts power matching and draft grounding. Each fact is stored in its own category — edit any fact inline; changes save immediately and never create duplicates.">
+        {profile.isPending ? (
+          <Skeleton lines={5} />
+        ) : sampleActive ? (
+          renderSampleGroups()
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-2">
+            {FACT_GROUPS.map((group) => renderGroup(group))}
+          </div>
+        )}
+        {!profile.data && !profile.isPending && !sampleActive && (
+          <p className="mt-4 text-sm text-ink-2">Save your personal information above (or import a CV) first — then you can add confirmed facts here.</p>
+        )}
+      </Section>
+
+      <Section title="Proposed facts review" caption="Facts extracted from your CV wait here until you confirm them. Only confirmed facts enter your profile and affect matching.">
+        {proposedFacts.length === 0 ? (
+          <StateMessage tone="empty">No proposed facts awaiting review. Extracted CV facts will appear here for your confirmation.</StateMessage>
+        ) : (
+          <>
+            <p className="mb-2 text-sm font-medium text-ink">{proposedFacts.length} pending confirmation</p>
+            <ul className="divide-y divide-line-soft">
+              {proposedFacts.map((fact) => (editingId === fact.id ? (
+                <li key={fact.id}>{renderFactEditor(fact)}</li>
+              ) : (
+                <li key={fact.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <Badge tone="warning">{fact.kind}</Badge>
+                    <span className="text-sm text-ink">{fact.label}</span>
+                    {fact.detail
+                      ? <span className="text-xs text-ink-3">{fact.detail}</span>
+                      : <span className="text-xs text-ink-3">From CV extraction</span>}
+                    {fact.conflictsWithFactId && (
+                      <span className="basis-full text-xs text-warning-ink">
+                        May update your confirmed {fact.kind} fact{conflictTargetFor(fact) ? `: ${conflictTargetFor(fact)?.label}` : ''} — confirming replaces it, rejecting keeps it.
+                      </span>
+                    )}
+                  </div>
+                  {confirmingDeleteId === fact.id ? renderDeleteConfirm(fact) : (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => confirm.mutate(fact.id)} disabled={confirm.isPending} aria-label={fact.conflictsWithFactId ? `Confirm and replace ${fact.label}` : `Confirm ${fact.label}`}><Check size={15} /> {fact.conflictsWithFactId ? 'Confirm & replace' : 'Confirm'}</Button>
+                      <Button variant="ghost" size="sm" onClick={() => startEdit(fact)} aria-label={`Edit ${fact.label}`}><Pencil size={15} /></Button>
+                      <Button variant="danger" size="sm" onClick={() => setConfirmingDeleteId(fact.id)} aria-label={`Delete ${fact.label}`}><Trash2 size={15} /></Button>
+                    </div>
+                  )}
+                </li>
+              )))}
+            </ul>
+          </>
+        )}
+        {remove.isError && <div className="mt-3"><StateMessage>{remove.error.message}</StateMessage></div>}
+      </Section>
+
+      <Section title="Profile readiness" caption="Derived from your saved profile — nothing here is estimated.">
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {readiness.map((item) => (
+            <li key={item.label} className="flex items-center gap-2 rounded-control bg-surface-sunk px-3 py-2 text-sm">
+              {item.done
+                ? <Check size={15} className="shrink-0 text-success-ink" aria-hidden="true" />
+                : <Circle size={15} className="shrink-0 text-line" aria-hidden="true" />}
+              <span className={item.done ? 'font-medium text-ink' : 'text-ink-2'}>{item.label}</span>
+              <span className="sr-only">{item.done ? 'complete' : 'not complete'}</span>
             </li>
           ))}
         </ul>
-        {profile.data && <p className="mt-4 text-xs text-slate-400">Profile source: {profile.data.source}. {profile.data.facts.filter((fact) => !fact.confirmed).length} proposed facts await confirmation.</p>}
-      </Card>
-      <div className="mt-4"><Button variant="secondary" onClick={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}><RefreshCw size={16} /> Refresh</Button></div>
+        <p className="mt-3 text-sm text-ink-2">{readinessDone} of 6 complete based on your saved profile.</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+          <Badge tone="neutral">Optional</Badge>
+          <span>Name: {nameAdded ? 'added' : 'not added'} — used only to sign draft emails and not counted in completeness.</span>
+        </p>
+      </Section>
+
     </div>
   );
 }

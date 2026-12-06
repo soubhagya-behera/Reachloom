@@ -85,8 +85,7 @@ test('empty dashboard shows onboarding, sample action and honest empty states', 
   expect(await screen.findByText(/No matches yet/i)).toBeInTheDocument();
   expect(screen.getAllByText(/No drafts yet/i).length).toBeGreaterThan(0);
   expect(screen.getAllByText(/No outreach activity yet/i).length).toBeGreaterThan(0);
-  expect(screen.getByText(/Add background/i)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Complete profile/i })).toHaveAttribute('href', '/profile');
+  expect(screen.getByRole('link', { name: /Add your background/i })).toHaveAttribute('href', '/profile');
 });
 
 test('populated dashboard shows ordered top 3, draft attention, activity and metrics', async () => {
@@ -141,14 +140,12 @@ test('populated dashboard shows ordered top 3, draft attention, activity and met
   expect(inspectLinks).toHaveLength(3);
   expect(inspectLinks[0]).toHaveAttribute('href', '/founders/f-Mira Shah');
   expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
-  expect(screen.getByText('Drafts awaiting review')).toBeInTheDocument();
-  expect(screen.getByText(/1 draft in total|2 drafts in total/)).toBeInTheDocument();
+  expect(screen.getByText('Drafts to review')).toBeInTheDocument();
+  expect(screen.getByText('of 2')).toBeInTheDocument();
   expect(screen.getByText(/Met at a demo day/)).toBeInTheDocument();
   const openDrafts = screen.getAllByRole('link', { name: /Open draft/i });
   expect(openDrafts[0]).toHaveAttribute('href', '/outreach?draft=d-awaiting');
-  expect(screen.getByRole('link', { name: /Discover founders/i })).toHaveAttribute('href', '/discover');
-  expect(screen.getAllByRole('link', { name: /View matches/i }).every((link) => link.getAttribute('href') === '/matches')).toBe(true);
-  expect(screen.getByRole('link', { name: /Review drafts/i })).toHaveAttribute('href', '/outreach');
+  expect(screen.getByRole('link', { name: /Review 1 draft/i })).toHaveAttribute('href', '/outreach');
 });
 
 test('one failed request does not make the whole dashboard unusable', async () => {
@@ -166,5 +163,5 @@ test('one failed request does not make the whole dashboard unusable', async () =
   expect(screen.getByText('Asha Verma')).toBeInTheDocument();
   expect(screen.getByText(/Draft created/)).toBeInTheDocument();
   expect(screen.getAllByText(/No drafts yet/i).length).toBeGreaterThan(0);
-  expect(screen.getByRole('link', { name: /Discover founders/i })).toHaveAttribute('href', '/discover');
+  expect(screen.getByRole('link', { name: /Browse founders/i })).toHaveAttribute('href', '/discover');
 });

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MailPlus } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
+import { isNoProfileError } from '../lib/dashboard';
 import { Badge, Button, Card, Skeleton, StateMessage } from '../components/ui';
 
 export function FounderPage() {
@@ -24,7 +25,7 @@ export function FounderPage() {
         <div><h1 className="text-2xl font-semibold">{data.name}</h1><p className="text-sm text-slate-500">{data.role} at {data.startup.name}</p></div>
         <Button onClick={() => generate.mutate()} disabled={generate.isPending}><MailPlus size={16} /> {generate.isPending ? 'Generating…' : 'Generate email draft'}</Button>
       </div>
-      {generate.isError && <div className="mt-4"><StateMessage>{generate.error.message}</StateMessage></div>}
+      {generate.isError && <div className="mt-4"><StateMessage>{generate.error.message}{isNoProfileError(generate.error) && <> — <Link className="underline" to="/profile">add your background</Link> first.</>}</StateMessage></div>}
       {generate.isSuccess && (
         <div className="mt-4 space-y-2">
           <StateMessage tone="empty">

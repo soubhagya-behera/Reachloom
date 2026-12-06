@@ -18,15 +18,31 @@ export interface ProfileFact {
   detail: string | null;
   confidence: number;
   confirmed: boolean;
+  normalizedLabel?: string;
+  extractionBatchId?: string | null;
+  conflictsWithFactId?: string | null;
+}
+
+export interface CvExtractionBatch {
+  id: string;
+  fileName: string | null;
+  fileType?: string | null;
+  totalExtracted: number;
+  addedCount: number;
+  duplicatesSkipped: number;
+  conflicts: number;
+  createdAt: string;
 }
 
 export interface Profile {
   id: string;
+  name?: string | null;
   headline: string;
   location: string | null;
   summary: string | null;
   source: 'manual' | 'resume' | 'mixed';
   facts: ProfileFact[];
+  extractionBatches?: CvExtractionBatch[];
 }
 
 export interface Evidence {

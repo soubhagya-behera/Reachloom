@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { Send, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
+import { isNoProfileError } from '../lib/dashboard';
 import { Badge, Button, Card, Input, Skeleton, StateMessage, Textarea } from '../components/ui';
 
 export function OutreachPage() {
@@ -32,7 +33,15 @@ export function OutreachPage() {
     mutationFn: () => api.updateDraft(selectedId ?? '', subject, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drafts'] }),
   });
-  const send = useMutation({ mutationFn: () => api.testSend(selectedId ?? '', recipient) });
+  const send = useMutation({
+    mutationFn: () => api.testSend(selectedId ?? '', recipient),
+    // A recorded test send (and the draft's new status) must appear in the
+    // timeline immediately; a preview records nothing, so refreshing is a no-op then.
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['drafts'] });
+    },
+  });
   const state = useMutation({
     mutationFn: ({ founderId, value }: { founderId: string; value: string }) => api.setState(founderId, value),
     onSuccess: () => {
@@ -77,7 +86,9 @@ export function OutreachPage() {
         <Card>
           <h2 className="font-semibold">Drafts</h2>
           {drafts.isPending && <div className="mt-4"><Skeleton /></div>}
-          {drafts.isError && <div className="mt-4"><StateMessage>{drafts.error.message}</StateMessage></div>}
+          {drafts.isError && (isNoProfileError(drafts.error)
+            ? <div className="mt-4"><StateMessage tone="empty">No drafts yet — add your background, then generate a draft from a founder profile.</StateMessage></div>
+            : <div className="mt-4"><StateMessage>{drafts.error.message}</StateMessage></div>)}
           {drafts.data?.length === 0 && <div className="mt-4"><StateMessage tone="empty">Generate a draft from a founder profile.</StateMessage></div>}
           <ul className="mt-3 space-y-2">
             {drafts.data?.map((draft) => (
@@ -128,6 +139,8 @@ export function OutreachPage() {
           <Card>
             <h2 className="font-semibold">Timeline</h2>
             {events.isPending && <div className="mt-4"><Skeleton lines={4} /></div>}
+            {events.isError && <div className="mt-4"><StateMessage>{isNoProfileError(events.error) ? 'No outreach activity yet. Drafts, test sends and tracked states will appear here.' : events.error.message}</StateMessage></div>}
+            {!events.isPending && !events.isError && (events.data?.length ?? 0) === 0 && <div className="mt-4"><StateMessage tone="empty">No outreach activity yet. Drafts, test sends and tracked states will appear here.</StateMessage></div>}
             <ul className="mt-3 space-y-2">
               {events.data?.map((event) => (
                 <li key={event.id} className="rounded-md bg-slate-50 px-3 py-2 text-sm">
