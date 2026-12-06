@@ -138,6 +138,16 @@ Independent-audit findings fixed and verified; the full backend suite runs in CI
 
 Remaining known gaps: actual SMTP delivery is mock-tested only (never delivered); `Founder.background` unpopulated in seed (0/26, UI hides row); UI screenshots/E2E still predate the P0 changes and must be regenerated against an isolated database before submission; overview dashboard is next sprint by decision.
 
+## Milestone 7 evidence — overview dashboard + guided onboarding (2026-12-06, branch `feat/pre-submission-audit`, PR #3)
+
+| Requirement | Fix / implementation | Test evidence |
+| --- | --- | --- |
+| REQ-02 / REQ-15 / REQ-29 | Overview dashboard at `/` (profile management remains `/profile`): welcome + computed next step, completeness (6 confirmed-fact checks), real-data metrics, top 3 score>0 matches with reasons/evidence/inspect links, drafts requiring attention with `/outreach?draft=<id>` deep link, recent named activity, quick actions, Background → Discover → Review → Track progress and 7-step guided journey (`frontend/src/pages/DashboardPage.tsx`, pure helpers `frontend/src/lib/dashboard.ts`; no backend changes, no new endpoints, GETs stay read-only) | `frontend/src/lib/dashboard.test.ts` (6), `frontend/src/pages/DashboardPage.test.tsx` (3: empty / populated / partial failure); UI E2E screenshots `00-dashboard-empty.png`, `12-dashboard-populated.png`, `13-dashboard-mobile.png` |
+| REQ-04 (sample onboarding) | `Try with sample profile` → `/profile?sample=1` prefills only via shared `lib/sampleProfile.ts`; amber "not saved" banner, extra warning over an existing saved profile, Save disabled until explicit confirmation checkbox; `OutreachPage` preselects `?draft=` | `frontend/src/pages/ProfilePage.test.tsx` (2: no API call on prefill, no save without confirmation, clear-sample); E2E step `sample_prefill_not_saved` + `11-sample-prefill.png` |
+| REQ-24 | Browser E2E regenerated against the isolated scratch database only (`reachloom_p0_scratch`): 30 steps PASSED, no page errors; full backend suite 36/36 on scratch; personal `reachloom` database untouched (env restored, `prisma migrate status` read-only) | `docs/evidence/UI_E2E.md`, screenshots `00`–`13` in `docs/evidence/screenshots/` |
+
+Remaining known gaps (unchanged by this milestone): actual SMTP delivery is mock-tested only (never delivered); `Founder.background` unpopulated in seed (0/26, UI hides row); the guided self-test step completes only on a recorded `test_sent` event because preview-only sends record nothing by design.
+
 ## Deferred scope
 
 | Item | Reason | Decision |

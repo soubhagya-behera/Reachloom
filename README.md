@@ -2,8 +2,8 @@
 
 AI-assisted founder discovery and personalized cold-email drafting for Indian startups.
 
-> **Current status: Phase 4 — working product verified end to end.**
-> The backend API, database, and five-screen frontend run locally; deterministic and optional Ollama modes are tested.
+> **Current status: Phase 4 — working product verified end to end, plus the Milestone 7 overview dashboard and guided onboarding.**
+> The backend API, database, and frontend run locally; deterministic and optional Ollama modes are tested. Opening the app lands on the Overview dashboard (`/`): profile completeness, top matches, drafts awaiting review and recent activity, all derived from real data, with a guided journey and a guarded sample-profile prefill (`/profile` remains profile management).
 > See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for verified evidence, and [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) for what remains.
 
 ## Objective
@@ -17,7 +17,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 
 ## Features
 
-1. Add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a sample-profile prefill helps evaluators try the flow quickly. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts.
+1. Land on the **Overview dashboard** (`/`): your next step, profile completeness (6 checks), relevant-founders/drafts/activity metrics from real data, top 3 score>0 matches with evidence links, drafts requiring attention (deep-linked into the editor), recent activity, and a guided Background → Discover → Review → Track journey. Then add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a clearly labelled sample-profile prefill (dashboard link or Background page) only prefills the form — nothing is saved until you explicitly confirm and save. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts.
 2. Discover a curated, source-backed set of Indian startups and founders.
 3. Rank founders with explainable, deterministic relevance scoring.
 4. Show each founder's profile with cited evidence.

@@ -22,8 +22,8 @@ Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ## What exists now
 
-- `backend/` Express + TypeScript API, Prisma schema/migration/seed, 36 passing tests in 10 files (24 pure-unit locally + 12 DB-integration in CI; see P0 sprint section below).
-- `frontend/` React + TypeScript SPA with five screens, 1 passing component test, production build.
+- `backend/` Express + TypeScript API, Prisma schema/migration/seed, 36 passing tests in 10 files (full suite run against the isolated scratch database locally for Milestone 7 evidence; see below).
+- `frontend/` React + TypeScript SPA with Overview dashboard (`/`), Background (`/profile`), Discover, Matches, Founder and Outreach screens, 12 passing tests in 4 files, production build.
 - `docs/` engineering documents plus `docs/evidence/` E2E reports and UI screenshots.
 - `reference/` assignment PDF and the user's local resume PDF (both gitignored, never committed).
 
@@ -33,7 +33,7 @@ Phase gates and de-scope rules: [DEVELOPMENT.md](./DEVELOPMENT.md).
 | --- | --- |
 | `npm run typecheck` (root) | PASS — frontend and backend |
 | `npm run lint` (root) | PASS — frontend and backend |
-| `npm test` (root) | PASS — frontend 1 test; backend 36 tests in 10 files (full suite in CI with isolated PostgreSQL; locally only the 24 pure-unit tests were run per the no-personal-DB-writes rule) |
+| `npm test` (root) | PASS — frontend 12 tests in 4 files; backend 36 tests in 10 files against the isolated scratch database `reachloom_p0_scratch` (Milestone 7 run; frontend-only gate is `npm --prefix frontend test -- --run`) |
 | `npm run build` (root) | PASS — Vite production build and backend `tsc` |
 | `prisma migrate deploy` | PASS — no pending migrations |
 | `npm run db:seed` | PASS (idempotent) — 15 startups, 26 founders, 16 sources, 2 source-confirmed email candidates |
@@ -138,6 +138,18 @@ Absorbing the independent audit (`docs/REQUIREMENTS_TRACEABILITY.md` §P0 eviden
 Gates: typecheck PASS, lint PASS, production build PASS (local + CI), pure-unit backend tests 24/24 + frontend 1/1 locally, **full suite 36 backend + 1 frontend PASS in CI on commit `57c1ac2`** (isolated PostgreSQL service; no DB-writing test was run against the personal `reachloom` database). No dependencies added; no VengeanceUI/shadcn/animation work (deferred to the premium-UI sprint by decision).
 
 **Evidence regeneration (2026-12-06, scratch database `reachloom_p0_scratch` created by the user):** `prisma migrate deploy` + seed ×2 on scratch → 15/26/16/2 idempotent; full backend suite **36/36 PASS against scratch**; API E2E deterministic 13/13 (real CV now extracts **22 proposed facts** vs 14 before; top score 0.35 with 2 reasons; groundingCount 3); API E2E Ollama (`llama3.2:1b`) 13/13 with 4 `ollama_polished` + template fallback; browser UI E2E **22/22 PASSED** with all 10 screenshots regenerated (new “Top matches” heading with weights/evidence links and no zero-score cards, four-category form + sample prefill, reason-grounded draft, evidence panel, named timeline). Servers stopped afterwards, `backend/.env` restored to the original `reachloom` database (exactly one path-segment replacement) and verified read-only via `prisma migrate status` (“Database schema is up to date!”). **The original `reachloom` database was not modified** by migration/seed/tests/E2E (its 03:11 dev backend was stopped and replaced for the run; no writes were issued to it), and the scratch database was left in place, not deleted.
+
+## Milestone 7 — Overview dashboard + guided onboarding (2026-12-06, `feat/pre-submission-audit`, PR #3 — not merged)
+
+Implemented on top of the P0 sprint; no backend changes, no migrations, no new dependencies (no VengeanceUI/shadcn/animation libraries, no paid APIs).
+
+- **Dashboard (`/`)** — `frontend/src/pages/DashboardPage.tsx` with pure derivations in `frontend/src/lib/dashboard.ts`. Four independent read-only queries (existing `GET /profile`, `GET /matches`, `GET /drafts`, `GET /outreach/events` via the matching TanStack query keys); one failed section shows an inline error + Retry and never blanks the page, and the no-profile 404 is treated as the empty state. Sections: welcome/next-step hero with computed next action, profile completeness (6 checks: headline, location, one confirmed fact per category), metrics (completeness %, relevant founders = matches `total` score>0 only, drafts awaiting review = status `drafted` with total, outreach activity = event count with tracked-state count; unavailable shows `—`, never fabricated), top 3 matches (score>0, score desc/name asc, top reasons with evidence links, inspect link), drafts requiring attention (drafted first, newest `updatedAt` first, founder/startup names, deep link `/outreach?draft=<id>` which now preselects the draft in `OutreachPage`), recent activity (named founder/startup, type, timestamp, note), quick actions, and the guided journey.
+- **Guided onboarding** — Background → Discover → Review → Track progress plus the 7-step journey (add background → confirm facts → discover relevant founders → review matches → generate/edit draft → preview or permitted self-test → track outreach). Ticks derive from actual data; the page states that a preview-only check records nothing, so the self-test step completes only after a recorded `test_sent` event.
+- **Sample profile guard** — `frontend/src/lib/sampleProfile.ts` is now shared. Dashboard `Try with sample profile` → `/profile?sample=1` only prefills the form, shows a "Demonstration sample profile — not saved" banner (extra warning when a saved profile exists), and Save stays disabled until the explicit confirmation checkbox is ticked; prefilling makes no API call. Verified in component tests and in the browser E2E (save disabled asserted, screenshot `11-sample-prefill.png`).
+- **Shell/accessibility** — Overview added first in the sidebar (logo → `/`, exact-match active state for `/`), main width widened to `max-w-6xl`, global `:focus-visible` outline and reduced-motion skeleton handling, focus rings on shared buttons. Slate/indigo identity unchanged.
+- **Tests** — frontend 12/12 PASS (`dashboard.test.ts` 6: completeness incl. unconfirmed-doesn't-count, top-3 ordering/zero-exclusion/tie-break, draft counts/order, guided-step and progress derivation; `DashboardPage.test.tsx` 3: empty, populated, partial failure; `ProfilePage.test.tsx` 2: sample prefill/no-save-without-confirmation, existing-profile warning + clear; `App.test.tsx` 1 updated). Backend 36/36 PASS against scratch (no backend code changed). Root typecheck PASS, lint PASS, production build PASS.
+- **Evidence regeneration (scratch database only)** — `prisma migrate deploy` (no pending) + seed ×2 on `reachloom_p0_scratch` → 15/26/16/2 idempotent; full backend suite 36/36 against scratch; browser UI E2E **PASSED, 30 steps** with 7 expected fresh-session 404 console entries (no-profile empties) and no page errors; screenshots regenerated including new `00-dashboard-empty`, `11-sample-prefill`, `12-dashboard-populated`, `13-dashboard-mobile` (390 px; matches-mobile `10-` regenerated byte-identical). Servers stopped afterwards, `backend/.env` restored to the personal `reachloom` database (verified read-only via `prisma migrate status`: schema up to date). **No DB-writing test or E2E ran against the personal `reachloom` database.**
+- **Known remaining defects** — none introduced by this milestone. Pre-existing: actual SMTP delivery remains mock-tested only; `Founder.background` unpopulated in seed (0/26, UI hides the row); guided step 6 (self-test) intentionally cannot detect preview-only checks because previews record nothing.
 
 ## Blockers / unresolved inputs
 
