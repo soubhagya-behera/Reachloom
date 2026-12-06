@@ -17,7 +17,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 
 ## Features
 
-1. Land on the **Overview dashboard** (`/`): your next step, profile completeness (6 checks), relevant-founders/drafts/activity metrics from real data, top 3 score>0 matches with evidence links, drafts requiring attention (deep-linked into the editor), recent activity, and a guided Background → Discover → Review → Track journey. Then add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a clearly labelled sample-profile prefill (dashboard link or Background page) only prefills the form — nothing is saved until you explicitly confirm and save. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts.
+1. Land on the **Overview dashboard** (`/`): your next step, profile completeness (6 checks), relevant-founders/drafts/activity metrics from real data, top 3 score>0 matches with evidence links, drafts requiring attention (deep-linked into the editor), recent activity, and a guided Background → Discover → Review → Track journey. Then add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a clearly labelled sample-profile prefill (dashboard link or Background page) only prefills the form — nothing is saved until you explicitly confirm and save. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts. No account is needed: each browser gets a persistent anonymous workspace (secure HttpOnly cookie) owning exactly one profile — re-uploading a CV adds new proposed facts to that same profile (duplicates skipped, conflicts flagged for your decision) instead of replacing it — each upload shows a summary card (filename, counts, conflicts) with a compact upload history. Profile reset is disabled for this submission MVP (2026-12-06 forensic safeguard: the endpoint always returns 410 and no UI control exists).
 2. Discover a curated, source-backed set of Indian startups and founders.
 3. Rank founders with explainable, deterministic relevance scoring.
 4. Show each founder's profile with cited evidence.
@@ -102,7 +102,7 @@ cd ../frontend && npm install && cp .env.example .env
 npm run dev            # http://localhost:5173
 ```
 
-Notes: `VITE_API_URL` in `frontend/.env` defaults to `http://localhost:4000` if unset. The seed is idempotent (current verified output: `{"startups":15,"founders":26,"sources":16,"emailCandidates":2}`).
+Notes: **both servers must be running** — with only the frontend up, every page shows a connection error. Locally, the Vite dev server proxies `/api` to `http://localhost:4000`, so no `VITE_API_URL` is needed (set it only for split deployments; see `frontend/.env.example`). The seed is idempotent (current verified output: `{"startups":15,"founders":26,"sources":16,"emailCandidates":2}`).
 
 From the repository root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 CI runs the same checks plus migrate/seed with a temporary PostgreSQL service.
