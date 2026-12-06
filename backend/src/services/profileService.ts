@@ -2,7 +2,7 @@ import { Prisma, type FactKind, type ProfileFact } from '@prisma/client';
 import { prisma } from '../db/client.js';
 import { HttpError } from '../errors.js';
 import { extractFactsFromText, type ExtractedFact } from './extractionService.js';
-import type { CreateProfileInput, FactInput, UpdateProfileInput } from '../contracts.js';
+import type { CreateProfileInput, FactInput, FactUpdateInput, UpdateProfileInput } from '../contracts.js';
 
 function trimLabel(label: string): string {
   return label.trim();
@@ -26,6 +26,53 @@ export function canonicalLabel(label: string): string {
 
 function dedupKey(kind: string, label: string): string {
   return `${kind}:${canonicalLabel(label)}`;
+}
+
+function nullIfBlank(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? '';
+  return trimmed ? trimmed : null;
+}
+
+type StructuredFactLike = {
+  organization?: string | null;
+  category?: string | null;
+  employmentType?: string | null;
+  description?: string | null;
+  grade?: string | null;
+  location?: string | null;
+  url?: string | null;
+  startLabel?: string | null;
+  endLabel?: string | null;
+  technologies?: string[] | null;
+};
+
+function structuredFields(fact: StructuredFactLike) {
+  return {
+    organization: nullIfBlank(fact.organization),
+    category: nullIfBlank(fact.category),
+    employmentType: nullIfBlank(fact.employmentType),
+    description: nullIfBlank(fact.description),
+    grade: nullIfBlank(fact.grade),
+    location: nullIfBlank(fact.location),
+    url: nullIfBlank(fact.url),
+    startLabel: nullIfBlank(fact.startLabel),
+    endLabel: nullIfBlank(fact.endLabel),
+    technologies: fact.technologies?.map((item) => item.trim()).filter(Boolean) ?? [],
+  };
+}
+
+// The stored label stays the canonical identity used by dedupe/conflict
+// detection. For organisation-bearing kinds the label composes title +
+// organisation (e.g. "Frontend Engineer Intern at Acme", matching the
+// historical full-line labels) so the same role at a different company is a
+// distinct record flagged as a conflict, not a silent duplicate.
+function composeLabel(kind: string, label: string, organization?: string | null): string {
+  const title = trimLabel(label);
+  const org = nullIfBlank(organization);
+  if (!org || title.toLowerCase().includes(org.toLowerCase())) return title;
+  if (kind === 'experience') return `${title} at ${org}`;
+  if (kind === 'education' || kind === 'opensource') return `${title}, ${org}`;
+  return title;
 }
 
 // Filenames are untrusted, potentially sensitive metadata. Only the basename
@@ -177,9 +224,10 @@ async function createProfileOnce(
             facts: {
               create: facts.map((fact: FactWithConfidence) => ({
                 kind: fact.kind as FactKind,
-                label: trimLabel(fact.label),
-                normalizedLabel: canonicalLabel(fact.label),
+                label: composeLabel(fact.kind, fact.label, fact.organization),
+                normalizedLabel: canonicalLabel(composeLabel(fact.kind, fact.label, fact.organization)),
                 detail: fact.detail,
+                ...structuredFields(fact),
                 confidence: Math.min(1, Math.max(0, fact.confidence ?? 1)),
                 confirmed: true,
               })),
@@ -211,9 +259,10 @@ async function createProfileOnce(
           data: toAdd.map((fact) => ({
             profileId: existing.id,
             kind: fact.kind as FactKind,
-            label: trimLabel(fact.label),
-            normalizedLabel: canonicalLabel(fact.label),
+            label: composeLabel(fact.kind, fact.label, fact.organization),
+            normalizedLabel: canonicalLabel(composeLabel(fact.kind, fact.label, fact.organization)),
             detail: fact.detail,
+            ...structuredFields(fact),
             confidence: 1,
             confirmed: true,
           })),
@@ -281,6 +330,7 @@ export async function ingestResumeText(sessionId: string, text: string, fileName
           kind: fact.kind as FactKind,
           label: trimLabel(fact.label),
           normalizedLabel: canonicalLabel(fact.label),
+          ...structuredFields(fact),
           confidence: Math.min(1, Math.max(0, fact.confidence)),
           confirmed: false,
           extractionBatchId: batch.id,
@@ -306,7 +356,8 @@ export async function ingestResumeText(sessionId: string, text: string, fileName
 
 export async function addFact(sessionId: string, fact: FactInput) {
   const profile = await requireProfile(sessionId);
-  const canonical = canonicalLabel(fact.label);
+  const label = composeLabel(fact.kind, fact.label, fact.organization);
+  const canonical = canonicalLabel(label);
   const existing = await prisma.profileFact.findMany({
     where: { profileId: profile.id, kind: fact.kind as FactKind },
     select: { normalizedLabel: true },
@@ -319,9 +370,10 @@ export async function addFact(sessionId: string, fact: FactInput) {
       data: {
         profileId: profile.id,
         kind: fact.kind as FactKind,
-        label: trimLabel(fact.label),
+        label,
         normalizedLabel: canonical,
         detail: fact.detail,
+        ...structuredFields(fact),
         confidence: 1,
         confirmed: true,
       },
@@ -341,14 +393,10 @@ async function ownedFact(sessionId: string, factId: string) {
   return { profile, fact };
 }
 
-export async function updateFact(
-  sessionId: string,
-  factId: string,
-  patch: { kind?: FactKind; label?: string; detail?: string; confirmed?: boolean },
-) {
+export async function updateFact(sessionId: string, factId: string, patch: FactUpdateInput) {
   const { profile, fact } = await ownedFact(sessionId, factId);
   const nextKind = patch.kind ?? fact.kind;
-  const nextLabel = patch.label ? trimLabel(patch.label) : fact.label;
+  const nextLabel = patch.label ? composeLabel(nextKind, patch.label, patch.organization ?? fact.organization) : fact.label;
   const canonical = canonicalLabel(nextLabel);
 
   const siblings = await prisma.profileFact.findMany({
@@ -385,6 +433,16 @@ export async function updateFact(
           label: nextLabel,
           normalizedLabel: canonical,
           detail: patch.detail,
+          ...(patch.organization !== undefined ? { organization: nullIfBlank(patch.organization) } : {}),
+          ...(patch.category !== undefined ? { category: nullIfBlank(patch.category) } : {}),
+          ...(patch.employmentType !== undefined ? { employmentType: nullIfBlank(patch.employmentType) } : {}),
+          ...(patch.description !== undefined ? { description: nullIfBlank(patch.description) } : {}),
+          ...(patch.grade !== undefined ? { grade: nullIfBlank(patch.grade) } : {}),
+          ...(patch.location !== undefined ? { location: nullIfBlank(patch.location) } : {}),
+          ...(patch.url !== undefined ? { url: nullIfBlank(patch.url) } : {}),
+          ...(patch.startLabel !== undefined ? { startLabel: nullIfBlank(patch.startLabel) } : {}),
+          ...(patch.endLabel !== undefined ? { endLabel: nullIfBlank(patch.endLabel) } : {}),
+          ...(patch.technologies !== undefined ? { technologies: patch.technologies.map((item) => item.trim()).filter(Boolean) } : {}),
           confirmed: patch.confirmed,
           confidence: patch.confirmed ? 1 : undefined,
           conflictsWithFactId,

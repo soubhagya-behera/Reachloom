@@ -48,6 +48,13 @@ describe('CORS origin handling', () => {
     }
   });
 
+  it('exposes x-reachloom-workspace so cross-origin JS can read workspace status', async () => {
+    const response = await request(app).get('/api/profile').set('Origin', 'http://localhost:5174');
+    expect(response.status).toBe(404);
+    expect(response.headers['x-reachloom-workspace']).toBe('created');
+    expect(response.headers['access-control-expose-headers']).toContain('x-reachloom-workspace');
+  });
+
   it('does not allow non-loopback origins', async () => {
     const response = await preflight('https://evil.example.com');
     expect(response.headers['access-control-allow-origin']).toBeUndefined();

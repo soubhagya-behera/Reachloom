@@ -221,7 +221,10 @@ export async function generateDraft(sessionId: string, founderId: string, tone: 
     profile.headline,
     profile.name ?? '',
     profile.summary ?? '',
-    ...confirmed.map((fact) => fact.label),
+    // Only the four assignment matching kinds may ground draft claims;
+    // project/certification/open-source records do not silently become
+    // draft signals (deliberate implementation would be required first).
+    ...confirmed.filter((fact) => ['education', 'experience', 'skill', 'interest'].includes(fact.kind)).map((fact) => fact.label),
     overlapSentence ?? '',
     founder.name,
     founder.role,
