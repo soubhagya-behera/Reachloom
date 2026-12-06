@@ -55,6 +55,9 @@ enum OutreachState {
   follow_up
 }
 
+// Anonymous workspace (one per browser visitor). The raw cookie token is
+// never stored; only its SHA-256 hash is. One workspace owns at most one
+// UserProfile (enforced by the unique sessionId below).
 model DemoSession {
   id        String       @id @default(uuid())
   tokenHash String       @unique
@@ -64,35 +67,69 @@ model DemoSession {
 }
 
 model UserProfile {
-  id        String         @id @default(uuid())
-  sessionId String
-  session   DemoSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  headline  String         @db.VarChar(160)
-  location  String?        @db.VarChar(120)
-  summary   String?        @db.VarChar(2000)
-  source    ProfileSource  @default(manual)
+  id        String              @id @default(uuid())
+  sessionId String              @unique
+  session   DemoSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  name      String?             @db.VarChar(120)
+  headline  String              @db.VarChar(160)
+  location  String?             @db.VarChar(120)
+  summary   String?             @db.VarChar(2000)
+  source    ProfileSource       @default(manual)
   facts     ProfileFact[]
+  batches   CvExtractionBatch[]
   rankings  MatchRanking[]
   drafts    OutreachDraft[]
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+// One CV upload. The original file is never retained; only the extraction
+// counts, upload timestamp and the sanitized original filename (basename
+// only, sensitive metadata — never logged) are recorded alongside the
+// validated facts it produced. fileName is null for batches created before
+// filename capture existed.
+model CvExtractionBatch {
+  id                  String        @id @default(uuid())
+  profileId           String
+  profile             UserProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  fileName            String?       @db.VarChar(120)
+  totalExtracted      Int
+  addedCount          Int           @default(0)
+  duplicatesSkipped   Int           @default(0)
+  conflicts           Int           @default(0)
+  facts               ProfileFact[]
+  createdAt           DateTime      @default(now())
+
+  @@index([profileId, createdAt])
 }
 
 model ProfileFact {
-  id         String        @id @default(uuid())
-  profileId  String
-  profile    UserProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  kind       FactKind
-  label      String        @db.VarChar(200)
-  detail     String?       @db.VarChar(500)
-  confidence Float
-  confirmed  Boolean       @default(false)
-  sourceId   String?
-  source     EvidenceSource? @relation(fields: [sourceId], references: [id])
-  createdAt  DateTime      @default(now())
+  id                  String            @id @default(uuid())
+  profileId           String
+  profile             UserProfile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  kind                FactKind
+  label               String            @db.VarChar(200)
+  // Canonical dedupe key: trimmed, whitespace-collapsed, lowercased label
+  // with known aliases folded (nodejs -> node.js). See canonicalLabel().
+  normalizedLabel     String            @db.VarChar(200)
+  detail              String?           @db.VarChar(500)
+  confidence          Float
+  confirmed           Boolean           @default(false)
+  extractionBatchId   String?
+  extractionBatch     CvExtractionBatch? @relation(fields: [extractionBatchId], references: [id], onDelete: SetNull)
+  // Set on a proposed fact that may supersede this confirmed fact. The
+  // confirmed fact is untouched until the user confirms the proposal, which
+  // explicitly replaces it.
+  conflictsWithFactId String?
+  conflictsWith       ProfileFact?      @relation("FactConflict", fields: [conflictsWithFactId], references: [id], onDelete: SetNull)
+  conflictProposals   ProfileFact[]     @relation("FactConflict")
+  sourceId            String?
+  source              EvidenceSource?   @relation(fields: [sourceId], references: [id])
+  createdAt           DateTime          @default(now())
 
-  @@unique([profileId, kind, label])
+  @@unique([profileId, kind, normalizedLabel])
   @@index([profileId, kind])
+  @@index([extractionBatchId])
 }
 
 model Startup {

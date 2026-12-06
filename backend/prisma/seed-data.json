@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-05",
-  "note": "Curated real Indian startups from official public pages. No email addresses are stored; all facts carry source provenance.",
+  "note": "Curated real Indian startups from official public pages. Only source-backed founder emails published by the company itself are stored (currently 2, for Qubera's founders, status source_confirmed; not mailbox-verified). All facts carry source provenance.",
   "startups": [
     {
       "name": "RevRag AI",
@@ -14,7 +14,7 @@
         "title": "About Us | RevRag AI",
         "url": "https://revrag.ai/about",
         "capturedAt": "2026-12-05",
-        "snippet": "RevRag AI raises $2.5 million in a seed funding round. Meet the Founders: Ashutosh Singh, Neeraj Gupta, Pankaj Gupta."
+        "snippet": "Ashutosh Singh — CEO & Co-Founder, RevRag AI; Neeraj Gupta — Cofounder & CPO."
       },
       "founders": [
         {
@@ -27,7 +27,7 @@
             "title": "About Us | RevRag AI",
             "url": "https://revrag.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Ashutosh Singh — CEO & Co-Founder, RevRag AI."
+            "snippet": "Ashutosh Singh — CEO & Co-Founder, RevRag AI; Neeraj Gupta — Cofounder & CPO."
           }
         },
         {
@@ -39,7 +39,7 @@
             "title": "About Us | RevRag AI",
             "url": "https://revrag.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Neeraj Gupta — Cofounder & CPO."
+            "snippet": "Ashutosh Singh — CEO & Co-Founder, RevRag AI; Neeraj Gupta — Cofounder & CPO."
           }
         }
       ]
@@ -55,7 +55,7 @@
         "title": "Team | Qubera",
         "url": "https://qubera.club/team",
         "capturedAt": "2026-12-05",
-        "snippet": "Two founders, one quiet conviction. We met at IIT Bombay and built a company together before this one."
+        "snippet": "Siddharth Uttam — Co-founder & CEO; IIT Bombay, 2023; Abhay Arya — Co-founder & CTO; founding engineer at FogTeams, then co-founded Neroex."
       },
       "founders": [
         {
@@ -68,7 +68,7 @@
             "title": "Team | Qubera",
             "url": "https://qubera.club/team",
             "capturedAt": "2026-12-05",
-            "snippet": "Siddharth Uttam — Co-founder & CEO; IIT Bombay, 2023."
+            "snippet": "Siddharth Uttam — Co-founder & CEO; IIT Bombay, 2023; Abhay Arya — Co-founder & CTO; founding engineer at FogTeams, then co-founded Neroex."
           }
         },
         {
@@ -80,7 +80,7 @@
             "title": "Team | Qubera",
             "url": "https://qubera.club/team",
             "capturedAt": "2026-12-05",
-            "snippet": "Abhay Arya — Co-founder & CTO; founding engineer at FogTeams, then co-founded Neroex."
+            "snippet": "Siddharth Uttam — Co-founder & CEO; IIT Bombay, 2023; Abhay Arya — Co-founder & CTO; founding engineer at FogTeams, then co-founded Neroex."
           }
         }
       ]
@@ -96,7 +96,7 @@
         "title": "About Rivo — India's First AI Financial Companion",
         "url": "https://rivo.pe/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Rivo Technologies Pvt. Ltd. registered in Bengaluru. We're a small team in HSR."
+        "snippet": "Chandresh Pancholi — Founder. Eight years building money products at Navi, Paytm and Flipkart."
       },
       "founders": [
         {
@@ -125,7 +125,7 @@
         "title": "About Primetrace | Primetrace Tech Blogs",
         "url": "https://tech.primetrace.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Primetrace is India's #1 consumer AI startup — a house of apps from Bharat, for Bharat. Founded 2019."
+        "snippet": "Abhishek Kejriwal — Co-founder, CEO."
       },
       "founders": [
         {
@@ -154,7 +154,7 @@
         "title": "About Sign3",
         "url": "https://sign3.ai/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Sign3 was founded in 2022 to close that gap. Headquarters Gurugram, India."
+        "snippet": "Arvinder Singla — Co-founder & CEO; IIT Delhi; first Product Manager at Zupee; Amit Chahal — Co-founder & Chief Data Officer; NIT Kurukshetra; Flipkart, Goldman Sachs, Zupee."
       },
       "founders": [
         {
@@ -167,7 +167,7 @@
             "title": "About Sign3",
             "url": "https://sign3.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Arvinder Singla — Co-founder & CEO; IIT Delhi; first Product Manager at Zupee."
+            "snippet": "Arvinder Singla — Co-founder & CEO; IIT Delhi; first Product Manager at Zupee; Amit Chahal — Co-founder & Chief Data Officer; NIT Kurukshetra; Flipkart, Goldman Sachs, Zupee."
           }
         },
         {
@@ -179,7 +179,7 @@
             "title": "About Sign3",
             "url": "https://sign3.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Amit Chahal — Co-founder & Chief Data Officer; NIT Kurukshetra; Flipkart, Goldman Sachs, Zupee."
+            "snippet": "Arvinder Singla — Co-founder & CEO; IIT Delhi; first Product Manager at Zupee; Amit Chahal — Co-founder & Chief Data Officer; NIT Kurukshetra; Flipkart, Goldman Sachs, Zupee."
           }
         }
       ]
@@ -195,7 +195,7 @@
         "title": "About — VakMithra AI",
         "url": "https://www.vakmithra.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "We process over 1.2 crore calls monthly across 20 Indian languages, helping 500+ businesses."
+        "snippet": "Vikram Rao — Co-Founder & CEO; Priya Venkatesh — Co-Founder & CTO."
       },
       "founders": [
         {
@@ -207,7 +207,7 @@
             "title": "About — VakMithra AI",
             "url": "https://www.vakmithra.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Vikram Rao — Co-Founder & CEO."
+            "snippet": "Vikram Rao — Co-Founder & CEO; Priya Venkatesh — Co-Founder & CTO."
           }
         },
         {
@@ -219,7 +219,7 @@
             "title": "About — VakMithra AI",
             "url": "https://www.vakmithra.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Priya Venkatesh — Co-Founder & CTO."
+            "snippet": "Vikram Rao — Co-Founder & CEO; Priya Venkatesh — Co-Founder & CTO."
           }
         }
       ]
@@ -235,7 +235,7 @@
         "title": "About — Naari Sutra",
         "url": "https://naarisutra.in/about",
         "capturedAt": "2026-12-05",
-        "snippet": "We're building AI-powered products that remove this decision fatigue."
+        "snippet": "Ambalika Smiti — Built analytics organizations. Led data teams. Built AI products; Karishma Kapadia — 17+ years Microsoft engineering leadership."
       },
       "founders": [
         {
@@ -247,7 +247,7 @@
             "title": "About — Naari Sutra",
             "url": "https://naarisutra.in/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Ambalika Smiti — Built analytics organizations. Led data teams. Built AI products."
+            "snippet": "Ambalika Smiti — Built analytics organizations. Led data teams. Built AI products; Karishma Kapadia — 17+ years Microsoft engineering leadership."
           }
         },
         {
@@ -260,7 +260,7 @@
             "title": "About — Naari Sutra",
             "url": "https://naarisutra.in/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Karishma Kapadia — 17+ years Microsoft engineering leadership."
+            "snippet": "Ambalika Smiti — Built analytics organizations. Led data teams. Built AI products; Karishma Kapadia — 17+ years Microsoft engineering leadership."
           }
         }
       ]
@@ -276,7 +276,7 @@
         "title": "About Vaanik",
         "url": "https://vaanik.ai/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Vaanik builds and runs AI agents for Indian businesses, each with one job."
+        "snippet": "Prabhat Kumar — Founder, Vaanik; second company he has founded."
       },
       "founders": [
         {
@@ -305,7 +305,7 @@
         "title": "About The Next Door AI",
         "url": "http://thenextdoorai.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "The Next Door AI Private Limited, Dehradun R&D Campus & Patna Office, India."
+        "snippet": "Kundan Kumar — Founder & Chief Executive Officer; Mrinal Anand — Co-Founder, Chief Operating Officer & Statutory Director."
       },
       "founders": [
         {
@@ -317,7 +317,7 @@
             "title": "About The Next Door AI",
             "url": "http://thenextdoorai.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Kundan Kumar — Founder & Chief Executive Officer."
+            "snippet": "Kundan Kumar — Founder & Chief Executive Officer; Mrinal Anand — Co-Founder, Chief Operating Officer & Statutory Director."
           }
         },
         {
@@ -329,7 +329,7 @@
             "title": "About The Next Door AI",
             "url": "http://thenextdoorai.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Mrinal Anand — Co-Founder, Chief Operating Officer & Statutory Director."
+            "snippet": "Kundan Kumar — Founder & Chief Executive Officer; Mrinal Anand — Co-Founder, Chief Operating Officer & Statutory Director."
           }
         }
       ]
@@ -345,7 +345,7 @@
         "title": "About LineupX",
         "url": "https://www.lineupx.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Based at RBTIC, IIT Bombay, Powai, Mumbai. Backed by SINE (IIT Bombay) and Upekkha."
+        "snippet": "Faiz Sirkhot — Founder & CEO; Arbaz Khan — Cofounder & CTO."
       },
       "founders": [
         {
@@ -357,7 +357,7 @@
             "title": "About LineupX",
             "url": "https://www.lineupx.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Faiz Sirkhot — Founder & CEO."
+            "snippet": "Faiz Sirkhot — Founder & CEO; Arbaz Khan — Cofounder & CTO."
           }
         },
         {
@@ -369,7 +369,7 @@
             "title": "About LineupX",
             "url": "https://www.lineupx.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Arbaz Khan — Cofounder & CTO."
+            "snippet": "Faiz Sirkhot — Founder & CEO; Arbaz Khan — Cofounder & CTO."
           }
         }
       ]
@@ -385,7 +385,7 @@
         "title": "About Us | Board Infinity",
         "url": "https://www.boardinfinity.com/about/",
         "capturedAt": "2026-12-05",
-        "snippet": "Founded in 2017 by Sumesh R Nair and Abhay Gupta to bridge the gap between education and industry."
+        "snippet": "Sumesh R Nair — Co-founder & Chief Executive Officer; Abhay Gupta — Co-founder & Chief Operating Officer."
       },
       "founders": [
         {
@@ -398,7 +398,7 @@
             "title": "About Us | Board Infinity",
             "url": "https://www.boardinfinity.com/about/",
             "capturedAt": "2026-12-05",
-            "snippet": "Sumesh R Nair — Co-founder & Chief Executive Officer."
+            "snippet": "Sumesh R Nair — Co-founder & Chief Executive Officer; Abhay Gupta — Co-founder & Chief Operating Officer."
           }
         },
         {
@@ -410,7 +410,7 @@
             "title": "About Us | Board Infinity",
             "url": "https://www.boardinfinity.com/about/",
             "capturedAt": "2026-12-05",
-            "snippet": "Abhay Gupta — Co-founder & Chief Operating Officer."
+            "snippet": "Sumesh R Nair — Co-founder & Chief Executive Officer; Abhay Gupta — Co-founder & Chief Operating Officer."
           }
         }
       ]
@@ -425,7 +425,7 @@
         "title": "About Us — Anedco",
         "url": "https://anedco.in/about",
         "capturedAt": "2026-12-05",
-        "snippet": "An Education Company co-founded by Rahul Anand and Sushmita Roy."
+        "snippet": "Rahul Anand — Founding Partner; alumnus of IIM Ahmedabad and BIT Mesra; Sushmita Roy — Founding Partner; 19 years of Business and Leadership experience."
       },
       "founders": [
         {
@@ -438,7 +438,7 @@
             "title": "About Us — Anedco",
             "url": "https://anedco.in/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Rahul Anand — Founding Partner; alumnus of IIM Ahmedabad and BIT Mesra."
+            "snippet": "Rahul Anand — Founding Partner; alumnus of IIM Ahmedabad and BIT Mesra; Sushmita Roy — Founding Partner; 19 years of Business and Leadership experience."
           }
         },
         {
@@ -451,7 +451,7 @@
             "title": "About Us — Anedco",
             "url": "https://anedco.in/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Sushmita Roy — Founding Partner; 19 years of Business and Leadership experience."
+            "snippet": "Rahul Anand — Founding Partner; alumnus of IIM Ahmedabad and BIT Mesra; Sushmita Roy — Founding Partner; 19 years of Business and Leadership experience."
           }
         }
       ]
@@ -466,7 +466,7 @@
         "title": "About Us — EduBild",
         "url": "https://job.edubild.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "EduBild Technologies LLP is an Ed-tech and HR-tech start-up building an AI platform for employability."
+        "snippet": "Saksham Gupta — Founder & CEO."
       },
       "founders": [
         {
@@ -495,7 +495,7 @@
         "title": "About Tallento.ai",
         "url": "https://tallento.ai/about",
         "capturedAt": "2026-12-05",
-        "snippet": "Headquarters Jaipur, Rajasthan, India. Founded 2018 as FPS JOB PRIVATE LIMITED."
+        "snippet": "Sandeep Boora — Founder & CEO; Tushar Saraf — Co-Founder."
       },
       "founders": [
         {
@@ -507,7 +507,7 @@
             "title": "About Tallento.ai",
             "url": "https://tallento.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Sandeep Boora — Founder & CEO."
+            "snippet": "Sandeep Boora — Founder & CEO; Tushar Saraf — Co-Founder."
           }
         },
         {
@@ -519,7 +519,7 @@
             "title": "About Tallento.ai",
             "url": "https://tallento.ai/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Tushar Saraf — Co-Founder."
+            "snippet": "Sandeep Boora — Founder & CEO; Tushar Saraf — Co-Founder."
           }
         }
       ]
@@ -535,7 +535,7 @@
         "title": "About VidyaShift",
         "url": "https://www.vidyashift.com/about",
         "capturedAt": "2026-12-05",
-        "snippet": "We're building an AI-native learning-to-employment company."
+        "snippet": "Gaurav Shitak — Founder & CEO; Education · Product · Growth; Kailash Sati — Co-founder; Operations · Partnerships · AI delivery."
       },
       "founders": [
         {
@@ -547,7 +547,7 @@
             "title": "About VidyaShift",
             "url": "https://www.vidyashift.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Gaurav Shitak — Founder & CEO; Education · Product · Growth."
+            "snippet": "Gaurav Shitak — Founder & CEO; Education · Product · Growth; Kailash Sati — Co-founder; Operations · Partnerships · AI delivery."
           }
         },
         {
@@ -559,10 +559,42 @@
             "title": "About VidyaShift",
             "url": "https://www.vidyashift.com/about",
             "capturedAt": "2026-12-05",
-            "snippet": "Kailash Sati — Co-founder; Operations · Partnerships · AI delivery."
+            "snippet": "Gaurav Shitak — Founder & CEO; Education · Product · Growth; Kailash Sati — Co-founder; Operations · Partnerships · AI delivery."
           }
         }
       ]
+    }
+  ],
+  "emailCandidates": [
+    {
+      "founderName": "Abhay Arya",
+      "startupName": "Qubera",
+      "email": "abhay@qubera.club",
+      "status": "source_confirmed",
+      "confidence": 0.9,
+      "note": "Published by Qubera on its official site (author profile mailto and structured data). Source-backed only; not mailbox-verified or deliverability-tested. No email was sent.",
+      "source": {
+        "type": "official_website",
+        "title": "Abhay Arya | Qubera (official author profile)",
+        "url": "https://qubera.club/authors/abhay",
+        "capturedAt": "2026-12-05",
+        "snippet": "Official Qubera profile structured data lists founder contact emails abhay@qubera.club (mailto) and siddharth@qubera.club for Co-founders Abhay Arya (CTO) and Siddharth Uttam (CEO)."
+      }
+    },
+    {
+      "founderName": "Siddharth Uttam",
+      "startupName": "Qubera",
+      "email": "siddharth@qubera.club",
+      "status": "source_confirmed",
+      "confidence": 0.9,
+      "note": "Published by Qubera on its official site (structured data). Source-backed only; not mailbox-verified or deliverability-tested. No email was sent.",
+      "source": {
+        "type": "official_website",
+        "title": "Abhay Arya | Qubera (official author profile)",
+        "url": "https://qubera.club/authors/abhay",
+        "capturedAt": "2026-12-05",
+        "snippet": "Official Qubera profile structured data lists founder contact emails abhay@qubera.club (mailto) and siddharth@qubera.club for Co-founders Abhay Arya (CTO) and Siddharth Uttam (CEO)."
+      }
     }
   ]
 }

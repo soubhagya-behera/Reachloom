@@ -62,7 +62,7 @@ Five screens implemented in the same vertical slices; see [docs/PHASE2_REPORT.md
 - **Exit criteria:** a user can complete the whole flow in the browser against a seeded backend; TypeScript strict passes.
 - **Recovery trigger:** if styling runs long, keep semantic unstyled-but-usable screens; UI/UX is brownie points, not core.
 
-### Phase 4 — Integration, security, polish
+### Phase 4 — Integration, security, polish (COMPLETE 2026-12-05; P0 corrections 2026-12-06)
 
 - **Scope:** E2E sample run, upload validation tests, recipient allowlist test, XSS/injection checks, lint/typecheck/test, README setup steps, small UX polish.
 - **Exit criteria:** all acceptance gates in [TEST_STRATEGY.md](./TEST_STRATEGY.md) pass; security review recorded in [PROJECT_STATUS.md](./PROJECT_STATUS.md).
@@ -113,4 +113,4 @@ Five screens implemented in the same vertical slices; see [docs/PHASE2_REPORT.md
 - Repository contains source, README and no secrets/PDF/resumes (REQ-19, REQ-14).
 - Submission form links work (REQ-17).
 
-Verification commands will be recorded here and in [TEST_STRATEGY.md](./TEST_STRATEGY.md) when tooling exists. No test, lint or typecheck command has been run yet because no code exists.
+Verification commands are recorded in [TEST_STRATEGY.md](./TEST_STRATEGY.md) and [PROJECT_STATUS.md](./PROJECT_STATUS.md): `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` (root), with DB-writing integration tests executed against isolated CI PostgreSQL.

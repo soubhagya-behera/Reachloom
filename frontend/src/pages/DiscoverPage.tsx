@@ -31,7 +31,7 @@ export function DiscoverPage() {
                   <span><span className="font-medium">{founder.name}</span><span className="ml-2 text-slate-500">{founder.role}</span></span><ArrowUpRight size={16} className="text-slate-400" />
                 </Link>
               ))}
-              {startup.source && <a className="mt-2 inline-block text-xs text-indigo-600 underline" href={startup.source.url} target="_blank" rel="noreferrer">Source: {startup.source.title}</a>}
+              {startup.source && <a className="mt-2 inline-block text-xs text-indigo-600 underline" href={startup.source.url} target="_blank" rel="noreferrer">Source: {startup.source.title} (captured {new Date(startup.source.capturedAt).toLocaleDateString()})</a>}
             </div>
           </Card>
         ))}

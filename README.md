@@ -2,8 +2,8 @@
 
 AI-assisted founder discovery and personalized cold-email drafting for Indian startups.
 
-> **Current status: Phase 4 — working product verified end to end.**
-> The backend API, database, and five-screen frontend run locally; deterministic and optional Ollama modes are tested.
+> **Current status: Phase 4 — working product verified end to end, plus the Milestone 7 overview dashboard and guided onboarding.**
+> The backend API, database, and frontend run locally; deterministic and optional Ollama modes are tested. Opening the app lands on the Overview dashboard (`/`): profile completeness, top matches, drafts awaiting review and recent activity, all derived from real data, with a guided journey and a guarded sample-profile prefill (`/profile` remains profile management).
 > See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for verified evidence, and [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) for what remains.
 
 ## Objective
@@ -17,7 +17,7 @@ Reachloom turns a user's background into a short, explainable list of Indian sta
 
 ## Features
 
-1. Add a background by CV upload or structured manual answers; extract education, past companies, skills and interests.
+1. Land on the **Overview dashboard** (`/`): your next step, profile completeness (6 checks), relevant-founders/drafts/activity metrics from real data, top 3 score>0 matches with evidence links, drafts requiring attention (deep-linked into the editor), recent activity, and a guided Background → Discover → Review → Track journey. Then add a background by CV upload or structured manual answers covering all four required categories (education, past companies/experience, skills, interests); a clearly labelled sample-profile prefill (dashboard link or Background page) only prefills the form — nothing is saved until you explicitly confirm and save. CV extraction preserves PDF line boundaries and strips emails/phone numbers from retained facts. No account is needed: each browser gets a persistent anonymous workspace (secure HttpOnly cookie) owning exactly one profile — re-uploading a CV adds new proposed facts to that same profile (duplicates skipped, conflicts flagged for your decision) instead of replacing it — each upload shows a summary card (filename, counts, conflicts) with a compact upload history. Profile reset is disabled for this submission MVP (2026-12-06 forensic safeguard: the endpoint always returns 410 and no UI control exists).
 2. Discover a curated, source-backed set of Indian startups and founders.
 3. Rank founders with explainable, deterministic relevance scoring.
 4. Show each founder's profile with cited evidence.
@@ -32,14 +32,14 @@ Strong UI/UX is a bonus; a working end-to-end flow is the priority. See [UX_SPEC
 
 | Layer | Choice |
 | --- | --- |
-| Frontend | React, TypeScript strict, Vite, Tailwind CSS, shadcn/ui (selective), React Router, TanStack Query, React Hook Form, Zod, Lucide |
+| Frontend | React, TypeScript strict, Vite, Tailwind CSS, hand-rolled UI primitives in `frontend/src/components/ui.tsx` (shadcn/ui is not installed), React Router, TanStack Query, React Hook Form, Zod, Lucide |
 | Backend | Node.js, Express, TypeScript strict, REST, Zod validation, centralized error handling |
 | Database | PostgreSQL + Prisma ORM + Prisma migrations |
 | AI | Local/open-source inference via Ollama where practical; deterministic fallbacks mandatory; no paid AI APIs |
 | Resume parsing | Open-source PDF text extraction; validated MIME/extension/size; no trusted filenames |
 | Email | Nodemailer, test delivery to the user's own address only, disabled by default |
 
-See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTURE.md) for structure, [API_CONTRACT.md](./API_CONTRACT.md) and [DATA_MODEL.md](./DATA_MODEL.md) for proposed contracts.
+See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTURE.md) for structure, [API_CONTRACT.md](./API_CONTRACT.md) and [DATA_MODEL.md](./DATA_MODEL.md) for the implemented contracts and schema.
 
 ## Engineering documents
 
@@ -80,9 +80,19 @@ See [DECISIONS.md](./DECISIONS.md) for rationale, [ARCHITECTURE.md](./ARCHITECTU
 
 Prerequisites: Node 24+, npm 11+, PostgreSQL 14+ (local or Neon).
 
+### PostgreSQL setup (required before first run)
+
+1. Install PostgreSQL (14+) and confirm the `postgresql-x64-18` (or your version's) Windows service is **Running**. Command-line tools live in `C:\Program Files\PostgreSQL\<version>\bin` and may not be on your `PATH` — that is fine; pgAdmin and Prisma do not need them on `PATH`.
+2. Open **pgAdmin**, connect to the local server (`localhost:5432`) as user `postgres` with the password you set when installing PostgreSQL.
+3. Right-click **Databases → Create → Database…**, name it `reachloom`, and save. (On the original author's machine this database already exists with the schema applied; see [PROJECT_STATUS.md](./PROJECT_STATUS.md).)
+4. In pgAdmin you can inspect it under `reachloom → Schemas → public → Tables` (`Startup`, `Founder`, `EvidenceSource`, `FounderEmailCandidate`, …).
+5. Copy `backend/.env.example` to `backend/.env` (gitignored — never commit it) and replace every `<...>` placeholder in `DATABASE_URL` with your username, password and database name, e.g. `postgresql://<username>:<password>@localhost:5432/reachloom?schema=public`. If your password contains `@`, `:`, `/` or other URL-special characters, percent-encode it.
+
+### Run
+
 ```bash
 cd backend && npm install && cp .env.example .env
-# set DATABASE_URL in backend/.env
+# set DATABASE_URL in backend/.env (see PostgreSQL setup above)
 npx prisma generate
 npx prisma migrate deploy
 npm run db:seed
@@ -91,6 +101,8 @@ npm run dev            # http://localhost:4000/api/health
 cd ../frontend && npm install && cp .env.example .env
 npm run dev            # http://localhost:5173
 ```
+
+Notes: **both servers must be running** — with only the frontend up, every page shows a connection error. Locally, the Vite dev server proxies `/api` to `http://localhost:4000`, so no `VITE_API_URL` is needed (set it only for split deployments; see `frontend/.env.example`). The seed is idempotent (current verified output: `{"startups":15,"founders":26,"sources":16,"emailCandidates":2}`).
 
 From the repository root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 CI runs the same checks plus migrate/seed with a temporary PostgreSQL service.
