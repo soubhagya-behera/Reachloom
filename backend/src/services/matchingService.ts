@@ -1,6 +1,7 @@
 import { MatchFactor, type ProfileFact } from '@prisma/client';
 import { prisma } from '../db/client.js';
 import { HttpError } from '../errors.js';
+import { requireProfile } from './profileService.js';
 
 export const MATCH_VERSION = 'deterministic-v1';
 
@@ -230,18 +231,13 @@ export function scoreCandidate(
   };
 }
 
-async function latestConfirmedFacts(sessionId: string) {
-  const profile = await prisma.userProfile.findFirst({
-    where: { sessionId },
-    orderBy: { createdAt: 'desc' },
-    include: { facts: true },
-  });
-  if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
+async function confirmedFactsForSession(sessionId: string) {
+  const profile = await requireProfile(sessionId);
   return { profile, facts: profile.facts.filter((fact) => fact.confirmed) };
 }
 
 export async function rankFounders(sessionId: string, limit: number, page = 1) {
-  const { profile, facts } = await latestConfirmedFacts(sessionId);
+  const { profile, facts } = await confirmedFactsForSession(sessionId);
   const founders = await prisma.founder.findMany({
     include: { startup: { include: { source: true } }, source: true },
   });
@@ -261,7 +257,7 @@ export async function rankFounders(sessionId: string, limit: number, page = 1) {
 }
 
 export async function getExplanation(sessionId: string, founderId: string) {
-  const { profile, facts } = await latestConfirmedFacts(sessionId);
+  const { profile, facts } = await confirmedFactsForSession(sessionId);
   const founder = await prisma.founder.findUnique({
     where: { id: founderId },
     include: { startup: { include: { source: true } }, source: true },

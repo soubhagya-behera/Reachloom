@@ -36,7 +36,7 @@ export async function getStartup(id: string) {
 export async function getFounder(id: string) {
   const founder = await prisma.founder.findUnique({
     where: { id },
-    include: { startup: true, source: true, emails: { include: { source: true } } },
+    include: { startup: { include: { source: true } }, source: true, emails: { include: { source: true } } },
   });
   if (!founder) throw new HttpError(404, 'NOT_FOUND', 'Founder not found');
   return { ...founder, emailNote: 'Source-backed only. Not mailbox-verified.' };

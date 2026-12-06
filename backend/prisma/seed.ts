@@ -49,7 +49,20 @@ interface SeedData {
   emailCandidates?: SeedEmailCandidate[];
 }
 
+const snippetsByUrlThisRun = new Map<string, string>();
+
 async function upsertSource(source: SeedSource) {
+  // Sources are keyed by URL, so one URL must carry one snippet within a run.
+  // Conflicting excerpts for the same URL would silently overwrite each other
+  // (last write wins) and misattribute evidence to the wrong founder.
+  const incoming = source.snippet ?? '';
+  const seen = snippetsByUrlThisRun.get(source.url);
+  if (seen !== undefined && seen !== incoming) {
+    throw new Error(
+      `Conflicting snippets for source URL ${source.url} in one seed run; refusing to overwrite evidence.`,
+    );
+  }
+  snippetsByUrlThisRun.set(source.url, incoming);
   return prisma.evidenceSource.upsert({
     where: { url: source.url },
     create: {

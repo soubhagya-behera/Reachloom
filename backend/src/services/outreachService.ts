@@ -2,10 +2,10 @@ import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { prisma } from '../db/client.js';
 import { HttpError } from '../errors.js';
+import { requireProfile } from './profileService.js';
 
 async function ownedDraft(sessionId: string, draftId: string) {
-  const profile = await prisma.userProfile.findFirst({ where: { sessionId }, orderBy: { createdAt: 'desc' } });
-  if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
+  const profile = await requireProfile(sessionId);
   const draft = await prisma.outreachDraft.findFirst({
     where: { id: draftId, profileId: profile.id },
     include: { founder: true },
@@ -53,8 +53,7 @@ export async function testSend(sessionId: string, draftId: string, requestedTo: 
 }
 
 export async function listEvents(sessionId: string, founderId?: string) {
-  const profile = await prisma.userProfile.findFirst({ where: { sessionId }, orderBy: { createdAt: 'desc' } });
-  if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
+  const profile = await requireProfile(sessionId);
   const drafts = await prisma.outreachDraft.findMany({
     where: { profileId: profile.id, ...(founderId ? { founderId } : {}) },
     select: { id: true },
@@ -80,8 +79,7 @@ export async function setOutreachState(
   state: 'contacted' | 'replied' | 'follow_up',
   note?: string,
 ) {
-  const profile = await prisma.userProfile.findFirst({ where: { sessionId }, orderBy: { createdAt: 'desc' } });
-  if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
+  const profile = await requireProfile(sessionId);
   const draft = await prisma.outreachDraft.findFirst({ where: { profileId: profile.id, founderId } });
   if (!draft) throw new HttpError(404, 'NOT_FOUND', 'Generate a draft for this founder before recording outreach');
   const event = await prisma.outreachEvent.create({

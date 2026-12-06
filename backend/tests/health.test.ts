@@ -27,3 +27,29 @@ describe('health endpoint', () => {
     });
   });
 });
+
+describe('CORS origin handling', () => {
+  async function preflight(origin: string) {
+    return request(app)
+      .options('/api/profile')
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'GET');
+  }
+
+  it('allows the configured dev origin', async () => {
+    const response = await preflight('http://localhost:5173');
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+  });
+
+  it('allows loopback variants used locally (127.0.0.1, fallback Vite ports)', async () => {
+    for (const origin of ['http://127.0.0.1:5173', 'http://localhost:5174']) {
+      const response = await preflight(origin);
+      expect(response.headers['access-control-allow-origin']).toBe(origin);
+    }
+  });
+
+  it('does not allow non-loopback origins', async () => {
+    const response = await preflight('https://evil.example.com');
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});

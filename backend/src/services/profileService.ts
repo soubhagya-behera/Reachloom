@@ -1,91 +1,326 @@
-import { Prisma, type FactKind, type ProfileSource } from '@prisma/client';
+import { Prisma, type FactKind, type ProfileFact } from '@prisma/client';
 import { prisma } from '../db/client.js';
 import { HttpError } from '../errors.js';
 import { extractFactsFromText, type ExtractedFact } from './extractionService.js';
-import type { CreateProfileInput, FactInput } from '../contracts.js';
+import type { CreateProfileInput, FactInput, UpdateProfileInput } from '../contracts.js';
 
 function trimLabel(label: string): string {
   return label.trim();
 }
 
-function dedupKey(kind: string, label: string): string {
-  return `${kind}:${label.trim().toLowerCase()}`;
+// Canonical dedupe key for a fact label: trimmed, whitespace-collapsed,
+// lowercased, trailing punctuation removed, and known equivalent labels
+// folded together (nodejs / node js -> node.js, postgres -> postgresql).
+// Display labels keep their original capitalization; this key is only used
+// for duplicate detection and the (profileId, kind, normalizedLabel) unique.
+const LABEL_ALIASES = new Map<string, string>([
+  ['nodejs', 'node.js'],
+  ['node js', 'node.js'],
+  ['postgres', 'postgresql'],
+]);
+
+export function canonicalLabel(label: string): string {
+  const base = label.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[\s,;:.]+$/, '');
+  return LABEL_ALIASES.get(base) ?? base;
 }
 
-export async function getProfile(sessionId: string) {
-  const profile = await prisma.userProfile.findFirst({
+function dedupKey(kind: string, label: string): string {
+  return `${kind}:${canonicalLabel(label)}`;
+}
+
+// Filenames are untrusted, potentially sensitive metadata. Only the basename
+// is ever persisted (never logged, never used as a filesystem path): strip
+// any directory components (both separators), control characters, and cap
+// the length to the column width.
+export function sanitizeBatchFileName(name: string | undefined | null): string | null {
+  if (!name) return null;
+  const base = name.replace(/\\/g, '/').split('/').pop() ?? '';
+  const withoutControls = [...base].filter((char) => {
+    const code = char.codePointAt(0) ?? 0;
+    return code >= 0x20 && code !== 0x7f;
+  }).join('');
+  const cleaned = withoutControls.trim().slice(0, 120);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+const CONFLICT_STOPWORDS = new Set(['at', 'the', 'in', 'of', 'and', 'a', 'an', 'for']);
+
+export function factTokenSet(label: string): Set<string> {
+  const tokens = new Set<string>();
+  for (const raw of canonicalLabel(label).split(/[^a-z0-9+#]+/)) {
+    if (raw.length > 2 && !CONFLICT_STOPWORDS.has(raw)) tokens.add(raw);
+  }
+  return tokens;
+}
+
+// A proposed fact conflicts with a confirmed fact of the same kind when
+// their token sets overlap substantially (Jaccard >= 0.5) without being the
+// same fact — e.g. "Frontend Engineer Intern at Acme" vs the same role "at
+// Globex". The confirmed fact is never touched; the proposal is flagged for
+// explicit user resolution.
+export function findConflictTarget(
+  candidate: { kind: string; label: string },
+  confirmed: ProfileFact[],
+): ProfileFact | null {
+  const candidateTokens = factTokenSet(candidate.label);
+  if (candidateTokens.size < 2) return null;
+  let best: ProfileFact | null = null;
+  let bestScore = 0.5;
+  for (const fact of confirmed) {
+    if (fact.kind !== candidate.kind) continue;
+    const tokens = factTokenSet(fact.label);
+    if (tokens.size < 2) continue;
+    let intersection = 0;
+    for (const token of candidateTokens) if (tokens.has(token)) intersection += 1;
+    const union = candidateTokens.size + tokens.size - intersection;
+    const score = union === 0 ? 0 : intersection / union;
+    if (score >= bestScore && (score > bestScore || (best !== null && fact.createdAt < best.createdAt))) {
+      best = fact;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+export async function findProfileBySession(sessionId: string) {
+  return prisma.userProfile.findUnique({
     where: { sessionId },
-    orderBy: { createdAt: 'desc' },
     include: { facts: { orderBy: { createdAt: 'asc' } } },
   });
+}
+
+export async function requireProfile(sessionId: string) {
+  const profile = await findProfileBySession(sessionId);
   if (!profile) throw new HttpError(404, 'NOT_FOUND', 'No profile for this session');
   return profile;
 }
 
-type FactWithConfidence = FactInput & { confidence?: number };
-
-export async function createProfile(
-  sessionId: string,
-  input: Omit<CreateProfileInput, 'facts'> & { facts: FactWithConfidence[] },
-  source: ProfileSource = 'manual',
-  extracted = false,
-) {
-  const seen = new Set<string>();
-  const facts = input.facts.filter((fact) => {
-    const key = dedupKey(fact.kind, fact.label);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+export async function getProfile(sessionId: string) {
+  const profile = await requireProfile(sessionId);
+  const batches = await prisma.cvExtractionBatch.findMany({
+    where: { profileId: profile.id },
+    orderBy: { createdAt: 'desc' },
   });
+  return {
+    ...profile,
+    extractionBatches: batches.map((batch) => ({
+      id: batch.id,
+      fileName: batch.fileName,
+      // The upload pipeline accepts PDF only, so the type is never in doubt.
+      fileType: 'PDF',
+      totalExtracted: batch.totalExtracted,
+      addedCount: batch.addedCount,
+      duplicatesSkipped: batch.duplicatesSkipped,
+      conflicts: batch.conflicts,
+      createdAt: batch.createdAt,
+    })),
+  };
+}
 
-  return prisma.userProfile.create({
+function nullableText(value: string | null | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value?.trim() ?? '';
+  return trimmed ? trimmed : null;
+}
+
+export async function updateProfile(sessionId: string, patch: UpdateProfileInput) {
+  const profile = await requireProfile(sessionId);
+  return prisma.userProfile.update({
+    where: { id: profile.id },
     data: {
-      sessionId,
-      headline: input.headline,
-      location: input.location,
-      summary: input.summary,
-      source,
-      facts: {
-        create: facts.map((fact: FactWithConfidence) => ({
-          kind: fact.kind as FactKind,
-          label: trimLabel(fact.label),
-          detail: fact.detail,
-          confidence: Math.min(1, Math.max(0, fact.confidence ?? (extracted ? 0.6 : 1))),
-          confirmed: !extracted,
-        })),
-      },
+      name: nullableText(patch.name),
+      headline: patch.headline?.trim() ? patch.headline.trim() : undefined,
+      location: nullableText(patch.location),
+      summary: patch.summary === undefined ? undefined : nullableText(patch.summary),
     },
     include: { facts: { orderBy: { createdAt: 'asc' } } },
   });
 }
 
-export async function createProfileFromText(sessionId: string, text: string, headline: string) {
+type FactWithConfidence = FactInput & { confidence?: number };
+
+// One workspace owns one profile. Creating a profile when none exists makes
+// it; when one already exists, personal information is updated in place and
+// any facts not already present (by canonical key) are merged in as
+// confirmed — existing facts, drafts and history are never replaced.
+export async function createProfile(
+  sessionId: string,
+  input: Omit<CreateProfileInput, 'facts'> & { facts: FactWithConfidence[] },
+): Promise<{ profile: Awaited<ReturnType<typeof findProfileBySession>>; created: boolean }> {
+  return createProfileOnce(sessionId, input, true);
+}
+
+async function createProfileOnce(
+  sessionId: string,
+  input: Omit<CreateProfileInput, 'facts'> & { facts: FactWithConfidence[] },
+  allowRetry: boolean,
+): Promise<{ profile: Awaited<ReturnType<typeof findProfileBySession>>; created: boolean }> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existing = await tx.userProfile.findUnique({ where: { sessionId }, include: { facts: true } });
+      if (!existing) {
+        const seen = new Set<string>();
+        const facts = input.facts.filter((fact) => {
+          const key = dedupKey(fact.kind, fact.label);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        const profile = await tx.userProfile.create({
+          data: {
+            sessionId,
+            name: input.name ?? null,
+            headline: input.headline,
+            location: input.location,
+            summary: input.summary,
+            source: 'manual',
+            facts: {
+              create: facts.map((fact: FactWithConfidence) => ({
+                kind: fact.kind as FactKind,
+                label: trimLabel(fact.label),
+                normalizedLabel: canonicalLabel(fact.label),
+                detail: fact.detail,
+                confidence: Math.min(1, Math.max(0, fact.confidence ?? 1)),
+                confirmed: true,
+              })),
+            },
+          },
+          include: { facts: { orderBy: { createdAt: 'asc' } } },
+        });
+        return { profile, created: true };
+      }
+
+      await tx.userProfile.update({
+        where: { id: existing.id },
+        data: {
+          name: input.name?.trim() ? input.name.trim() : existing.name,
+          headline: input.headline,
+          location: input.location?.trim() ? input.location.trim() : existing.location,
+          summary: input.summary?.trim() ? input.summary.trim() : existing.summary,
+        },
+      });
+      const present = new Set(existing.facts.map((fact) => `${fact.kind}:${canonicalLabel(fact.normalizedLabel)}`));
+      const toAdd = input.facts.filter((fact) => {
+        const key = dedupKey(fact.kind, fact.label);
+        if (present.has(key)) return false;
+        present.add(key);
+        return true;
+      });
+      if (toAdd.length > 0) {
+        await tx.profileFact.createMany({
+          data: toAdd.map((fact) => ({
+            profileId: existing.id,
+            kind: fact.kind as FactKind,
+            label: trimLabel(fact.label),
+            normalizedLabel: canonicalLabel(fact.label),
+            detail: fact.detail,
+            confidence: 1,
+            confirmed: true,
+          })),
+        });
+      }
+      const profile = await tx.userProfile.findUniqueOrThrow({
+        where: { id: existing.id },
+        include: { facts: { orderBy: { createdAt: 'asc' } } },
+      });
+      return { profile, created: false };
+    });
+  } catch (error) {
+    // A concurrent first-create for the same workspace hit the unique
+    // sessionId constraint; retrying takes the merge path above.
+    if (allowRetry && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      return createProfileOnce(sessionId, input, false);
+    }
+    throw error;
+  }
+}
+
+// CV upload lifecycle: extraction lands on the workspace's single profile as
+// proposed facts in a tracked batch. Exact canonical duplicates of confirmed
+// or pending facts are skipped; probable updates to confirmed facts are
+// flagged as conflicts for explicit resolution; nothing confirmed is ever
+// removed or overwritten by an upload.
+export async function ingestResumeText(sessionId: string, text: string, fileName?: string | null) {
   const extracted: ExtractedFact[] = extractFactsFromText(text);
-  return createProfile(
-    sessionId,
-    {
-      headline,
-      summary: 'Extracted from the uploaded CV. Only normalized facts are retained.',
-      facts: extracted.map((fact) => ({ kind: fact.kind, label: fact.label, confidence: fact.confidence })),
-    },
-    'resume',
-    true,
-  );
+  return prisma.$transaction(async (tx) => {
+    let profile = await tx.userProfile.findUnique({ where: { sessionId } });
+    if (!profile) {
+      profile = await tx.userProfile.create({
+        data: {
+          sessionId,
+          headline: 'Resume background',
+          summary: 'Extracted from the uploaded CV. Only normalized facts are retained.',
+          source: 'resume',
+        },
+      });
+    } else if (profile.source === 'manual') {
+      profile = await tx.userProfile.update({ where: { id: profile.id }, data: { source: 'mixed' } });
+    }
+
+    const batch = await tx.cvExtractionBatch.create({
+      data: { profileId: profile.id, fileName: sanitizeBatchFileName(fileName), totalExtracted: extracted.length },
+    });
+
+    const existing = await tx.profileFact.findMany({ where: { profileId: profile.id } });
+    const byCanonical = new Map(existing.map((fact) => [`${fact.kind}:${canonicalLabel(fact.normalizedLabel)}`, fact]));
+    const confirmed = existing.filter((fact) => fact.confirmed);
+
+    let addedCount = 0;
+    let duplicatesSkipped = 0;
+    let conflictCount = 0;
+    for (const fact of extracted) {
+      const key = dedupKey(fact.kind, fact.label);
+      if (byCanonical.has(key)) {
+        duplicatesSkipped += 1;
+        continue;
+      }
+      const target = findConflictTarget(fact, confirmed);
+      const created = await tx.profileFact.create({
+        data: {
+          profileId: profile.id,
+          kind: fact.kind as FactKind,
+          label: trimLabel(fact.label),
+          normalizedLabel: canonicalLabel(fact.label),
+          confidence: Math.min(1, Math.max(0, fact.confidence)),
+          confirmed: false,
+          extractionBatchId: batch.id,
+          conflictsWithFactId: target?.id ?? null,
+        },
+      });
+      byCanonical.set(key, created);
+      if (target) conflictCount += 1;
+      addedCount += 1;
+    }
+
+    const updatedBatch = await tx.cvExtractionBatch.update({
+      where: { id: batch.id },
+      data: { addedCount, duplicatesSkipped, conflicts: conflictCount },
+    });
+    const fullProfile = await tx.userProfile.findUniqueOrThrow({
+      where: { id: profile.id },
+      include: { facts: { orderBy: { createdAt: 'asc' } } },
+    });
+    return { profile: fullProfile, batch: updatedBatch, addedCount, duplicatesSkipped, conflictCount };
+  });
 }
 
 export async function addFact(sessionId: string, fact: FactInput) {
-  const profile = await getProfile(sessionId);
-  const duplicate = await prisma.profileFact.findFirst({
-    where: { profileId: profile.id, kind: fact.kind as FactKind, label: { equals: trimLabel(fact.label), mode: 'insensitive' } },
-    select: { id: true },
+  const profile = await requireProfile(sessionId);
+  const canonical = canonicalLabel(fact.label);
+  const existing = await prisma.profileFact.findMany({
+    where: { profileId: profile.id, kind: fact.kind as FactKind },
+    select: { normalizedLabel: true },
   });
-  if (duplicate) throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
+  if (existing.some((item) => canonicalLabel(item.normalizedLabel) === canonical)) {
+    throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
+  }
   try {
     return await prisma.profileFact.create({
       data: {
         profileId: profile.id,
         kind: fact.kind as FactKind,
         label: trimLabel(fact.label),
+        normalizedLabel: canonical,
         detail: fact.detail,
         confidence: 1,
         confirmed: true,
@@ -100,27 +335,65 @@ export async function addFact(sessionId: string, fact: FactInput) {
 }
 
 async function ownedFact(sessionId: string, factId: string) {
-  const profile = await getProfile(sessionId);
+  const profile = await requireProfile(sessionId);
   const fact = await prisma.profileFact.findFirst({ where: { id: factId, profileId: profile.id } });
   if (!fact) throw new HttpError(404, 'NOT_FOUND', 'Fact not found');
-  return fact;
+  return { profile, fact };
 }
 
 export async function updateFact(
   sessionId: string,
   factId: string,
-  patch: { label?: string; detail?: string; confirmed?: boolean },
+  patch: { kind?: FactKind; label?: string; detail?: string; confirmed?: boolean },
 ) {
-  await ownedFact(sessionId, factId);
+  const { profile, fact } = await ownedFact(sessionId, factId);
+  const nextKind = patch.kind ?? fact.kind;
+  const nextLabel = patch.label ? trimLabel(patch.label) : fact.label;
+  const canonical = canonicalLabel(nextLabel);
+
+  const siblings = await prisma.profileFact.findMany({
+    where: { profileId: profile.id, kind: nextKind },
+    select: { id: true, normalizedLabel: true },
+  });
+  if (siblings.some((item) => item.id !== fact.id && canonicalLabel(item.normalizedLabel) === canonical)) {
+    throw new HttpError(409, 'CONFLICT', 'That fact already exists on this profile');
+  }
+
+  // Confirming a conflict proposal is the explicit resolution: the proposed
+  // fact becomes confirmed and the confirmed fact it flagged is replaced in
+  // the same transaction. Rejecting the proposal (DELETE) leaves the
+  // confirmed fact untouched.
+  const replacing = patch.confirmed === true && fact.conflictsWithFactId !== null && fact.conflictsWithFactId !== fact.id;
+
+  let conflictsWithFactId: string | null | undefined;
+  if (!fact.confirmed && patch.confirmed !== true) {
+    // Editing a still-proposed fact re-evaluates its conflict flag.
+    const confirmed = await prisma.profileFact.findMany({
+      where: { profileId: profile.id, confirmed: true },
+    });
+    conflictsWithFactId = findConflictTarget({ kind: nextKind, label: nextLabel }, confirmed)?.id ?? null;
+  } else if (patch.confirmed === true) {
+    conflictsWithFactId = null;
+  }
+
   try {
-    return await prisma.profileFact.update({
-      where: { id: factId },
-      data: {
-        label: patch.label ? trimLabel(patch.label) : undefined,
-        detail: patch.detail,
-        confirmed: patch.confirmed,
-        confidence: patch.confirmed ? 1 : undefined,
-      },
+    return await prisma.$transaction(async (tx) => {
+      const updated = await tx.profileFact.update({
+        where: { id: fact.id },
+        data: {
+          kind: nextKind,
+          label: nextLabel,
+          normalizedLabel: canonical,
+          detail: patch.detail,
+          confirmed: patch.confirmed,
+          confidence: patch.confirmed ? 1 : undefined,
+          conflictsWithFactId,
+        },
+      });
+      if (replacing && fact.conflictsWithFactId) {
+        await tx.profileFact.deleteMany({ where: { id: fact.conflictsWithFactId, profileId: profile.id } });
+      }
+      return updated;
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -134,3 +407,4 @@ export async function deleteFact(sessionId: string, factId: string): Promise<voi
   await ownedFact(sessionId, factId);
   await prisma.profileFact.delete({ where: { id: factId } });
 }
+

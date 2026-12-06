@@ -9,13 +9,26 @@ export const factInputSchema = z.object({
 });
 
 export const createProfileSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
   headline: z.string().trim().min(1).max(160),
   location: z.string().trim().max(120).optional(),
   summary: z.string().trim().max(2000).optional(),
   facts: z.array(factInputSchema).max(100).default([]),
 });
 
+export const updateProfileSchema = z
+  .object({
+    name: z.string().trim().max(120).nullable().optional(),
+    headline: z.string().trim().min(1).max(160).optional(),
+    location: z.string().trim().max(120).nullable().optional(),
+    summary: z.string().trim().max(2000).nullable().optional(),
+  })
+  .refine((value) => value.name !== undefined || value.headline !== undefined || value.location !== undefined || value.summary !== undefined, {
+    message: 'At least one field is required',
+  });
+
 export const factUpdateSchema = z.object({
+  kind: factKindSchema.optional(),
   label: z.string().trim().min(1).max(200).optional(),
   detail: z.string().trim().max(500).optional(),
   confirmed: z.boolean().optional(),
@@ -48,4 +61,5 @@ export const outreachStateSchema = z.object({
 
 export type FactInput = z.infer<typeof factInputSchema>;
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;
