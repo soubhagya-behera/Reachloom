@@ -6,7 +6,7 @@ Paste this into a Google Doc and share it "anyone with the link". Headings are t
 
 The brief asks for a cold-emailing tool of my own, with Mapped as a workflow reference. I read the five-page brief, inspected Mapped's public homepage and FAQ, and mapped its five-step flow (add background, find people, profile view, review/send, track outreach) onto a product for Indian startups.
 
-I built Reachloom as a thin vertical slice: a typed REST API, a PostgreSQL database with a curated real dataset, and a React app whose root is an overview dashboard. The flow is: open the dashboard (profile completeness, top matches, drafts awaiting attention, recent activity, and a guided journey whose ticks come from real data) → upload a CV or add a profile → extract education, experience, skills and interests → rank founders with an explainable score → read a source-backed founder profile → generate a grounded draft → edit it → preview/test-send → record outreach state and see the timeline. A sample profile exists only to help evaluators try the flow: it prefills the form as clearly labelled demonstration data and saves nothing until explicitly confirmed.
+I built Reachloom as a thin vertical slice: a typed REST API, a PostgreSQL database with a curated real dataset, and a React app whose root is an overview dashboard. The flow is: open the dashboard (profile completeness, top matches, drafts awaiting attention, recent activity, and a guided journey whose ticks come from real data) → upload a CV or add a profile → extract structured profile sections (education, experience, projects, skills, certifications, interests, open-source contributions) as reviewable proposals → rank founders with an explainable score → read a source-backed founder profile → generate a grounded draft → edit it → preview/test-send → record outreach state and see the timeline. A sample profile exists only to help evaluators try the flow: it prefills the form as clearly labelled demonstration data and saves nothing until explicitly confirmed.
 
 Trade-offs under deadline pressure: a small curated dataset instead of a large unreliable one, deterministic matching instead of embeddings, anonymous demo sessions instead of accounts, and local-only optional AI. The signed-in Mapped walkthrough was not possible; see "Limitations and trade-offs".
 
@@ -20,7 +20,7 @@ I sourced 15 real Indian startups and 26 founders by hand from public pages (off
 
 Selection criteria: early-stage Indian teams across fintech AI, consumer AI, developer tools and career tech, with publicly visible founders. I chose a small, reviewable sample deliberately: the brief says a working approach on a real sample matters more than a big database.
 
-Final seed output: **15 startups, 26 founders, 16 sources, 2 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (`docs/DATASET_VERIFICATION.md`).
+Final seed output: **15 startups, 26 founders, 16 sources, 2 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (`docs/DATASET_VERIFICATION.md`). A final read-only audit re-verified the live dataset: all 15 startups carry a source and website, all 26 founders carry a source whose snippet names them, stage is populated only where sourced (2 of 15), founder background is populated for 0 of 26 and detailed experience for 10 of 26 — missing fields stay empty rather than being embellished.
 
 ## Email-finding method
 
@@ -75,7 +75,7 @@ No token price is claimed for local inference.
 - Optional AI means personalisation can be weaker without a model.
 - Anonymous sessions, no accounts, no multi-tenancy, no OCR, no vector search.
 - Mail is preview-only by default; the SMTP path is tested with a mocked transport, never actually delivered, and the assignment tool is not intended for real outreach.
-- Founder `background` is modelled and shown when sourced, but the current seed populates it for 0 of 26 founders (bios/experience carry the sourced detail); extraction is heuristic line/token matching with no OCR, so scanned CVs fall back to manual entry.
+- Founder `background` is modelled and shown when sourced, but the current seed populates it for 0 of 26 founders (bios/experience carry the sourced detail); extraction is section-aware heuristic parsing with entry grouping and no OCR, so scanned/image-only CVs fall back to manual entry.
 - Some quality gates depend on the environment (local Postgres, optional Ollama).
 
 ## Beyond the product (brownie points)
