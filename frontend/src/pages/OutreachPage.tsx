@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { Send, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { Badge, Button, Card, Input, Skeleton, StateMessage, Textarea } from '../components/ui';
@@ -11,8 +12,22 @@ export function OutreachPage() {
   const [body, setBody] = useState('');
   const [recipient, setRecipient] = useState('');
 
+  const [searchParams] = useSearchParams();
+  const requestedDraft = searchParams.get('draft');
+  const appliedDraft = useRef<string | null>(null);
   const drafts = useQuery({ queryKey: ['drafts'], queryFn: api.listDrafts, retry: false });
   const events = useQuery({ queryKey: ['events'], queryFn: api.listEvents, retry: false });
+
+  useEffect(() => {
+    if (!requestedDraft || appliedDraft.current === requestedDraft || !drafts.data) return;
+    const draft = drafts.data.find((item) => item.id === requestedDraft);
+    if (!draft) return;
+    appliedDraft.current = requestedDraft;
+    setSelectedId(draft.id);
+    setSubject(draft.subject);
+    setBody(draft.body);
+    setRecipient('');
+  }, [drafts.data, requestedDraft]);
   const save = useMutation({
     mutationFn: () => api.updateDraft(selectedId ?? '', subject, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drafts'] }),

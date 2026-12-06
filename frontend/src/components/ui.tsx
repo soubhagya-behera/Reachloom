@@ -11,7 +11,7 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
     ghost: 'text-slate-600 hover:bg-slate-100',
     danger: 'text-red-600 hover:bg-red-50',
   }[variant];
-  return <button className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${styles} ${className}`} {...props} />;
+  return <button className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${styles} ${className}`} {...props} />;
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {

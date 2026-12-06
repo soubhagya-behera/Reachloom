@@ -105,6 +105,8 @@ export interface Draft {
   version: number;
   mode: 'template' | 'ollama_polished';
   status: 'drafted' | 'test_sent' | 'contacted' | 'replied' | 'follow_up';
+  createdAt?: string;
+  updatedAt?: string;
   founder?: FounderSummary & {
     source?: Evidence | null;
     startup?: { name: string; sector: string; source?: Evidence | null };

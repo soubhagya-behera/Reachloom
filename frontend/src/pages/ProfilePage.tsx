@@ -1,33 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, FileUp, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Check, FileUp, RefreshCw, Sparkles, Trash2, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
+import { SAMPLE_PROFILE } from '../lib/sampleProfile';
 import type { FactKind } from '../types/contracts';
 import { Badge, Button, Card, Input, Label, Skeleton, StateMessage } from '../components/ui';
 
 type FormValues = { headline: string; location: string; education: string; experience: string; skills: string; interests: string };
 
-const SAMPLE_PROFILE: FormValues = {
-  headline: 'Product engineer interested in venture-backed fintech and consumer AI',
-  location: 'Bengaluru',
-  education: 'B.Tech, Computer Science',
-  experience: 'Frontend engineer intern',
-  skills: 'Venture capital, Product management, TypeScript, React',
-  interests: 'consumer AI, fintech, early-stage',
-};
+const EMPTY_FORM: FormValues = { headline: '', location: '', education: '', experience: '', skills: '', interests: '' };
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
+  const [sampleActive, setSampleActive] = useState(false);
+  const [sampleConfirmed, setSampleConfirmed] = useState(false);
+  const [searchParams] = useSearchParams();
+  const sampleApplied = useRef(false);
   const { register, handleSubmit, reset } = useForm<FormValues>({
-    defaultValues: { headline: '', location: '', education: '', experience: '', skills: '', interests: '' },
+    defaultValues: EMPTY_FORM,
   });
+
+  useEffect(() => {
+    if (searchParams.get('sample') === '1' && !sampleApplied.current) {
+      sampleApplied.current = true;
+      reset(SAMPLE_PROFILE);
+      setSampleActive(true);
+      setSampleConfirmed(false);
+    }
+  }, [reset, searchParams]);
+
+  const applySample = () => {
+    reset(SAMPLE_PROFILE);
+    setSampleActive(true);
+    setSampleConfirmed(false);
+  };
+
+  const clearSample = () => {
+    reset(EMPTY_FORM);
+    setSampleActive(false);
+    setSampleConfirmed(false);
+  };
 
   const profile = useQuery({ queryKey: ['profile'], queryFn: api.getProfile, retry: false });
   const save = useMutation({
     mutationFn: api.createProfile,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => {
+      setSampleActive(false);
+      setSampleConfirmed(false);
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
   });
   const upload = useMutation({
     mutationFn: (selected: File) => api.uploadResume(selected),
@@ -49,6 +73,7 @@ export function ProfilePage() {
     value.split(',').map((label) => ({ kind, label: label.trim() })).filter((fact) => fact.label.length > 0);
 
   const onSubmit = handleSubmit((values) => {
+    if (sampleActive && !sampleConfirmed) return;
     const facts = [
       ...splitFacts(values.education, 'education'),
       ...splitFacts(values.experience, 'experience'),
@@ -67,6 +92,13 @@ export function ProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Add manually</h2>
+          {sampleActive && (
+            <div role="status" className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p><strong>Demonstration sample profile — not saved.</strong> The form below is prefilled with sample data only. Nothing has been created or changed in your saved profile.</p>
+              {profile.data && <p className="mt-1">You already have a saved profile. Saving this sample would create a new saved profile from these values and ranking would use the newest saved profile.</p>}
+              <p className="mt-1">Edit the values to make them your own, or confirm below to save the sample as-is.</p>
+            </div>
+          )}
           <form className="mt-4 space-y-4" onSubmit={onSubmit}>
             <div><Label htmlFor="headline">Headline</Label><Input id="headline" {...register('headline', { required: true })} placeholder="Product engineer interested in consumer AI" /></div>
             <div><Label htmlFor="location">Location</Label><Input id="location" {...register('location')} placeholder="Bengaluru" /></div>
@@ -74,11 +106,18 @@ export function ProfilePage() {
             <div><Label htmlFor="experience">Past companies / experience (comma separated)</Label><Input id="experience" {...register('experience')} placeholder="Frontend engineer intern" /></div>
             <div><Label htmlFor="skills">Skills (comma separated)</Label><Input id="skills" {...register('skills')} placeholder="React, TypeScript, PostgreSQL" /></div>
             <div><Label htmlFor="interests">Interests (comma separated)</Label><Input id="interests" {...register('interests')} placeholder="consumer AI, early-stage" /></div>
+            {sampleActive && (
+              <label className="flex items-start gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700" htmlFor="sample-confirm">
+                <input id="sample-confirm" type="checkbox" checked={sampleConfirmed} onChange={(event) => setSampleConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 accent-indigo-600" />
+                <span>I understand this is demonstration sample data, and I want to save it as my profile.</span>
+              </label>
+            )}
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save background'}</Button>
-              <Button type="button" variant="ghost" onClick={() => reset(SAMPLE_PROFILE)}><Sparkles size={16} /> Prefill sample profile</Button>
+              <Button type="submit" disabled={save.isPending || (sampleActive && !sampleConfirmed)}>{save.isPending ? 'Saving…' : sampleActive ? 'Save sample profile' : 'Save background'}</Button>
+              <Button type="button" variant="ghost" onClick={applySample}><Sparkles size={16} /> Prefill sample profile</Button>
+              {sampleActive && <Button type="button" variant="ghost" onClick={clearSample}><X size={16} /> Clear sample data</Button>}
             </div>
-            <p className="text-xs text-slate-500">The sample profile prefills the form so you can evaluate matching quickly — replace it with your own background before saving.</p>
+            <p className="text-xs text-slate-500">The sample profile only prefills this form so you can evaluate matching quickly — it is demonstration data, not your saved profile, until you explicitly confirm above and save.</p>
           </form>
           {save.isError && <div className="mt-3"><StateMessage>{save.error.message}</StateMessage></div>}
         </Card>
