@@ -26,8 +26,23 @@ const EXPERIENCE_TOKENS = ['intern', 'engineer', 'developer', 'software', 'sde',
 
 const PHONE_LIKE = /\+?\d(?:[\s-]?\d){9,}/g;
 
+function repairMojibake(value: string): string {
+  const repaired = value
+    .replace(/ÔÇö/g, '—')
+    .replace(/ÔÇô/g, '–')
+    .replace(/ÔÇó/g, '•')
+    .replace(/┬º/g, '§')
+    .replace(/Â·/g, '·');
+  return [...repaired]
+    .filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return !(code < 0x20 || code === 0x7f || (code >= 0xe000 && code <= 0xf8ff) || code === 0xfffd || char === '§');
+    })
+    .join('');
+}
+
 export function cleanFactLabel(label: string): string {
-  return label
+  return repairMojibake(label)
     .replace(/https?:\/\/\S+/gi, ' ')
     .replace(/\S+@\S+\.\S+/g, ' ')
     .replace(PHONE_LIKE, (match) => (match.replace(/\D/g, '').length >= 10 ? ' ' : match))
@@ -113,7 +128,35 @@ const SECTION_HEADINGS: Record<string, Section> = {
   headline: 'summary',
 };
 
-const SKILL_ALIASES: Record<string, string> = { postgres: 'postgresql', nodejs: 'node.js' };
+const SKILL_ALIASES: Record<string, string> = {
+  postgres: 'postgresql',
+  nodejs: 'node.js',
+  react: 'react.js',
+  tailwind: 'tailwind css',
+};
+const SKILL_PREFERRED_LABELS: Record<string, string> = {
+  typescript: 'TypeScript',
+  javascript: 'JavaScript',
+  react: 'React.js',
+  'react.js': 'React.js',
+  'node.js': 'Node.js',
+  nodejs: 'Node.js',
+  express: 'Express',
+  postgresql: 'PostgreSQL',
+  postgres: 'PostgreSQL',
+  prisma: 'Prisma',
+  tailwind: 'Tailwind CSS',
+  'tailwind css': 'Tailwind CSS',
+  python: 'Python',
+  java: 'Java',
+  sql: 'SQL',
+  docker: 'Docker',
+  aws: 'AWS',
+  git: 'Git',
+  figma: 'Figma',
+  'machine learning': 'Machine Learning',
+  ai: 'AI',
+};
 const KNOWN_SKILLS = new Set(SKILL_TOKENS);
 
 function canonicalSkillKey(label: string): string {
@@ -124,7 +167,8 @@ function canonicalSkillKey(label: string): string {
 function skillDisplayLabel(segment: string): string {
   const trimmed = segment.trim();
   const lower = trimmed.toLowerCase();
-  if (KNOWN_SKILLS.has(lower)) return SKILL_ALIASES[lower] ?? lower;
+  const key = SKILL_ALIASES[lower] ?? lower;
+  if (KNOWN_SKILLS.has(lower) || key in SKILL_PREFERRED_LABELS) return SKILL_PREFERRED_LABELS[key] ?? trimmed;
   return trimmed;
 }
 
@@ -152,21 +196,43 @@ function extractUrls(line: string): string[] {
 const MONTH_PATTERN = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
 
 function parseDateLabels(line: string): string[] {
-  const monthYear = [...line.matchAll(new RegExp(`${MONTH_PATTERN}\\s*(?:19|20)\\d{2}`, 'gi'))].map((match) => match[0]);
+  const monthYear = [...line.matchAll(new RegExp(`${MONTH_PATTERN}\\.?\\s*(?:19|20)\\d{2}`, 'gi'))].map((match) => match[0]);
   if (monthYear.length > 0) return [...new Set(monthYear)];
   const years = [...line.matchAll(/\b(?:19|20)\d{2}\b/g)].map((match) => match[0]);
   return [...new Set(years)];
 }
 
 function splitSegments(line: string): string[] {
-  return line
-    .split(/\s*[|·]\s*|\s+-\s+/)
-    .map((segment) => cleanFactLabel(segment))
+  return repairMojibake(line)
+    .split(/\s*[|·]\s*|\s+-\s+|\s+—\s+|\s+–\s+/)
+    .map((segment, index) => {
+      const cleaned = cleanFactLabel(segment.replace(/§\s*(?:code|live demo|demo|link)\b\s*/i, ' '));
+      // PDF link markers ("Code", "Live Demo") trail project titles; drop
+      // the marker words from non-initial segments so descriptions stay clean.
+      let out = cleaned;
+      if (index > 0) {
+        let prev = '';
+        while (out !== prev) {
+          prev = out;
+          out = out.replace(/^(?:code|live demo|demo|link)\b\s*/i, '').trim();
+        }
+      }
+      return out;
+    })
     .filter((segment) => segment.length > 0);
 }
 
+function cleanOrganization(value: string): string {
+  return value
+    .replace(new RegExp(`${MONTH_PATTERN}\\.?\\s*(?:19|20)\\d{2}`, 'gi'), '')
+    .replace(/\b(?:19|20)\d{2}\b/g, '')
+    .replace(/[\s\-–—]+$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function isDateOnlySegment(segment: string): boolean {
-  return /\d{4}/.test(segment) && /^[\d\s\-–—/a-zA-Z]+$/.test(segment) && segment.replace(/[^a-zA-Z]/g, '').length <= 12 && !/[a-z]{4,}/i.test(segment.replace(new RegExp(MONTH_PATTERN, 'i'), ''));
+  return /\d{4}/.test(segment) && /^[\d\s\-–—/.a-zA-Z]+$/.test(segment) && segment.replace(/[^a-zA-Z]/g, '').length <= 12 && !/[a-z]{4,}/i.test(segment.replace(new RegExp(MONTH_PATTERN, 'i'), ''));
 }
 
 function isLocationSegment(segment: string): boolean {
@@ -185,6 +251,7 @@ function headingSection(cleaned: string): Section | undefined {
     .replace(/[^a-z\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  if (key.includes('open') && key.includes('source')) return 'opensource';
   return SECTION_HEADINGS[key];
 }
 
@@ -228,22 +295,26 @@ function parseExperience(line: string, confidence: number): ExtractedFact | null
   if (segments.length === 0) return null;
   const atMatch = segments[0].match(/^(.+?)\s+at\s+(.+)$/i);
   const title = (atMatch ? atMatch[1] : segments[0]).slice(0, 200);
-  let organization = atMatch ? atMatch[2].slice(0, 160) : undefined;
+  let orgIndex = atMatch ? 0 : -1;
+  let organization = atMatch ? cleanOrganization(atMatch[2]).slice(0, 160) : undefined;
   if (!organization) {
-    const orgIndex = segments.findIndex(
+    orgIndex = segments.findIndex(
       (segment, index) =>
         index > 0 &&
         /(technologies|solutions|software|systems|services|labs|studio|agency|pvt|ltd|inc|llc|corp|company|group|consulting)/i.test(segment),
     );
-    if (orgIndex >= 0) organization = segments[orgIndex].slice(0, 160);
+    if (orgIndex >= 0) organization = cleanOrganization(segments[orgIndex]).slice(0, 160);
   }
-  const locationIndex = segments.findIndex((segment, index) => index > 0 && segment !== organization && isLocationSegment(segment));
+  const locationIndex = segments.findIndex((segment, index) => index > 0 && index !== orgIndex && isLocationSegment(segment));
   const location = locationIndex >= 0 ? segments[locationIndex].slice(0, 120) : undefined;
   if (!organization) {
     const candidate = segments.findIndex(
       (segment, index) => index > 0 && index !== locationIndex && !isDateOnlySegment(segment) && skillTokensIn(segment.toLowerCase()).length === 0,
     );
-    if (candidate >= 0 && segments[candidate].split(/\s+/).length <= 6) organization = segments[candidate].slice(0, 160);
+    if (candidate >= 0 && segments[candidate].split(/\s+/).length <= 6) {
+      orgIndex = candidate;
+      organization = cleanOrganization(segments[candidate]).slice(0, 160);
+    }
   }
   const lower = line.toLowerCase();
   const employmentType = /full[- ]time/.test(lower)
@@ -260,7 +331,7 @@ function parseExperience(line: string, confidence: number): ExtractedFact | null
   const technologies: string[] = [];
   const descriptionSegments: string[] = [];
   segments.forEach((segment, index) => {
-    if (index === 0 || segment === organization || segment === location || isDateOnlySegment(segment)) return;
+    if (index === 0 || index === orgIndex || index === locationIndex || isDateOnlySegment(segment)) return;
     const tokens = skillTokensIn(segment.toLowerCase());
     if (tokens.length >= 2) technologies.push(...tokens);
     else descriptionSegments.push(segment);
@@ -302,7 +373,7 @@ function parseProject(line: string, confidence: number): ExtractedFact | null {
       descriptionSegments.push(segment);
     }
   }
-  if (technologies.length === 0) technologies.push(...skillTokensIn(line.toLowerCase()));
+  if (technologies.length === 0) technologies.push(...skillTokensIn(line.toLowerCase()).filter((token) => token !== 'ai'));
   return {
     kind: 'project',
     label: name,
@@ -374,6 +445,8 @@ function parseFallback(line: string): ExtractedFact | null {
     // A bare name/title line ("Jane Developer") carries no employer or
     // detail information; do not fabricate an experience record from it.
     if (line.split(/\s+/).length < 3 && parseDateLabels(line).length === 0 && !/\s+at\s+/i.test(line)) return null;
+    // Generic headline/profile sentences must never become Experience.
+    if (line.split(/\s+/).length >= 7 && parseDateLabels(line).length === 0 && !/\s+at\s+/i.test(line)) return null;
     const structured = parseDateLabels(line).length > 0 || /\s+at\s+/i.test(line) || line.length <= 120;
     if (!structured) {
       // Generic headline/profile sentence with a role word but no company or
@@ -401,19 +474,50 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
   let section: Section = 'other';
   let skillCategory: string | undefined;
   let current: ExtractedFact | null = null;
+  let currentGroup: ExtractedFact[] = [];
+  let lastSkillFact: ExtractedFact | null = null;
+  let prevSkillEndedSep = true;
+
+  const pushEntry = (fact: ExtractedFact): ExtractedFact | null => {
+    if (pushUnique(facts, fact)) return fact;
+    return facts.find((item) => item.kind === fact.kind && canonicalSkillKey(item.label) === canonicalSkillKey(fact.label)) ?? null;
+  };
 
   const pushSkills = (content: string): void => {
     let rest = content;
-    const categoryMatch = rest.match(/^([A-Za-z][\w &/+.-]{1,29}):\s+(.+)$/);
-    if (categoryMatch && !KNOWN_SKILLS.has(categoryMatch[1].trim().toLowerCase())) {
+    const categoryMatch = rest.match(/^([A-Za-z][\w\s,&/+.-]{1,40})\s*:\s+(.+)$/);
+    if (
+      categoryMatch &&
+      categoryMatch[1].trim().split(/\s+/).length <= 6 &&
+      !KNOWN_SKILLS.has(categoryMatch[1].trim().toLowerCase())
+    ) {
       skillCategory = categoryMatch[1].trim();
+      lastSkillFact = null;
       rest = categoryMatch[2];
     }
-    for (const part of rest.split(/[,;|•·]/)) {
+    const parts = rest.split(/[,;|•·]/);
+    parts.forEach((part, index) => {
       const cleaned = cleanFactLabel(part);
-      if (cleaned.length < 1 || cleaned.length > 60 || cleaned.split(/\s+/).length > 5) continue;
-      pushUnique(facts, { kind: 'skill', label: skillDisplayLabel(cleaned), confidence: 0.8, category: skillCategory });
-    }
+      if (cleaned.length < 1 || cleaned.length > 60 || cleaned.split(/\s+/).length > 5) return;
+      // Wrapped line continuation: previous skills line ended without a
+      // separator and this line starts with a lone lowercase fragment
+      // (e.g. "Exception" / "Handling, ...") — rejoin the phrase.
+      if (
+        index === 0 &&
+        lastSkillFact &&
+        !prevSkillEndedSep &&
+        cleaned.split(/\s+/).length === 1 &&
+        !KNOWN_SKILLS.has(cleaned.toLowerCase()) &&
+        !(cleaned.toLowerCase() in SKILL_PREFERRED_LABELS) &&
+        lastSkillFact.label.split(/\s+/).length === 1
+      ) {
+        lastSkillFact.label = skillDisplayLabel(`${lastSkillFact.label} ${cleaned}`);
+        return;
+      }
+      const pushed = pushEntry({ kind: 'skill', label: skillDisplayLabel(cleaned), confidence: 0.8, category: skillCategory });
+      if (pushed) lastSkillFact = pushed;
+    });
+    prevSkillEndedSep = /[,;|•·]\s*$/.test(content);
   };
 
   const pushInterests = (content: string, confidence: number): void => {
@@ -423,7 +527,7 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
     }
   };
 
-  const dispatch = (content: string): void => {
+  const dispatch = (content: string, nextLine?: string): void => {
     const cleaned = cleanFactLabel(content);
     if (cleaned.length < 3) return;
     // Parsers receive the raw line: they clean each segment themselves and
@@ -441,32 +545,258 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
       appendDescription(current, cleaned);
       return;
     }
+    const looksLikeExperienceStart = (line: string): boolean => {
+      const segments = splitSegments(line);
+      if (segments.length >= 3) return true;
+      if (parseDateLabels(line).length > 0 && segments.length >= 2) return true;
+      if (/\s+at\s+/i.test(segments[0] ?? '')) return true;
+      const words = cleanFactLabel(line).split(/\s+/).filter(Boolean);
+      return (
+        words.length <= 8 &&
+        EXPERIENCE_TOKENS.some((token) => line.toLowerCase().includes(token)) &&
+        /^[A-Z]/.test(cleanFactLabel(line))
+      );
+    };
+
+    const mergeExperienceContinuation = (entry: ExtractedFact, temp: ExtractedFact, cleanedLine: string): void => {
+      if (isLocationSegment(cleanedLine)) {
+        if (!entry.location) entry.location = cleanedLine.slice(0, 120);
+        return;
+      }
+      if (!entry.organization && temp.organization) {
+        entry.organization = temp.organization;
+        if (!entry.label.toLowerCase().includes(temp.organization.toLowerCase())) {
+          entry.label = `${entry.label} at ${temp.organization}`.slice(0, 200);
+        }
+      } else if (
+        !entry.organization &&
+        /(ltd|pvt|technologies|solutions|services|inc|llc|corp|labs|studio|agency|consulting)/i.test(temp.label) &&
+        temp.label.split(/\s+/).length <= 6
+      ) {
+        entry.organization = temp.label.slice(0, 160);
+        if (!entry.label.toLowerCase().includes(entry.organization.toLowerCase())) {
+          entry.label = `${entry.label} at ${entry.organization}`.slice(0, 200);
+        }
+      }
+      if (!entry.startLabel && temp.startLabel) entry.startLabel = temp.startLabel;
+      if (!entry.endLabel && temp.endLabel) entry.endLabel = temp.endLabel;
+      if (!entry.location && temp.location) entry.location = temp.location;
+      if (!entry.employmentType && temp.employmentType) entry.employmentType = temp.employmentType;
+      if (!entry.url && temp.url) entry.url = temp.url;
+      if (temp.technologies?.length) {
+        entry.technologies = [...new Set([...(entry.technologies ?? []), ...temp.technologies])];
+      }
+      if (temp.description) appendDescription(entry, temp.description);
+      else if (!temp.organization && !temp.startLabel && !temp.location) appendDescription(entry, cleanedLine);
+    };
+
+    const looksLikeProjectStart = (line: string, nextLine?: string): boolean => {
+      const segments = splitSegments(line);
+      if (segments.length >= 3) return true;
+      if (extractUrls(line).length > 0 && segments.length >= 1) return true;
+      if (segments.length === 2 && segments[0].split(/\s+/).length <= 4) return true;
+      if (segments.length === 1) {
+        const cleanedLine = cleanFactLabel(line);
+        const words = cleanedLine.split(/\s+/).filter(Boolean);
+        if (words.length <= 6 && /^[A-Z]/.test(cleanedLine)) {
+          // A bare title line starts a project only when the next line is
+          // its technology stack or a bullet; otherwise it is a wrapped
+          // continuation of the previous entry.
+          if (nextLine) {
+            const nextCleaned = cleanFactLabel(nextLine);
+            const nextIsTech = skillTokensIn(nextCleaned.toLowerCase()).length >= 2;
+            const nextIsBullet = /^[•·\-–—*]/.test(nextLine.trim());
+            return nextIsTech || nextIsBullet;
+          }
+          return false;
+        }
+      }
+      return false;
+    };
+
     switch (section) {
       case 'summary':
         return;
       case 'education': {
-        const fact = parseEducation(raw, 0.75);
-        if (fact && pushUnique(facts, fact)) current = fact;
+        const temp = parseEducation(raw, 0.75);
+        if (!temp) return;
+        const degreeRe = /(bachelor|master|b\.tech|b\.e\.?|m\.tech|mca|m\.ca|phd|m\.sc|b\.sc|mba|bba|degree|diploma)/i;
+        if (current && current.kind === 'education') {
+          const currentHasDegree = degreeRe.test(current.label);
+          const tempHasDegree = degreeRe.test(temp.label);
+          if (tempHasDegree && currentHasDegree) {
+            const pushed = pushEntry(temp);
+            if (pushed) current = pushed;
+            return;
+          }
+          if (tempHasDegree && !currentHasDegree) {
+            const org = current.organization ?? current.label;
+            current.organization = org.slice(0, 160);
+            current.label = `${temp.label}${org && !temp.label.toLowerCase().includes(org.toLowerCase()) ? `, ${org}` : ''}`.slice(0, 200);
+            if (!current.grade && temp.grade) current.grade = temp.grade;
+            if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
+            if (!current.endLabel && temp.endLabel) current.endLabel = temp.endLabel;
+            if (temp.description) appendDescription(current, temp.description);
+            return;
+          }
+          const institutionLine = /(university|college|institute|school|management|academy|iit|iim|bits)/i.test(raw);
+          if (institutionLine && !current.organization) {
+            current.organization = cleanFactLabel(raw).slice(0, 160);
+            if (!current.label.toLowerCase().includes(current.organization.toLowerCase())) {
+              current.label = `${current.label}, ${current.organization}`.slice(0, 200);
+            }
+          } else if (!current.organization && temp.organization) {
+            current.organization = temp.organization;
+            if (!current.label.toLowerCase().includes(temp.organization.toLowerCase())) {
+              current.label = `${current.label}, ${temp.organization}`.slice(0, 200);
+            }
+          }
+          if (!current.grade && temp.grade) current.grade = temp.grade;
+          if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
+          if (!current.endLabel && temp.endLabel) current.endLabel = temp.endLabel;
+          if (temp.description) appendDescription(current, temp.description);
+          return;
+        }
+        const pushed = pushEntry(temp);
+        if (pushed) current = pushed;
         return;
       }
       case 'experience': {
-        const fact = parseExperience(raw, 0.75);
-        if (fact && pushUnique(facts, fact)) current = fact;
+        if (/open[- ]source/i.test(raw)) {
+          section = 'opensource';
+          current = null;
+          currentGroup = [];
+          return;
+        }
+        const temp = parseExperience(raw, 0.75);
+        if (!temp) return;
+        if (current && current.kind === 'experience') {
+          const complete = Boolean(current.organization && (current.startLabel || current.description));
+          if (looksLikeExperienceStart(raw) && complete) {
+            const pushed = pushEntry(temp);
+            if (pushed) current = pushed;
+            return;
+          }
+          mergeExperienceContinuation(current, temp, cleaned);
+          return;
+        }
+        const pushed = pushEntry(temp);
+        if (pushed) current = pushed;
         return;
       }
       case 'projects': {
+        if (/linkedin\.com/i.test(raw)) return;
+        const urls = extractUrls(raw);
+        if (current && current.kind === 'project') {
+          const tokens = skillTokensIn(cleaned.toLowerCase());
+          const isTechList = tokens.length >= 2 && cleaned.split(/\s+/).length <= 16;
+          if (isTechList) {
+            const merged = [...(current.technologies ?? [])];
+            for (const part of cleaned.split(/[,;|]/)) {
+              const label = skillDisplayLabel(cleanFactLabel(part));
+              if (label && !merged.some((item) => canonicalSkillKey(item) === canonicalSkillKey(label))) merged.push(label);
+            }
+            current.technologies = merged;
+            return;
+          }
+          if (urls.length > 0 && cleaned.length < 8) {
+            if (!current.url) current.url = urls[0];
+            else appendDescription(current, urls[0]);
+            return;
+          }
+          const temp = parseProject(raw, 0.8);
+          if (!temp) return;
+          const complete = Boolean(current.url || current.technologies?.length || current.description);
+          if (looksLikeProjectStart(raw, nextLine) && complete) {
+            const pushed = pushEntry(temp);
+            if (pushed) current = pushed;
+            return;
+          }
+          if (!current.url && temp.url) current.url = temp.url;
+          if (temp.technologies?.length) {
+            const merged = [...(current.technologies ?? [])];
+            for (const tech of temp.technologies) {
+              if (!merged.some((item) => canonicalSkillKey(item) === canonicalSkillKey(tech))) merged.push(tech);
+            }
+            current.technologies = merged;
+          }
+          appendDescription(current, temp.description ?? cleaned);
+          return;
+        }
         const fact = parseProject(raw, 0.8);
-        if (fact && pushUnique(facts, fact)) current = fact;
+        if (fact) {
+          const pushed = pushEntry(fact);
+          if (pushed) current = pushed;
+        }
         return;
       }
       case 'certifications': {
-        const fact = parseCertification(raw, 0.8);
-        if (fact && pushUnique(facts, fact)) current = fact;
+        for (const part of raw.split(';').map((item) => item.trim()).filter(Boolean)) {
+          const temp = parseCertification(part, 0.8);
+          if (!temp) continue;
+          const startHere =
+            !current ||
+            current.kind !== 'certification' ||
+            /\bcertif/i.test(part) ||
+            /\s+by\s+/i.test(part) ||
+            Boolean(temp.organization && current.organization);
+          if (!startHere && current && current.kind === 'certification') {
+            if (!current.organization && temp.organization) current.organization = temp.organization;
+            if (!current.startLabel && temp.startLabel) current.startLabel = temp.startLabel;
+            if (!current.url && temp.url) current.url = temp.url;
+            if (temp.description) appendDescription(current, temp.description);
+            continue;
+          }
+          const pushed = pushEntry(temp);
+          if (pushed) current = pushed;
+        }
         return;
       }
       case 'opensource': {
+        const urls = extractUrls(raw);
+        const githubUrl = urls.find((item) => /github\.com/i.test(item));
+        if (githubUrl) {
+          const fact = parseOpensource(raw, 0.8);
+          if (fact) {
+            const pushed = pushEntry(fact);
+            if (pushed) {
+              current = pushed;
+              currentGroup = [pushed];
+            }
+          }
+          return;
+        }
+        const orgParts = cleaned.split(',').map((item) => cleanFactLabel(item)).filter(Boolean);
+        const looksLikeOrgList =
+          orgParts.length > 1 &&
+          !cleaned.endsWith('.') &&
+          orgParts.every((part) => part.split(/\s+/).length <= 5 && /^[A-Z]/.test(part));
+        if (looksLikeOrgList) {
+          const group: ExtractedFact[] = [];
+          for (const part of orgParts) {
+            const orgName = part.replace(/\s+(Remote|Hybrid|Onsite|On-site)$/i, '').trim();
+            if (!orgName) continue;
+            const pushed = pushEntry({ kind: 'opensource', label: orgName.slice(0, 200), confidence: 0.8, organization: orgName.slice(0, 160) });
+            if (pushed) group.push(pushed);
+          }
+          if (group.length > 0) {
+            currentGroup = group;
+            current = group[group.length - 1];
+          }
+          return;
+        }
+        if (currentGroup.length > 0) {
+          currentGroup.forEach((entry) => appendDescription(entry, cleaned));
+          return;
+        }
         const fact = parseOpensource(raw, 0.8);
-        if (fact && pushUnique(facts, fact)) current = fact;
+        if (fact) {
+          const pushed = pushEntry(fact);
+          if (pushed) {
+            current = pushed;
+            currentGroup = [pushed];
+          }
+        }
         return;
       }
       case 'skills':
@@ -484,9 +814,13 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
     }
   };
 
-  for (const rawLine of lines) {
-    const cleanedLine = cleanFactLabel(rawLine);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const rawLine = lines[lineIndex];
+    const repairedLine = repairMojibake(rawLine);
+    const cleanedLine = cleanFactLabel(repairedLine);
     if (cleanedLine.length < 3) continue;
+
+    if (/linkedin\.com/i.test(repairedLine) && section === 'other') continue;
 
     if (cleanedLine.length <= 60) {
       const heading = headingSection(cleanedLine);
@@ -494,11 +828,14 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
         section = heading;
         skillCategory = undefined;
         current = null;
+        currentGroup = [];
+        lastSkillFact = null;
+        prevSkillEndedSep = true;
         continue;
       }
     }
 
-    let content = rawLine.trim();
+    let content = repairedLine.trim();
     const inline = content.match(/^([A-Za-z][A-Za-z &/-]{1,34}):\s+(.+)$/);
     if (inline) {
       const inlineSection = headingSection(inline[1]);
@@ -506,29 +843,45 @@ export function extractFactsFromText(text: string): ExtractedFact[] {
         section = inlineSection;
         skillCategory = undefined;
         current = null;
+        currentGroup = [];
+        lastSkillFact = null;
+        prevSkillEndedSep = true;
         content = inline[2];
       }
     }
 
-    const isBullet = /^[•·\-–—*]/.test(rawLine);
-    if (isBullet && current && section !== 'summary') {
-      appendDescription(current, cleanedLine);
-      continue;
+    const isBullet = /^[•·\-–—*]/.test(repairedLine);
+    if (isBullet && section !== 'summary' && section !== 'skills' && section !== 'interests') {
+      if (section === 'opensource' && currentGroup.length > 0) {
+        currentGroup.forEach((entry) => appendDescription(entry, cleanedLine));
+        continue;
+      }
+      if (current) {
+        appendDescription(current, cleanedLine);
+        continue;
+      }
     }
 
-    dispatch(content);
+    dispatch(content, lines[lineIndex + 1]);
   }
 
   // Whole-text skills scan (pre-existing behaviour), with alias-aware
   // dedupe so e.g. PostgreSQL/postgres and Node.js/nodejs collapse to one.
+  // Word-boundary matching avoids substring traps (e.g. "git" inside
+  // "github"); standalone "ai" is skipped here (explicitly listed skills
+  // in a Skills section are still kept via pushSkills).
   const textLower = text.toLowerCase();
-  for (const token of SKILL_TOKENS) {
-    const preferred = SKILL_ALIASES[token] ?? token;
-    if (facts.some((fact) => fact.kind === 'skill' && canonicalSkillKey(fact.label) === canonicalSkillKey(preferred))) continue;
-    if (textLower.includes(token)) {
-      pushUnique(facts, { kind: 'skill', label: preferred, confidence: 0.8 });
+  SKILL_TOKENS.forEach((token, index) => {
+    if (token === 'ai') return;
+    const key = canonicalSkillKey(token);
+    const covered = facts.some(
+      (fact) => fact.kind === 'skill' && (canonicalSkillKey(fact.label) === key || canonicalSkillKey(fact.label).startsWith(`${key} `)),
+    );
+    if (covered) return;
+    if (SKILL_TOKEN_REGEXES[index].test(textLower)) {
+      pushUnique(facts, { kind: 'skill', label: skillDisplayLabel(token), confidence: 0.8 });
     }
-  }
+  });
 
   // Inline interests line fallback (pre-existing behaviour) for CVs without
   // an Interests heading/section structure.

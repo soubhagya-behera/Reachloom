@@ -348,7 +348,7 @@ fintech`;
     expect(byKind('education')[0]).toMatchObject({ organization: 'IIT Delhi', startLabel: '2020', endLabel: '2024' });
     expect(byKind('experience')[0].label).toContain('Acme Technologies');
     expect(byKind('project')[0]).toMatchObject({ label: 'Reachloom', url: 'https://github.com/jane/reachloom' });
-    expect(byKind('project')[0].technologies).toEqual(expect.arrayContaining(['react', 'typescript', 'postgresql']));
+    expect(byKind('project')[0].technologies).toEqual(expect.arrayContaining(['React.js', 'TypeScript', 'PostgreSQL']));
     expect(byKind('certification')[0]).toMatchObject({ organization: 'Amazon Web Services', startLabel: '2024' });
 
     for (const fact of [...byKind('skill'), ...byKind('project'), ...byKind('certification')]) {
