@@ -11,6 +11,10 @@ each with cited evidence and a fact-grounded, editable outreach draft.
 </p>
 
 <p>
+<a href="https://reachloom.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-reachloom.vercel.app-8957E5?style=for-the-badge" alt="Live Demo" /></a>
+</p>
+
+<p>
 <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
 <img src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
 <img src="https://img.shields.io/badge/Vite_6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 6" />
@@ -28,7 +32,7 @@ each with cited evidence and a fact-grounded, editable outreach draft.
 <img src="https://img.shields.io/github/stars/soubhagya-behera/Reachloom?style=flat-square&logo=github" alt="GitHub stars" />
 <img src="https://img.shields.io/github/last-commit/soubhagya-behera/Reachloom?style=flat-square" alt="Last commit" />
 <img src="https://img.shields.io/badge/Matching-deterministic--v1-8957E5?style=flat-square" alt="Deterministic matching v1" />
-<img src="https://img.shields.io/badge/Deployment-local_first-198754?style=flat-square" alt="Local-first development" />
+<img src="https://img.shields.io/badge/Live_Demo-Available-198754?style=flat-square" alt="Live demo available" />
 </p>
 
 <p>
@@ -49,7 +53,7 @@ each with cited evidence and a fact-grounded, editable outreach draft.
 </div>
 
 > [!NOTE]
-> Reachloom is an **explainable discovery and drafting workspace** — not an autonomous sales agent, not an automatic email sender, and not a verified founder-email database. Ranking is **deterministic** (no model involvement); the optional language model only rewords a draft, locally, and its output is validated before use. There is **no live public deployment** — the supported setup today is local development (see [Getting Started](#getting-started)).
+> Reachloom is an **explainable discovery and drafting workspace** — not an autonomous sales agent, not an automatic email sender, and not a verified founder-email database. Ranking is **deterministic** (no model involvement); the optional language model only rewords a draft, locally, and its output is validated before use. A public demo is available at [reachloom.vercel.app](https://reachloom.vercel.app); local development setup is also documented below.
 
 ---
 
@@ -587,12 +591,12 @@ Implemented today is everything above. Honest limits, verified against the tree:
 
 - **Small curated dataset** — 15 startups / 26 founders, with fields left empty where sources are silent. This is a reviewable sample, not a database of Indian founders.
 - **Email coverage is intentionally tiny** — only 2 source-confirmed candidates are stored; for the other 24 founders no published address was found in the sources used, so none is stored or guessed. Stored addresses are not mailbox-verified.
-- **No live deployment** — there is no confirmed public demo URL; local development is the supported path, and hosted deployment is future work.
+- **Hosted demo available** — a public evaluation instance is deployed at [reachloom.vercel.app](https://reachloom.vercel.app); local development remains supported.
 - **No production accounts or multi-tenancy** — identity is an anonymous per-browser HttpOnly-cookie workspace owning one profile. Profile reset is disabled (`410`).
 - **Optional local AI only** — without Ollama, drafts are template-only. CV extraction is heuristic text parsing with no OCR, so scanned/image-only CVs fall back to manual entry.
 - **Test delivery only** — mail can only go to the operator's configured test address. Real-founder emailing is out of scope by design.
 
-**Roadmap (planned, not implemented):** a larger sourced dataset with a review pipeline and source-freshness tracking; hosted deployment; production authentication and multi-tenancy; consent-aware verification; retrieval over a larger corpus with an evaluation harness before any vector search; queue-based sending with strict abuse controls. See [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) for the reasoning behind this order.
+**Roadmap (planned, not implemented):** a larger sourced dataset with a review pipeline and source-freshness tracking; production authentication and multi-tenancy; consent-aware verification; retrieval over a larger corpus with an evaluation harness before any vector search; queue-based sending with strict abuse controls. See [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) for the reasoning behind this order.
 
 ---
 
