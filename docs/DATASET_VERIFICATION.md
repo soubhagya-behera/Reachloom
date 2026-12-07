@@ -1,6 +1,6 @@
-# docs/DATASET_VERIFICATION.md — Phase 2 source audit
+# Dataset verification
 
-Date: 2026-12-05. Method: each cited URL was opened with `webfetch` (text, falling back to HTML/JS bundle where the page is client-rendered). A URL alone was not treated as proof; founder names, roles, experience and company descriptions were checked against the page content.
+Each cited URL below was opened and checked (2026-12-05). A URL alone was not treated as proof; founder names, roles, experience and company descriptions were checked against the page content.
 
 ## Results
 

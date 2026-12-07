@@ -32,7 +32,7 @@ function EmptyNote({ children }: { children: ReactNode }) {
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <h2 className="border-b border-line-soft pb-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink">
+    <h2 className="border-b border-line-soft pb-2.5 text-[17px] font-semibold text-ink">
       {title}
     </h2>
   );
@@ -46,7 +46,7 @@ function Metric({ label, value, suffix }: { label: string; value: string; suffix
         {label}
       </p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
-        <span className="text-[27px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[38px]">
+        <span className="text-[24px] font-medium leading-none tabular-nums text-ink sm:text-[32px]">
           {value}
         </span>
         {suffix && <span className="text-[10.5px] leading-tight text-ink-3">{suffix}</span>}
@@ -71,7 +71,7 @@ function CompletenessBar({ percent }: { percent: number }) {
       className="mt-3 h-1.5 overflow-hidden rounded-full bg-line-soft"
     >
       <div
-        className={`h-full rounded-full bg-accent ${animate ? 'transition-[width] duration-[350ms] ease-emil' : ''}`}
+        className={`h-full rounded-full bg-accent ${animate ? 'transition-[width] duration-[350ms]' : ''}`}
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -141,27 +141,19 @@ export function DashboardPage() {
   const eventsFailed = events.isError && !isNoProfileError(events.error);
 
   return (
-    <div className="relative">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-10 h-[520px] overflow-hidden">
-        <div className="rl-glow-cool rl-glow-a absolute -right-24 -top-32 h-[500px] w-[780px]" />
-        <div className="rl-glow-warm rl-glow-b absolute -left-28 -top-24 h-[420px] w-[660px]" />
-        <div className="rl-hero-dots absolute inset-0" />
-        <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-b from-transparent to-bg" />
-      </div>
-
-      <div className="relative">
-        <h1 className="rl-display text-[30px] text-ink sm:text-[40px]">Overview</h1>
-        <div aria-hidden="true" className="rl-thread mt-3 h-px w-24 opacity-80" />
+    <div>
+      <div>
+        <h1 className="ws-halo text-[26px] font-medium leading-tight tracking-[-0.02em] text-ink">Overview</h1>
 
         <section
           aria-label="Welcome and next step"
-          className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-10"
+          className="mt-4 grid gap-6 rounded-panel border border-line-soft bg-surface p-5 shadow-panel sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:gap-10"
         >
-          <div className="rl-enter" style={{ animationDelay: '40ms' }}>
-            <p className="rl-eyebrow flex items-center gap-2">
+          <div>
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-3">
               <Sparkles size={13} className="text-accent" /> Next step
             </p>
-            <h2 className="mt-2.5 max-w-[19ch] text-[25px] font-medium leading-[1.15] tracking-[-0.025em] text-ink sm:text-[34px]">
+            <h2 className="mt-2.5 max-w-[19ch] text-xl font-semibold text-ink lg:text-2xl">
               Find Indian startup founders worth contacting.
             </h2>
             <p className="mt-2.5 max-w-[48ch] text-[14px] leading-relaxed text-ink-2 sm:text-[15px]">
@@ -170,15 +162,15 @@ export function DashboardPage() {
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Link
                 to={nextAction.href}
-                className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#3A3F5C_0%,#1E2033_100%)] px-5 text-[15px] font-medium text-white shadow-[0_1px_2px_rgb(23_23_26/0.18)] transition-[transform,filter,box-shadow] duration-[250ms] ease-emil hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[0.97] sm:w-auto"
+                className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-control bg-ink px-4 text-sm font-medium text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:bg-ink/90 hover:shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[0.97] sm:w-auto"
               >
                 {nextAction.cta}
-                <ArrowRight size={15} className="transition-transform duration-[250ms] ease-emil group-hover:translate-x-0.5" />
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
               {!profileData && !profile.isPending && (
                 <Link
                   to="/profile?sample=1"
-                  className="inline-flex items-center gap-1.5 self-start rounded text-[14px] font-medium text-ink-2 underline decoration-line underline-offset-4 transition-colors duration-150 ease-emil hover:text-ink hover:decoration-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="inline-flex items-center gap-1.5 self-start rounded text-[14px] font-medium text-ink-2 underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <Sparkles size={14} /> Try with sample profile
                 </Link>
@@ -191,13 +183,10 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div
-            className="rl-enter rounded-panel border border-line bg-surface/75 p-4 shadow-panel backdrop-blur-md sm:p-5"
-            style={{ animationDelay: '110ms' }}
-          >
+          <div className="lg:border-l lg:border-line-soft lg:pl-8">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="rl-eyebrow">Profile completeness</p>
-              <p className="text-[24px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[28px]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Profile completeness</p>
+              <p className="text-[24px] font-medium leading-none tabular-nums text-ink sm:text-[28px]">
                 {profile.isPending ? '—' : `${completeness.percent}%`}
               </p>
             </div>
@@ -223,18 +212,14 @@ export function DashboardPage() {
           </div>
         </section>
 
-        <nav
-          aria-label="Guided workflow progress"
-          className="rl-enter mt-7 border-t border-line-soft pt-3"
-          style={{ animationDelay: '170ms' }}
-        >
+        <nav aria-label="Guided workflow progress" className="mt-5 rounded-panel border border-line-soft bg-surface px-5 py-4 shadow-panel sm:px-6">
           <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[12.5px]">
             {progress.map((step, index) => (
               <li key={step.key} className="flex items-center gap-1.5">
                 <Link
                   to={step.href}
                   aria-current={step.current ? 'step' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors duration-150 ease-emil focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                     step.done
                       ? 'text-ink'
                       : step.current
@@ -245,7 +230,7 @@ export function DashboardPage() {
                   {step.done ? (
                     <CheckCircle2 size={13} className="text-success-ink" />
                   ) : step.current ? (
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warm" />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
                   ) : (
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full border border-line" />
                   )}
@@ -261,11 +246,7 @@ export function DashboardPage() {
           </p>
         </nav>
 
-        <section
-          aria-label="Key metrics"
-          className="rl-enter mt-7 grid grid-cols-3 gap-4 border-t border-line-soft pt-5 sm:gap-10"
-          style={{ animationDelay: '220ms' }}
-        >
+        <section aria-label="Key metrics" className="mt-5 grid grid-cols-3 gap-4 rounded-panel border border-line-soft bg-surface px-5 py-4 shadow-panel sm:gap-10 sm:px-6">
           <Metric
             label="Relevant founders"
             value={metricValue(matches.isPending, matchesFailed, matchesTotal)}
@@ -283,8 +264,8 @@ export function DashboardPage() {
           />
         </section>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10">
-          <section aria-label="Top founder matches" className="rl-enter min-w-0" style={{ animationDelay: '260ms' }}>
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <section aria-label="Top founder matches" className="min-w-0 rounded-panel border border-line-soft bg-surface p-5 shadow-panel">
             <SectionHeader title="Top founder matches" />
             <div>
               {matches.isPending && (
@@ -309,7 +290,7 @@ export function DashboardPage() {
                 <article
                   key={match.founderId}
                   className={`group border-b border-line-soft py-4 last:border-0 ${
-                    index === 0 ? '-mx-3 rounded-control bg-[linear-gradient(90deg,rgb(244_247_255/0.9),transparent_70%)] px-3' : ''
+                    index === 0 ? '-mx-3 rounded-control bg-accent-wash px-3' : ''
                   }`}
                 >
                   <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
@@ -329,7 +310,7 @@ export function DashboardPage() {
                     </div>
                     <p className="flex shrink-0 items-baseline gap-1.5 pl-8 sm:pl-0">
                       <span
-                        className={`text-[24px] font-medium leading-none tracking-[-0.02em] tabular-nums ${
+                        className={`text-[24px] font-medium leading-none tabular-nums ${
                           index === 0 ? 'text-accent' : 'text-ink'
                         }`}
                       >
@@ -376,8 +357,8 @@ export function DashboardPage() {
             </div>
           </section>
 
-          <div className="space-y-8">
-            <section aria-label="Drafts requiring attention" className="rl-enter" style={{ animationDelay: '310ms' }}>
+          <div className="space-y-5">
+            <section aria-label="Drafts requiring attention" className="rounded-panel border border-line-soft bg-surface p-5 shadow-panel">
               <SectionHeader title="Drafts requiring attention" />
               <div className="divide-y divide-line-soft">
                 {drafts.isPending && (
@@ -426,7 +407,7 @@ export function DashboardPage() {
               </div>
             </section>
 
-            <section aria-label="Recent activity" className="rl-enter" style={{ animationDelay: '350ms' }}>
+            <section aria-label="Recent activity" className="rounded-panel border border-line-soft bg-surface p-5 shadow-panel">
               <SectionHeader title="Recent activity" />
               <div>
                 {events.isPending && (

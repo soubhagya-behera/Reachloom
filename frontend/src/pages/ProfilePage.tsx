@@ -498,7 +498,7 @@ export function ProfilePage() {
             id={`edit-kind-${fact.id}`}
             value={editKind}
             onChange={(event) => setEditKind(event.target.value as FactKind)}
-            className="h-10 rounded-control border border-line bg-surface px-2 text-sm text-ink"
+            className="h-10 rounded-control border border-line bg-surface-solid px-2 text-sm text-ink shadow-sm transition-colors duration-200 hover:border-ink/25 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
           >
             {(Object.keys(KIND_LABELS) as FactKind[]).map((kind) => (
               <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>
@@ -566,7 +566,7 @@ export function ProfilePage() {
   };
 
   const renderFactCard = (fact: ProfileFact) => (
-    <div className="rounded-panel border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(23_23_26/0.05)]">
+    <div className="rounded-panel border border-line bg-surface p-4 shadow-panel">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="break-words text-[15px] font-medium leading-snug text-ink">{fact.label}</p>
@@ -737,11 +737,15 @@ export function ProfilePage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-ink">Your professional profile</h1>
-          <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-2">Build a verified profile that helps Reachloom discover founders relevant to your background.</p>
+        <div className="ws-halo min-w-0 max-w-2xl">
+          <p className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-3">
+            <span aria-hidden="true" className="h-px w-6 bg-ink/50" />
+            Background
+          </p>
+          <h1 className="mt-2 text-[26px] font-medium leading-[1.1] tracking-[-0.02em] text-ink sm:text-[30px]">Your professional profile</h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-2">Build a verified profile that helps Reachloom discover founders relevant to your background.</p>
           <p className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-ink-3">
             <Badge tone={headerState === 'Saved' ? 'success' : headerState === 'Unsaved changes' || headerState === 'Save failed — retry' ? 'warning' : 'neutral'}>{headerState}</Badge>
             <span>{readinessDone} of 6 complete</span>
@@ -752,7 +756,7 @@ export function ProfilePage() {
       {profile.isError && isConnectionError(profile.error) && <StateMessage>{profile.error.message}</StateMessage>}
 
       {showLostWorkspaceNotice && (
-        <div role="status" className="rounded-control border border-warning-bg bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
+        <div role="status" className="rounded-control border border-warning-ink/25 bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
           <strong>We couldn&apos;t find your previous Reachloom profile in this browser.</strong>
           <p className="mt-1">Reachloom profiles are tied to a private browser workspace (a secure cookie), not an account. If cookies or site storage were cleared, or the workspace went unused for 180 days, the previous profile can&apos;t be recovered from here. Saving below starts a fresh profile in a new workspace — nothing has been copied from the old one, and this message is not a recovery of it.</p>
         </div>
@@ -760,7 +764,7 @@ export function ProfilePage() {
 
       <Section title="Personal information" caption="Your name is used only to sign draft emails. Headline and location help Reachloom frame relevant matches.">
         {sampleActive && (
-          <div role="status" className="mb-4 rounded-control border border-warning-bg bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
+          <div role="status" className="mb-4 rounded-control border border-warning-ink/25 bg-warning-bg px-3 py-2.5 text-sm text-warning-ink">
             <p><strong>Demonstration sample profile — not saved.</strong> Personal information and facts below are prefilled with sample data only. Nothing has been created or changed in your saved profile.</p>
             {profile.data && <p className="mt-1">You already have a saved profile. Saving this sample updates its personal information and adds any sample facts that aren&apos;t already there — it never replaces or deletes your existing facts, drafts or history.</p>}
             <p className="mt-1">Edit the values to make them your own, or confirm below to save the sample as-is. Clear the sample data to return to your saved profile.</p>
@@ -782,7 +786,7 @@ export function ProfilePage() {
           </div>
           {sampleActive && (
             <label className="flex items-start gap-2 sm:col-span-2" htmlFor="sample-confirm">
-              <input id="sample-confirm" type="checkbox" checked={sampleConfirmed} onChange={(event) => setSampleConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+              <input id="sample-confirm" type="checkbox" checked={sampleConfirmed} onChange={(event) => setSampleConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
               <span className="text-sm text-ink-2">I understand this is demonstration sample data, and I want to save it as my profile.</span>
             </label>
           )}
@@ -922,7 +926,7 @@ export function ProfilePage() {
         ) : sampleActive ? (
           renderSampleGroups()
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-8">
             {FACT_GROUPS.map((group) => renderGroup(group))}
           </div>
         )}

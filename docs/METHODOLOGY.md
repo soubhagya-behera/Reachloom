@@ -1,6 +1,4 @@
-# Reachloom — Methodology (submission draft)
-
-Paste this into a Google Doc and share it "anyone with the link". Headings are the exact nine required by the brief, in order. Items marked **TBD** require user input and are not invented.
+# Reachloom — Methodology
 
 ## Approach
 
@@ -12,19 +10,17 @@ Trade-offs under deadline pressure: a small curated dataset instead of a large u
 
 Two incidents shaped the build and are worth naming because they changed the code, not just the docs. First, the browser walkthrough found the SPA rendered blank in a real browser (a missing router wrapper that the component test could not catch because it supplied its own router) — fixed, with the lesson that smoke tests must exercise the real entry point. Second, my own security review found outreach events leaking across anonymous sessions for a shared founder; events are now scoped to the session's own drafts, with regression tests. A late audit also caught that my PDF extraction silently dropped education/experience facts from real multi-line CVs (page text joined into single lines); preserving pdfjs end-of-line boundaries fixed it — on my own CV the extraction went from 0 education / 0 experience to 1 / 7 (skills 14, interests 0, since the CV has no interests line).
 
-Evidence: end-to-end reports in `docs/evidence/`, plus `PROJECT_STATUS.md`.
-
 ## Data sourcing
 
 I sourced 15 real Indian startups and 26 founders by hand from public pages (official websites, press/funding listings, public profiles), respecting each site's terms. No automated bulk scraping was used. Each startup and founder record stores a source URL, title, capture date and a short snippet, so every claim can be traced.
 
 Selection criteria: early-stage Indian teams across fintech AI, consumer AI, developer tools and career tech, with publicly visible founders. I chose a small, reviewable sample deliberately: the brief says a working approach on a real sample matters more than a big database.
 
-Final seed output: **15 startups, 26 founders, 16 sources, 2 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (`docs/DATASET_VERIFICATION.md`). A final read-only audit re-verified the live dataset: all 15 startups carry a source and website, all 26 founders carry a source whose snippet names them, stage is populated only where sourced (2 of 15), founder background is populated for 0 of 26 and detailed experience for 10 of 26 — missing fields stay empty rather than being embellished.
+Final seed output: **15 startups, 26 founders, 16 sources, 2 source-backed email candidates**. Unsupported claims were removed during a source-by-source audit (see [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md)). A final read-only audit re-verified the live dataset: all 15 startups carry a source and website, all 26 founders carry a source whose snippet names them, stage is populated only where sourced (2 of 15), founder background is populated for 0 of 26 and detailed experience for 10 of 26 — missing fields stay empty rather than being embellished.
 
 ## Email-finding method
 
-I only store an address when a public source actually prints it, with provenance (`source_confirmed`). I do not fabricate or pattern-guess addresses, and I do not label anything "verified".
+I only store an address when a public source actually prints it, with provenance (`source_confirmed`). The evidence tiers used are: `pattern_inferred` (a guess from a domain convention — proves nothing about mailbox existence), `syntax_checked` (format only), `mx_checked` (the domain accepts mail in general, not this mailbox), and `source_confirmed` (published on a public source with attribution — still not proof of deliverability). I do not fabricate or pattern-guess addresses, store any in the first three tiers, or label anything "verified".
 
 What weak checks can and cannot prove: syntax checking only proves the format; MX lookup only proves the domain accepts mail in general; SMTP probing is unreliable (catch-all domains, greylisting) and can be abusive, so I did not run it against founders. A test send to my own address proves my mail path works, not that a founder's mailbox exists.
 
@@ -44,9 +40,9 @@ The user reviews and edits every draft. No draft is ever sent to a founder durin
 
 ## Tools and AI used
 
-- AI coding assistant: OpenCode (used for implementation and review).
-- Local model: `llama3.2:1b` via Ollama, optional and local-only; the app works without it.
-- Open-source libraries: Express, Prisma, Zod, React, TanStack Query, Vite, Tailwind, `pdfjs-dist`, Helmet, Nodemailer. Licenses are recorded in `NOTICE` and `docs/OPEN_SOURCE_REGISTER.md`.
+- AI coding assistant: used for implementation and review.
+- Local model: `llama3.2:1b` via Ollama, optional and local-only; it only rewords draft text. The app works fully without it — matching, CV extraction, and the template drafts are deterministic.
+- Open-source libraries: Express, Prisma, Zod, React, TanStack Query, Vite, Tailwind, `pdfjs-dist`, Helmet, Nodemailer. Versions and licenses are recorded in the repository's `NOTICE` file.
 - PDF text extraction runs locally; no paid API keys and no paid AI services are used. UI primitives are hand-rolled; no shadcn/ui or animation library is installed.
 
 ## Tech stack and architecture
@@ -63,7 +59,7 @@ Request flow: browser → Express routes → services → Prisma → PostgreSQL.
 
 - Local run: zero cash cost (local Postgres, local Node, local model on my own hardware).
 - For context, Mapped's public pricing is $49.99/month for 1,000 drafts (observed on mpped.com, 2026-12-06); Reachloom's cash cost is ₹0 because inference, PDF parsing and the database are all local/open-source.
-- Hosted (optional): prices are **TBD** because no paid hosting was used; a GitHub-link submission is explicitly allowed.
+- No hosting was used for this submission: the tool is submitted as a GitHub repository with setup steps, so hosting cost is ₹0. A hosted deployment would add ordinary platform/database fees, which I did not purchase or price.
 - Cost per 1,000 founders: see "Email-finding method" — an explicitly illustrative planning scenario (≈₹25,000–₹41,667 labour at an assumed ₹250/hour for 100–167 hours; ₹0 paid provider; infrastructure excluded), not a measured result.
 
 No token price is claimed for local inference.
