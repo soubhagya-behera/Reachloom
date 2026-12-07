@@ -311,36 +311,40 @@ export async function ingestResumeText(sessionId: string, text: string, fileName
     });
 
     const existing = await tx.profileFact.findMany({ where: { profileId: profile.id } });
-    const byCanonical = new Map(existing.map((fact) => [`${fact.kind}:${canonicalLabel(fact.normalizedLabel)}`, fact]));
+    const seenCanonical = new Set(existing.map((fact) => `${fact.kind}:${canonicalLabel(fact.normalizedLabel)}`));
     const confirmed = existing.filter((fact) => fact.confirmed);
 
-    let addedCount = 0;
-    let duplicatesSkipped = 0;
-    let conflictCount = 0;
+    const candidateRows: Prisma.ProfileFactCreateManyInput[] = [];
     for (const fact of extracted) {
       const key = dedupKey(fact.kind, fact.label);
-      if (byCanonical.has(key)) {
-        duplicatesSkipped += 1;
-        continue;
-      }
+      if (seenCanonical.has(key)) continue;
+      seenCanonical.add(key);
       const target = findConflictTarget(fact, confirmed);
-      const created = await tx.profileFact.create({
-        data: {
-          profileId: profile.id,
-          kind: fact.kind as FactKind,
-          label: trimLabel(fact.label),
-          normalizedLabel: canonicalLabel(fact.label),
-          ...structuredFields(fact),
-          confidence: Math.min(1, Math.max(0, fact.confidence)),
-          confirmed: false,
-          extractionBatchId: batch.id,
-          conflictsWithFactId: target?.id ?? null,
-        },
+      candidateRows.push({
+        profileId: profile.id,
+        kind: fact.kind as FactKind,
+        label: trimLabel(fact.label),
+        normalizedLabel: canonicalLabel(fact.label),
+        ...structuredFields(fact),
+        confidence: Math.min(1, Math.max(0, fact.confidence)),
+        confirmed: false,
+        extractionBatchId: batch.id,
+        conflictsWithFactId: target?.id ?? null,
       });
-      byCanonical.set(key, created);
-      if (target) conflictCount += 1;
-      addedCount += 1;
     }
+
+    const inserted = candidateRows.length > 0
+      ? await tx.profileFact.createManyAndReturn({
+          data: candidateRows,
+          skipDuplicates: true,
+          select: { id: true, conflictsWithFactId: true },
+        })
+      : [];
+    const addedCount = inserted.length;
+    // Includes existing/intra-upload duplicates and any unique-key conflicts
+    // skipped by the bulk insert during a concurrent upload.
+    const duplicatesSkipped = extracted.length - addedCount;
+    const conflictCount = inserted.filter((fact) => fact.conflictsWithFactId !== null).length;
 
     const updatedBatch = await tx.cvExtractionBatch.update({
       where: { id: batch.id },
@@ -351,7 +355,7 @@ export async function ingestResumeText(sessionId: string, text: string, fileName
       include: { facts: { orderBy: { createdAt: 'asc' } } },
     });
     return { profile: fullProfile, batch: updatedBatch, addedCount, duplicatesSkipped, conflictCount };
-  });
+  }, { maxWait: 5000, timeout: 15000 });
 }
 
 export async function addFact(sessionId: string, fact: FactInput) {

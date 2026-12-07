@@ -179,6 +179,33 @@ describe('single profile per workspace (A, B)', () => {
 });
 
 describe('duplicate and conflict handling (C, D)', () => {
+  it('bulk-persists a large CV and skips every fact when the same CV is uploaded again', async () => {
+    const { sessionId } = await newWorkspace();
+    const largeCv = `Interests: ${Array.from({ length: 40 }, (_, index) => `topic label ${String(index + 1).padStart(2, '0')}`).join(', ')}`;
+
+    const first = await ingestResumeText(sessionId, largeCv);
+    expect(first.batch.totalExtracted).toBe(40);
+    expect(first.batch.addedCount).toBe(40);
+    expect(first.batch.duplicatesSkipped).toBe(0);
+    expect(first.batch.conflicts).toBe(0);
+    expect(first.addedCount).toBe(40);
+    expect(first.duplicatesSkipped).toBe(0);
+    expect(first.conflictCount).toBe(0);
+    expect(first.profile.facts).toHaveLength(40);
+    expect(first.profile.facts.every((fact) => !fact.confirmed && fact.extractionBatchId === first.batch.id)).toBe(true);
+
+    const second = await ingestResumeText(sessionId, largeCv);
+    expect(second.batch.totalExtracted).toBe(40);
+    expect(second.batch.addedCount).toBe(0);
+    expect(second.batch.duplicatesSkipped).toBe(40);
+    expect(second.batch.conflicts).toBe(0);
+    expect(second.addedCount).toBe(0);
+    expect(second.duplicatesSkipped).toBe(40);
+    expect(second.conflictCount).toBe(0);
+    expect(second.profile.facts).toHaveLength(40);
+    expect(new Set(second.profile.facts.map((fact) => `${fact.kind}:${fact.normalizedLabel}`)).size).toBe(40);
+  });
+
   it('re-uploading the same CV creates no duplicate confirmed or pending facts', async () => {
     const agent = request.agent(app);
     const first = await agent
