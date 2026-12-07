@@ -47,10 +47,8 @@ profileRouter.patch('/', async (req: Request, res: Response) => {
   res.json(await updateProfile(sessionIdOf(res), input));
 });
 
-// Disabled for the submission MVP after the 2026-12-06 forensic incident
-// (an authenticated reset permanently deleted a verified scratch profile;
-// see PROJECT_STATUS.md). The endpoint rejects every request and touches no
-// records; the destructive service function was removed with it.
+// Profile reset is disabled: this endpoint always rejects with 410 and
+// touches no records. The destructive service function was removed with it.
 profileRouter.post('/reset', async () => {
   throw new HttpError(410, 'RESET_DISABLED', 'Profile reset is disabled. Your workspace, profile, facts, drafts and outreach history cannot be deleted through the API.');
 });

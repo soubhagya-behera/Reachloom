@@ -3,32 +3,28 @@ import { ArrowRight, ExternalLink, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { isNoProfileError } from '../lib/dashboard';
-import { Badge, Card, Skeleton, StateMessage } from '../components/ui';
+import { Badge, Card, PageHeader, Skeleton, StateMessage } from '../components/ui';
 
 export function MatchesPage() {
   const matches = useQuery({ queryKey: ['matches'], queryFn: api.getMatches, retry: false });
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Top matches for your background</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ranked by shared skills, sector interest, experience, education, location and stage.
-            Founders with no sourced overlap are not listed here — see Discover for the full directory.
-          </p>
-        </div>
-        <Badge tone="info"><Sparkles size={12} className="mr-1" /> explainable</Badge>
-      </div>
-      <div className="mt-6 space-y-3">
+      <PageHeader
+        eyebrow="Matches"
+        title="Top matches for your background"
+        description="Ranked by shared skills, sector interest, experience, education, location and stage. Founders with no sourced overlap are not listed here — see Discover for the full directory."
+        actions={<Badge tone="info"><Sparkles size={12} className="mr-1" /> explainable</Badge>}
+      />
+      <div className="mt-5 space-y-3">
         {matches.isPending && <Skeleton lines={8} />}
         {matches.isError && (
           <div className="space-y-2">
             {isNoProfileError(matches.error)
               ? <StateMessage tone="empty">No matches yet — ranking needs your confirmed background first.</StateMessage>
               : <StateMessage>{matches.error.message}</StateMessage>}
-            <p className="text-sm text-slate-600">
-              <Link className="text-indigo-600 underline" to="/profile">Add your background first</Link> — confirmed skills, interests, education and experience power the ranking.
+            <p className="text-sm text-ink-2">
+              <Link className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent" to="/profile">Add your background first</Link> — confirmed skills, interests, education and experience power the ranking.
             </p>
           </div>
         )}
@@ -40,13 +36,13 @@ export function MatchesPage() {
           </StateMessage>
         )}
         {matches.data?.items.map((match, index) => (
-          <Card key={match.founderId} className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <Card key={match.founderId} className="flex flex-col gap-3 transition-[box-shadow,border-color] duration-200 ease-out hover:border-line hover:shadow-pop md:flex-row md:items-center md:justify-between">
             <div className="flex gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm font-semibold text-indigo-700">{index + 1}</div>
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-sm font-semibold tabular-nums ${index === 0 ? 'bg-ink text-white' : 'bg-accent-wash text-accent'}`}>{index + 1}</div>
               <div>
-                <h2 className="font-semibold">{match.founderName}</h2>
-                <p className="text-sm text-slate-500">{match.role} · {match.startupName} · {match.sector}</p>
-                <p className="mt-1 text-xs text-slate-500">{match.explanation}</p>
+                <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">{match.founderName}</h2>
+                <p className="text-sm text-ink-3">{match.role} · {match.startupName} · {match.sector}</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-3">{match.explanation}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {match.reasons.map((reason) => (
                     <span key={reason.factor} className="inline-flex items-center gap-1">
@@ -57,7 +53,7 @@ export function MatchesPage() {
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`Source for: ${reason.label}`}
-                          className="inline-flex items-center gap-0.5 text-xs text-indigo-600 underline"
+                          className="inline-flex items-center gap-0.5 text-xs text-accent underline decoration-accent/30 underline-offset-4 transition-colors duration-150 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           source <ExternalLink size={11} />
                         </a>
@@ -68,8 +64,8 @@ export function MatchesPage() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="text-right"><div className="text-lg font-semibold text-indigo-700">{match.score.toFixed(2)}</div><div className="text-xs text-slate-500">relevance</div></div>
-              <Link to={`/founders/${match.founderId}`} className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700">View <ArrowRight size={14} /></Link>
+              <div className="text-right"><div className="text-lg font-semibold tabular-nums text-ink">{match.score.toFixed(2)}</div><div className="text-xs text-ink-3">relevance</div></div>
+              <Link to={`/founders/${match.founderId}`} className="inline-flex h-9 items-center gap-1.5 rounded-control bg-ink px-4 text-sm font-medium text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:bg-ink/90 hover:shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[0.97]">View <ArrowRight size={14} /></Link>
             </div>
           </Card>
         ))}

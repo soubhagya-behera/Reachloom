@@ -30,6 +30,11 @@ function lowerFirst(label: string): string {
   if (label.length > 1 && /[a-z]/.test(label.charAt(1))) {
     return label.charAt(0).toLowerCase() + label.slice(1);
   }
+  // Single-letter opener word ("A personal-finance companion …") also reads
+  // as a continuation after an em dash; acronyms ("AI agents …") stay put.
+  if (/^[A-Z]\s/.test(label)) {
+    return label.charAt(0).toLowerCase() + label.slice(1);
+  }
   return label;
 }
 
@@ -139,10 +144,12 @@ export interface DraftBodyInput {
 export function buildDraftBody(input: DraftBodyInput): string {
   const founderLine = input.founderExperience && isEmployerList(input.founderExperience)
     ? `Your experience includes ${trimSentence(input.founderExperience)}.`
-    : `You are ${input.founderRole} at ${input.startupName}.`;
+    : `I saw you're ${input.founderRole} at ${input.startupName}.`;
   let description = firstSentence(input.startupDescription);
   if (description.startsWith(`${input.startupName} `)) {
     description = lowerFirst(description.slice(input.startupName.length + 1));
+  } else {
+    description = lowerFirst(description);
   }
   const reachOutLine = input.overlapSentence
     ?? `I'm reaching out to learn more about what you're building at ${input.startupName}.`;

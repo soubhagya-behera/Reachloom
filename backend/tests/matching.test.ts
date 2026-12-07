@@ -61,4 +61,16 @@ describe('deterministic matching', () => {
     expect(result.score).toBe(0);
     expect(result.reasons).toHaveLength(0);
   });
+
+  it('shows surface words, not singularized stems, in reason labels', () => {
+    const result = scoreCandidate(
+      [fact('experience', 'Engineer', 'Built technologies for payments')],
+      'Bengaluru',
+      { ...founder, experience: 'Leads technologies teams.', bio: 'Technologies leader.' },
+    );
+    const domainReason = result.reasons.find((reason) => reason.factor === MatchFactor.shared_experience);
+    expect(domainReason?.label).toContain('technologies');
+    expect(domainReason?.label).not.toContain('technologie ');
+    expect(domainReason?.label).not.toMatch(/technologie$/);
+  });
 });

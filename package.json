@@ -6,9 +6,11 @@
   "scripts": {
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
+    "dev:backend:scratch": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-backend-scratch.ps1",
     "build": "npm --prefix frontend run build && npm --prefix backend run build",
     "lint": "npm --prefix frontend run lint && npm --prefix backend run lint",
     "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
-    "test": "npm --prefix frontend test -- --run && npm --prefix backend test -- --run"
+    "test": "npm --prefix frontend test -- --run && npm --prefix backend test -- --run",
+    "test:backend:scratch": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-backend-test-scratch.ps1"
   }
 }

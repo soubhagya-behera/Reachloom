@@ -26,8 +26,6 @@ is updated in the same change as any dependency addition.
 | @eslint/js | 9.39.5 | MIT | npm registry metadata |
 | typescript-eslint | 8.74.0 | MIT | npm registry metadata |
 | globals | 17.15.0 | MIT | npm registry metadata |
-| eslint-plugin-react-hooks | 7.1.1 | MIT | npm registry metadata |
-| eslint-plugin-react-refresh | 0.5.8 | MIT | npm registry metadata |
 | express | 5.3.0 | MIT | npm registry metadata |
 | cors | 2.8.6 | MIT | npm registry metadata |
 | helmet | 8.3.0 | MIT | npm registry metadata |
@@ -42,6 +40,5 @@ is updated in the same change as any dependency addition.
 | @types/* | published versions | MIT | npm registry metadata |
 | pdfjs-dist | 6.5.438 | Apache-2.0 | npm registry metadata |
 | playwright-core | 1.65.2 | Apache-2.0 | npm registry metadata (browser not downloaded; uses installed Edge/Chrome) |
-| pypdf (development tool only) | locally installed | BSD-3-Clause (presumed; not inspected) | local environment |
 
 Reachloom source and documentation are original. No Mapped/Proofr source, assets or data were copied.
