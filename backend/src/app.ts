@@ -1,8 +1,7 @@
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
 import express from 'express';
 import type { RequestHandler } from 'express';
 import cors from 'cors';
+import * as helmetModule from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { healthRouter } from './routes/health.js';
@@ -16,17 +15,7 @@ import { errorHandler, notFound } from './middleware/error.js';
 
 type HelmetFactory = () => RequestHandler;
 
-function loadHelmetExport(): unknown {
-  let require: ReturnType<typeof createRequire>;
-  try {
-    require = createRequire(import.meta.url);
-  } catch {
-    require = createRequire(join(process.cwd(), 'package.json'));
-  }
-  return require('helmet');
-}
-
-const helmetExport: unknown = loadHelmetExport();
+const helmetExport: unknown = helmetModule.default;
 
 function isHelmetFactory(value: unknown): value is HelmetFactory {
   return typeof value === 'function';
