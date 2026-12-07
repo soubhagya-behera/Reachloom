@@ -41,6 +41,11 @@ page.on('pageerror', (err) => report.consoleErrors.push(`pageerror: ${err.messag
 const shot = async (name) => { await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); step(`screenshot:${name}`); };
 
 try {
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText(/Try with sample profile/i).first().waitFor({ timeout: 10000 });
+  step('dashboard_empty_state');
+  await shot('00-dashboard-empty');
+
   await page.goto(`${BASE}/matches`, { waitUntil: 'networkidle' });
   await page.getByText(/Add your background first/i).waitFor({ timeout: 10000 });
   step('matches_error_state_without_profile');
@@ -50,6 +55,15 @@ try {
   await page.getByText(/Add your background to begin/i).waitFor({ timeout: 10000 });
   step('profile_empty_state');
   await shot('02-profile-empty');
+
+  await page.goto(`${BASE}/profile?sample=1`, { waitUntil: 'networkidle' });
+  await page.getByText(/Demonstration sample profile — not saved/i).waitFor({ timeout: 10000 });
+  const sampleSaveDisabled = await page.getByRole('button', { name: /Save sample profile/i }).isDisabled();
+  step('sample_prefill_not_saved', { saveDisabled: sampleSaveDisabled });
+  if (!sampleSaveDisabled) throw new Error('Sample profile save must stay disabled until explicit confirmation');
+  await shot('11-sample-prefill');
+  await page.getByRole('button', { name: /Clear sample data/i }).click();
+  await page.getByLabel('Headline').fill('');
 
   await page.getByLabel('Headline').fill('Product engineer interested in consumer AI');
   await page.getByLabel('Location').fill('Bengaluru');
@@ -72,9 +86,11 @@ try {
   step('discover_empty_search');
   await shot('05-discover-empty');
   await search.fill('');
+  await page.getByRole('heading', { name: /RevRag AI/i }).first().waitFor({ timeout: 10000 }).catch(() => {});
+  await page.waitForLoadState('networkidle').catch(() => {});
 
   await page.goto(`${BASE}/matches`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /Recommended founders/i }).waitFor();
+  await page.getByRole('heading', { name: /Top matches for your background/i }).waitFor();
   await page.getByText(/relevance/i).first().waitFor({ timeout: 10000 });
   step('matches_ranked');
   await shot('06-matches-ranked');
@@ -107,11 +123,22 @@ try {
   step('outreach_state_recorded');
   await shot('09-outreach-timeline');
 
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText(/Top founder matches/i).waitFor({ timeout: 10000 });
+  await page.getByText(/Drafts requiring attention/i).waitFor({ timeout: 10000 });
+  step('dashboard_populated');
+  await shot('12-dashboard-populated');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/matches`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /Recommended founders/i }).waitFor();
+  await page.getByRole('heading', { name: /Top matches for your background/i }).waitFor();
   step('mobile_viewport');
   await shot('10-matches-mobile');
+
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText(/Top founder matches/i).waitFor({ timeout: 10000 });
+  step('dashboard_mobile_viewport');
+  await shot('13-dashboard-mobile');
 } catch (error) {
   report.error = error instanceof Error ? error.message : String(error);
   report.pageText = await page.locator('body').innerText().catch(() => '');
@@ -138,6 +165,8 @@ try {
     '',
     `Failed network requests: ${report.failedRequests.length}`,
     ...report.failedRequests.map((e) => `- ${e}`),
+    '',
+    'Note: the first-session `404 /api/profile` and `404 /api/matches` are intentional empty states (no profile exists yet for a fresh anonymous session). The UI handles them with friendly "Add your background" messages; there are no page errors.',
   ];
   const { writeFileSync } = await import('node:fs');
   writeFileSync('docs/evidence/UI_E2E.md', `${lines.join('\n')}\n`);

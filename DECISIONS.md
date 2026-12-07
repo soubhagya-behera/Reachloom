@@ -61,7 +61,7 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 - **Chosen:** (a) for the application; `pypdf`/`pdftotext` only as local development verification tools. (c) rejected by REQ-11.
 - **Rationale:** no Python requirement at runtime; open-source; text-only extraction avoids storing the original CV.
 - **Trade-offs:** scanned/image PDFs need OCR, which is out of scope; manual text entry is the fallback.
-- **Status:** PROPOSED until the `pdfjs-dist`/unpdf license file is inspected; user approved the approach on 2026-12-05. Mandatory license check before install; see [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md).
+- **Status:** ACCEPTED (user approval 2026-12-05). `pdfjs-dist` 6.5.438 license inspected (Apache-2.0) before install; see [docs/OPEN_SOURCE_REGISTER.md](./docs/OPEN_SOURCE_REGISTER.md) and `NOTICE`. P0 sprint: extraction now preserves `hasEOL` line boundaries.
 
 ## ADR-007 — No "verified" label from syntax or MX checks
 
@@ -125,7 +125,7 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 - **Context:** UI/UX is brownie points; speed matters.
 - **Chosen:** use a small set of primitives (Button, Card, Input, Badge, Dialog, Table/Skeleton) where they save time; custom components for ranking, evidence and draft review.
 - **Rationale:** avoids setup overhead while giving a coherent look.
-- **Status:** PROPOSED; license verification still required before install.
+- **Status:** REJECTED for this deadline scope (2026-12-06 P0 sprint decision): no shadcn/ui components were installed; `frontend/src/components/ui.tsx` contains hand-rolled primitives instead. Revisit only in the later premium-UI sprint with deliberate dependency approval.
 
 ---
 
@@ -187,6 +187,22 @@ The user approved the remaining Phase 0 decisions and authorized Phase 1. New AD
 - **Context:** frontend and backend must be independently deployable.
 - **Chosen:** evaluate Vercel for the static frontend; separate Express host (Render fallback); Neon PostgreSQL as the candidate hosted database. No committed secrets; no dependency on persistent local files.
 - **Status:** ACCEPTED (user approval 2026-12-05). GitHub link with setup steps remains the guaranteed submission path (ADR-012).
+
+## ADR-023 — Persistent anonymous workspace with exactly one profile (2026-12-06)
+
+- **Context:** the ADR-019 demo session created a new `UserProfile` row on every manual save and every CV upload, and every reader took the latest row (`orderBy createdAt desc`). A second CV therefore hid the previous profile — facts, drafts and history under the older profile became invisible even though nothing was deleted (see the seven-facts investigation in [PROJECT_STATUS.md](./PROJECT_STATUS.md)). Sessions also expired after a fixed 12 hours with no renewal.
+- **Chosen:** one anonymous workspace (`DemoSession`, cookie `reachloom_session`: server-issued opaque token, only its SHA-256 hash stored, `HttpOnly`, `SameSite=Lax`, `Secure` in production, 180-day lifetime with sliding renewal past the half-life) owns **at most one** profile, enforced by a unique `sessionId`. CV uploads append proposed facts to that profile in tracked `CvExtractionBatch` rows, de-duplicated by a canonical label key; probable updates to confirmed facts are flagged proposals only. Profile reset is an explicit confirmed action scoped to the workspace. Supersedes ADR-019's "sessions expire" trade-off and the latest-profile-wins behaviour; accounts remain out of scope for the MVP.
+- **Trade-offs:** clearing cookies/storage (or 180 days unused) still loses access to a workspace — there is no account to recover it with, and the UI now says so honestly instead of silently starting over. The migration merges pre-existing duplicate profiles **within** each workspace into its earliest profile (facts de-duplicated confirmed-first, drafts merged keeping the most recently updated per founder, events repointed); it never moves data between workspaces.
+- **Status:** ACCEPTED (user direction 2026-12-06, assignment MVP without mandatory login).
+- **Consequences:** schema/migration `20261206200000_anonymous_workspace_single_profile`, `backend/src/services/profileService.ts`, `backend/tests/workspace.test.ts`, `docs/evidence/workspace-e2e.mjs`; see [ARCHITECTURE.md](./ARCHITECTURE.md#anonymous-workspace-identity-and-profile-lifecycle) and [DATA_MODEL.md](./DATA_MODEL.md).
+
+## ADR-024 — Disable profile reset for the submission MVP (2026-12-06)
+
+- **Context:** a forensic investigation (2026-12-06) proved via PostgreSQL WAL decoding that one authenticated `POST /api/profile/reset {confirm:true}` transaction (commit `2026-12-06 18:50:19.395 IST`, TX 215938) permanently deleted a previously verified scratch profile with its 15 facts, 3 drafts and 3 outreach events. There was no soft-delete, audit trail or pre-deletion backup, and no WAL archive/PITR path, so the data is unrecoverable. The exact actor is **unverified** (no request/audit logging exists; the only known holder of that workspace cookie was the owner's browser — see [PROJECT_STATUS.md](./PROJECT_STATUS.md)).
+- **Chosen:** disable reset for the submission MVP — the endpoint always returns `410 RESET_DISABLED`, the destructive `resetProfile` service function and its schema are removed, and the UI control is removed. No soft-delete/recovery architecture is introduced in this change. Supersedes only the reset sentence of ADR-023; the anonymous workspace (one profile per workspace, CV append/merge, ownership checks, lost-identity handling) is unchanged. Per-fact delete of the owner's own fact remains.
+- **Trade-offs:** users cannot start over through the UI for this submission; that is preferable to irreversible unattributable deletion with ~1 day to the deadline. A future version should add an audit trail plus soft-delete/recovery window before any destructive action is re-enabled.
+- **Status:** ACCEPTED (user direction 2026-12-06).
+- **Consequences:** `backend/src/routes/profile.ts`, `backend/src/contracts.ts`, `backend/src/services/profileService.ts`, `frontend/src/lib/api.ts`, `frontend/src/pages/ProfilePage.tsx`, `backend/tests/workspace.test.ts`, `frontend/src/pages/ProfilePage.test.tsx`, `docs/evidence/workspace-e2e.mjs`; forensic backup preserved locally at `postgres-backups/reachloom_p0_scratch-20261206-194310.dump` (gitignored, post-deletion snapshot).
 
 ---
 

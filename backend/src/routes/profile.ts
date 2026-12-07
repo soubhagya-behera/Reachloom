@@ -1,16 +1,17 @@
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
-import { createProfileSchema, factInputSchema, factUpdateSchema } from '../contracts.js';
+import { createProfileSchema, factInputSchema, factUpdateSchema, updateProfileSchema } from '../contracts.js';
 import { HttpError } from '../errors.js';
 import { parseOrThrow, sessionIdOf } from '../http.js';
 import { extractPdfText } from '../services/extractionService.js';
 import {
   addFact,
   createProfile,
-  createProfileFromText,
   deleteFact,
   getProfile,
+  ingestResumeText,
   updateFact,
+  updateProfile,
 } from '../services/profileService.js';
 
 export const profileRouter = Router();
@@ -32,10 +33,26 @@ profileRouter.get('/', async (_req: Request, res: Response) => {
   res.json(profile);
 });
 
+// One workspace owns one profile: the first save creates it (201); a later
+// save updates personal information in place and merges any new facts
+// (200). It never creates a second profile or replaces existing facts.
 profileRouter.post('/', async (req: Request, res: Response) => {
   const input = parseOrThrow(createProfileSchema, req.body);
-  const profile = await createProfile(sessionIdOf(res), input);
-  res.status(201).json(profile);
+  const { profile, created } = await createProfile(sessionIdOf(res), input);
+  res.status(created ? 201 : 200).json(profile);
+});
+
+profileRouter.patch('/', async (req: Request, res: Response) => {
+  const input = parseOrThrow(updateProfileSchema, req.body);
+  res.json(await updateProfile(sessionIdOf(res), input));
+});
+
+// Disabled for the submission MVP after the 2026-12-06 forensic incident
+// (an authenticated reset permanently deleted a verified scratch profile;
+// see PROJECT_STATUS.md). The endpoint rejects every request and touches no
+// records; the destructive service function was removed with it.
+profileRouter.post('/reset', async () => {
+  throw new HttpError(410, 'RESET_DISABLED', 'Profile reset is disabled. Your workspace, profile, facts, drafts and outreach history cannot be deleted through the API.');
 });
 
 profileRouter.post('/resume', upload.single('file'), async (req: Request, res: Response) => {
@@ -47,8 +64,16 @@ profileRouter.post('/resume', upload.single('file'), async (req: Request, res: R
   if (text.trim().length < 20) {
     throw new HttpError(422, 'UNPROCESSABLE_ENTITY', 'No extractable text; please enter your background manually');
   }
-  const profile = await createProfileFromText(sessionIdOf(res), text, 'Resume background');
-  res.status(201).json({ profile, extractedFrom: 'resume', retainedFile: false });
+  const result = await ingestResumeText(sessionIdOf(res), text, req.file.originalname);
+  res.status(201).json({
+    profile: result.profile,
+    batch: { ...result.batch, fileType: 'PDF' },
+    addedCount: result.addedCount,
+    duplicatesSkipped: result.duplicatesSkipped,
+    conflictCount: result.conflictCount,
+    extractedFrom: 'resume',
+    retainedFile: false,
+  });
 });
 
 profileRouter.post('/facts', async (req: Request, res: Response) => {

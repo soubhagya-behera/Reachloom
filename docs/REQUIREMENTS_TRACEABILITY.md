@@ -99,7 +99,7 @@ Audit corrections approved 2026-12-05: mandatory real-sample E2E (REQ-24), publi
 | REQ-05/REQ-06 | `backend/src/services/matchingService.ts`, `backend/src/services/discoveryService.ts`, `frontend/src/pages/MatchesPage.tsx`, `frontend/src/pages/FounderPage.tsx` | `backend/tests/matching.test.ts` (3 tests) |
 | REQ-07 | `backend/src/services/draftService.ts`, `backend/src/services/aiService.ts`, `backend/src/routes/drafts.ts`, `frontend/src/pages/OutreachPage.tsx` | `backend/tests/ai.test.ts` (2 tests), workflow test |
 | REQ-08 | `backend/src/services/outreachService.ts`, `backend/src/routes/outreach.ts` | workflow test (drafted/contacted events, no test_sent in preview) |
-| REQ-09/REQ-10/REQ-26 | `backend/prisma/seed-data.json`, `backend/prisma/seed.ts`, [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | seed twice → 15/26/15/0 |
+| REQ-09/REQ-10/REQ-26 | `backend/prisma/seed-data.json`, `backend/prisma/seed.ts`, [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | seed twice → 15/26/16/2 (idempotent); `backend/tests/seed-data.test.ts` |
 | REQ-11 | `backend/src/services/aiService.ts`, `backend/.env.example`, CI | AI-disabled fallback test, local Ollama test in [PHASE2_REPORT.md](./PHASE2_REPORT.md) |
 | REQ-15/REQ-29 | `frontend/src/App.tsx`, `frontend/src/pages/*`, `frontend/src/components/ui.tsx` | frontend test + build |
 
@@ -114,14 +114,53 @@ Full report: [docs/PHASE2_REPORT.md](./PHASE2_REPORT.md).
 | REQ-05/REQ-06 | Ranking with reasons and evidence-linked founder profile; `backend/tests/matching.test.ts`, UI walkthrough | VERIFIED |
 | REQ-07/REQ-33 | Draft generation, edit, preview-only test send; no founder recipient accepted; `backend/tests/workflow.test.ts` | VERIFIED (preview; SMTP path not enabled) |
 | REQ-08 | Contacted/replied/follow-up events and timeline; session-scoped after the Phase 4 fix; `backend/tests/workflow.test.ts`, `backend/tests/security.test.ts` | VERIFIED |
-| REQ-09/REQ-26 | Seed 15 startups / 26 founders / 15 sources / 0 email candidates; [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | VERIFIED |
+| REQ-09/REQ-26 | Seed 15 startups / 26 founders / 16 sources / 2 source-confirmed email candidates (Qubera founders; corrected 2026-12-06 after re-verifying Qubera's official site); [DATASET_VERIFICATION.md](./DATASET_VERIFICATION.md) | VERIFIED |
 | REQ-11/REQ-25 | Deterministic fallback and optional Ollama (`llama3.2:1b`); grounding validator; `backend/tests/ai.test.ts` | VERIFIED locally; Ollama is optional |
 | REQ-15/REQ-29 | Five screens exercised in a real browser with screenshots; [docs/evidence/UI_E2E.md](./evidence/UI_E2E.md) | VERIFIED |
 | REQ-14/REQ-27/REQ-31 | lint, typecheck, tests and builds pass; no secrets tracked (`git ls-files`) | VERIFIED |
 | REQ-03 | Mapped is publicly inspectable but signup is US-resident-only; no authorized walkthrough confirmed | **UNVERIFIED** |
-| REQ-10/REQ-21 | Email-finding and cost method documented; measured cost inputs depend on unverified pricing | **PARTIAL** |
-| REQ-16/REQ-20 | Methodology outline exists; the Google Doc itself is not written or shared | **NOT DONE** |
+| REQ-10/REQ-21 | Email method verified on the sample (2 `source_confirmed` Qubera addresses; limits documented); cost-per-1,000 given as an explicitly illustrative scenario (100–167 hrs ≈ ₹25,000–₹41,667 at an assumed ₹250/hr; ₹0 paid provider); note ready in [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md) — Tally submission itself is a user action | **PARTIAL** (pending form submission only) |
+| REQ-16/REQ-20 | Methodology draft exists with exact headings in order (`docs/METHODOLOGY_DOC_DRAFT.md`, reconciled in the P0 sprint); the Google Doc itself is not yet created/shared | **NOT DONE** (external user action) |
 | REQ-17/REQ-19/REQ-23/REQ-36 | GitHub repository exists; Tally form, Doc link and WhatsApp group are pending user action | **NOT DONE** |
+
+## P0 correction sprint evidence (2026-12-06, branch `feat/pre-submission-audit`, PR #3)
+
+Independent-audit findings fixed and verified; the full backend suite runs in CI against an isolated PostgreSQL service (never the personal dev database).
+
+| Finding | Fix | Test evidence |
+| --- | --- | --- |
+| PDF extraction dropped education/experience on real CVs (page text joined into one line) | Preserve pdfjs `hasEOL` line boundaries; strip emails/URLs/phones from retained labels; per-fact confidence passthrough | `backend/tests/extraction.test.ts` (6 tests incl. full PDF→facts pipeline + PII stripping); diagnostic on the real CV: education 0→1, experience 0→7, skills 14, interests 0 (counts only) |
+| Manual profile could not enter education/experience | Four-category manual form + sample-profile prefill | `frontend/src/pages/ProfilePage.tsx`; API kinds already supported (`contracts.ts`) |
+| Shared-skill factor never fired on real seed; generic token collisions; UUID tie-break; zero-score "recommendations"; GET /matches wrote DB, no pagination/total, no founder fields | Phrase-aware signal vocabulary from sourced text, stopword/generic exclusions, institution-gated education, name tie-break, confirmed-facts-only, read-only live ranking with pagination + enriched payload + evidence links | `backend/tests/matching-seed.test.ts` (venture capital, BFSI, product-manager alias, IIT, generic-collision guards, tie-break); `matching.test.ts` |
+| Draft claimed overlap unconditionally, tautological bio, headline signature, lowercased skills, regeneration overwrote edits | Overlap sentence from actual match reasons (omitted when none), experience over meta-bio, `Best regards` sign-off, original-case labels, idempotent generate (`existingDraft`) | `backend/tests/draft.test.ts` (pure `buildDraftBody` honesty cases) |
+| Unsaved edits could be test-sent silently; timeline unattributable | Dirty indicator + Test send disabled until saved; evidence panel; timeline shows founder/startup/note; status summary + next-action hint | `frontend/src/pages/OutreachPage.tsx`, `FounderPage.tsx` grounding list; session isolation unchanged (`security.test.ts`, CI) |
+| Stale docs (test counts, repository layer, shadcn, proposed-contract wording) | Reconciled README/ARCHITECTURE/API_CONTRACT/DATA_MODEL/AI_STRATEGY/UX_SPEC/TEST_STRATEGY/methodology draft | This section + `PROJECT_STATUS.md` P0 entry |
+
+Remaining known gaps: actual SMTP delivery is mock-tested only (never delivered); `Founder.background` unpopulated in seed (0/26, UI hides row); UI screenshots/E2E still predate the P0 changes and must be regenerated against an isolated database before submission; overview dashboard is next sprint by decision.
+
+## Milestone 7 evidence — overview dashboard + guided onboarding (2026-12-06, branch `feat/pre-submission-audit`, PR #3)
+
+| Requirement | Fix / implementation | Test evidence |
+| --- | --- | --- |
+| REQ-02 / REQ-15 / REQ-29 | Overview dashboard at `/` (profile management remains `/profile`): welcome + computed next step, completeness (6 confirmed-fact checks), real-data metrics, top 3 score>0 matches with reasons/evidence/inspect links, drafts requiring attention with `/outreach?draft=<id>` deep link, recent named activity, quick actions, Background → Discover → Review → Track progress and 7-step guided journey (`frontend/src/pages/DashboardPage.tsx`, pure helpers `frontend/src/lib/dashboard.ts`; no backend changes, no new endpoints, GETs stay read-only) | `frontend/src/lib/dashboard.test.ts` (6), `frontend/src/pages/DashboardPage.test.tsx` (3: empty / populated / partial failure); UI E2E screenshots `00-dashboard-empty.png`, `12-dashboard-populated.png`, `13-dashboard-mobile.png` |
+| REQ-04 (sample onboarding) | `Try with sample profile` → `/profile?sample=1` prefills only via shared `lib/sampleProfile.ts`; amber "not saved" banner, extra warning over an existing saved profile, Save disabled until explicit confirmation checkbox; `OutreachPage` preselects `?draft=` | `frontend/src/pages/ProfilePage.test.tsx` (2: no API call on prefill, no save without confirmation, clear-sample); E2E step `sample_prefill_not_saved` + `11-sample-prefill.png` |
+| REQ-24 | Browser E2E regenerated against the isolated scratch database only (`reachloom_p0_scratch`): 30 steps PASSED, no page errors; full backend suite 36/36 on scratch; personal `reachloom` database untouched (env restored, `prisma migrate status` read-only) | `docs/evidence/UI_E2E.md`, screenshots `00`–`13` in `docs/evidence/screenshots/` |
+
+Remaining known gaps (unchanged by this milestone): actual SMTP delivery is mock-tested only (never delivered); `Founder.background` unpopulated in seed (0/26, UI hides row); the guided self-test step completes only on a recorded `test_sent` event because preview-only sends record nothing by design.
+
+## Anonymous workspace lifecycle correction (2026-12-06, uncommitted on `feat/pre-submission-audit`)
+
+| Requirement | Fix / implementation | Test evidence |
+| --- | --- | --- |
+| Persistent anonymous workspace, no mandatory login (ADR-023) | Server-issued opaque token in `HttpOnly`/`SameSite=Lax`/`Secure`-in-production cookie, SHA-256 hash stored server-side, 180-day sliding renewal (`backend/src/middleware/session.ts`); token never in localStorage | `backend/tests/workspace.test.ts` cookie/renewal/restore tests; browser E2E steps `workspace_cookie_set`, `refresh_persists_profile`, `second_tab_same_workspace` |
+| One workspace → one profile; second CV merges, never replaces | `UserProfile.sessionId` unique; `POST /profile` upserts (201 create / 200 merge); `ingestResumeText` appends proposed facts to the existing profile in a `CvExtractionBatch`; latest-profile-wins readers replaced by `requireProfile` in matching/drafts/outreach | `workspace.test.ts` (merge-on-second-save, CV1 6 confirmed → CV2 same profile, batch count 2, profile count 1); browser E2E `same_profile_after_cv1`, `reupload_same_profile_no_duplicates` |
+| CV upload summary card + history with filename metadata | `CvExtractionBatch.fileName` (sanitized basename; migration `20261206210000_add_batch_filename` applied to scratch only); `GET /profile` returns `extractionBatches` newest-first (`fileType: "PDF"`); UI summary card, “Upload another CV”, processing/failed-with-retry states, compact history (`ProfilePage.tsx`) | `workspace.test.ts` filename/history/sanitize test (basename persisted, `../../evil.pdf` → `evil.pdf`, history order, confirmed fact + draft intact); frontend first/second/duplicate-only/failure-retry/refresh-history tests |
+| Duplicate-safe re-upload (case/whitespace/aliases) | Canonical label key (`canonicalLabel`: trim/collapse/lowercase/trailing-punctuation, `nodejs→node.js`, `postgres→postgresql`) stored as `normalizedLabel`, DB-unique per `(profileId, kind)` | `workspace.test.ts` same-file re-upload (0 added, all duplicates skipped, confirmed fact kept) |
+| Conflicts never silently overwrite confirmed facts | Token-overlap (Jaccard ≥ 0.5) proposals carry `conflictsWithFactId`; confirming explicitly replaces the flagged fact in one transaction, rejecting keeps it | `workspace.test.ts` Globex/Acme confirm-&-replace (6−1+3=8 confirmed, canonical-unique) and reject-keeps cases; frontend conflict-flag test |
+| Drafts/history survive re-upload; cross-workspace isolation | Drafts/events scoped to the single profile; all fact/draft access ownership-checked | `workspace.test.ts` H/F tests; browser E2E `draft_survives_reupload` |
+| Honest lost-identity handling | Non-sensitive localStorage marker (no token/id) drives a "previous profile can't be recovered" notice when the cookie workspace is gone; old rows untouched, nothing migrated | Frontend lost-workspace tests; browser E2E `lost_workspace_notice_shown`, `lost_workspace_not_recovered` |
+| Reset disabled (forensic safeguard, supersedes explicit reset) | `POST /api/profile/reset` always returns `410 RESET_DISABLED`; destructive service function removed; no UI reset control (`ProfilePage.tsx`, `lib/api.ts`) | `workspace.test.ts` disabled-reset test (410 for every body, profile/facts/draft/events intact in API + DB, other workspace untouched); frontend no-reset-control test; browser E2E `no_reset_control_in_ui`, `reset_endpoint_rejected`, `profile_survives_disabled_reset`. Incident + WAL evidence: [PROJECT_STATUS.md](../PROJECT_STATUS.md) |
+| Migration/back-compat | `20261206200000_anonymous_workspace_single_profile`: batches table, canonical backfill, within-workspace merge into earliest profile (confirmed-first fact dedupe, draft merge keeping most-recently-updated, events repointed), then unique constraints. Applied to scratch only; personal `reachloom` NOT migrated in this change | Scratch: applies clean, 8 duplicate-profile workspaces merged (143→135 profiles), verified counts; personal DB proposed action reported in `PROJECT_STATUS.md` |
 
 ## Deferred scope
 

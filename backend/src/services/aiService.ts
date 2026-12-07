@@ -43,8 +43,10 @@ const COMMON_WORDS = new Set([
 ]);
 
 export function isGrounded(candidate: z.infer<typeof polishSchema>, allowedText: string): boolean {
+  if (/^\s*re:/i.test(candidate.subject)) return false;
   const combined = `${candidate.subject} ${candidate.body}`;
   if (/@|https?:\/\/|verified|guaranteed/i.test(combined)) return false;
+  if (/shared (skill|experience|education)|experience domain|location overlap|early-stage preference|match (score|reason)/i.test(combined)) return false;
   const allowed = new Set(allowedText.toLowerCase().split(/[^a-z0-9+#.-]+/));
   const properNouns = [...combined.matchAll(/[A-Z][a-zA-Z]{2,}/g)]
     .filter((match) => {
@@ -68,7 +70,7 @@ export async function polishDraft(
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         model: env.OLLAMA_MODEL,
-        prompt: `Rewrite the email below for clarity. Use only facts present in ALLOWED FACTS. Do not add names, companies, claims, emails, links or numbers. Return JSON with exactly the keys subject and body.\n\nALLOWED FACTS:\n${input.allowedText}\n\nSUBJECT:\n${input.subject}\n\nBODY:\n${input.body}`,
+        prompt: `Rewrite the email below for clarity. Use only facts present in ALLOWED FACTS. Do not add names, companies, claims, emails, links or numbers. Never prefix the subject with Re:. Do not mention matching scores, reasons, factors or internal labels. Return JSON with exactly the keys subject and body.\n\nALLOWED FACTS:\n${input.allowedText}\n\nSUBJECT:\n${input.subject}\n\nBODY:\n${input.body}`,
         format: 'json',
         stream: false,
         options: { temperature: 0, num_predict: 220 },

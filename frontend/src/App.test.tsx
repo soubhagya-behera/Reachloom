@@ -13,5 +13,7 @@ test('renders the workspace navigation', () => {
     </QueryClientProvider>,
   );
   expect(screen.getAllByText('Reachloom').length).toBeGreaterThan(0);
+  expect(screen.getByRole('link', { name: /Overview/ })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: /Background/ })).toHaveAttribute('href', '/profile');
   expect(screen.getByRole('link', { name: /Discover/ })).toBeInTheDocument();
 });

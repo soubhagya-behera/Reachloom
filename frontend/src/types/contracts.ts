@@ -18,15 +18,31 @@ export interface ProfileFact {
   detail: string | null;
   confidence: number;
   confirmed: boolean;
+  normalizedLabel?: string;
+  extractionBatchId?: string | null;
+  conflictsWithFactId?: string | null;
+}
+
+export interface CvExtractionBatch {
+  id: string;
+  fileName: string | null;
+  fileType?: string | null;
+  totalExtracted: number;
+  addedCount: number;
+  duplicatesSkipped: number;
+  conflicts: number;
+  createdAt: string;
 }
 
 export interface Profile {
   id: string;
+  name?: string | null;
   headline: string;
   location: string | null;
   summary: string | null;
   source: 'manual' | 'resume' | 'mixed';
   facts: ProfileFact[];
+  extractionBatches?: CvExtractionBatch[];
 }
 
 export interface Evidence {
@@ -64,7 +80,14 @@ export interface FounderDetail {
   background: string | null;
   startup: StartupSummary;
   source: Evidence | null;
-  emails: unknown[];
+  emails: {
+    id: string;
+    email: string;
+    status: string;
+    confidence: number;
+    note: string | null;
+    source: Evidence | null;
+  }[];
   emailNote: string;
 }
 
@@ -73,10 +96,18 @@ export interface MatchReason {
   label: string;
   weight: number;
   evidenceId: string | null;
+  evidence: Evidence | null;
 }
 
 export interface MatchItem {
   founderId: string;
+  founderName: string;
+  role: string;
+  startupId: string;
+  startupName: string;
+  sector: string;
+  stage: string | null;
+  location: string | null;
   score: number;
   reasons: MatchReason[];
   explanation: string;
@@ -90,13 +121,21 @@ export interface Draft {
   version: number;
   mode: 'template' | 'ollama_polished';
   status: 'drafted' | 'test_sent' | 'contacted' | 'replied' | 'follow_up';
-  founder?: FounderSummary & { startup?: { name: string; sector: string } };
+  createdAt?: string;
+  updatedAt?: string;
+  founder?: FounderSummary & {
+    source?: Evidence | null;
+    startup?: { name: string; sector: string; source?: Evidence | null };
+  };
   grounding?: { claim: string; evidenceId: string | null }[];
+  existingDraft?: boolean;
 }
 
 export interface OutreachEvent {
   id: string;
   founderId: string;
+  founderName: string | null;
+  startupName: string | null;
   type: Draft['status'];
   occurredAt: string;
   note: string | null;

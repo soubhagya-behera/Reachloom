@@ -10,6 +10,27 @@ These instructions apply to OpenCode and any future agent working in this reposi
 4. Check whether the change is inside the current phase gate in [DEVELOPMENT.md](./DEVELOPMENT.md). Do not pull future work into the current phase.
 5. If a requirement is ambiguous, record it in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md) and ask. Never silently resolve an ambiguity.
 
+## Database and system administration authorization (permanent)
+
+OpenCode is **not authorized** to:
+- Install or uninstall database servers.
+- Start or stop system services.
+- Change user passwords.
+- Change authentication configuration (`pg_hba.conf`, `postgresql.conf` auth settings).
+- Create or delete databases or database roles.
+- Change operating-system configuration.
+
+These actions require **explicit user approval every time**; never assume a previous approval carries over.
+
+OpenCode **may**:
+- Write Prisma schema files.
+- Write migrations.
+- Write seed scripts.
+- Run approved migrations against an already authorized application database (database and credentials created/managed by the user).
+- Perform read-only database verification (service status, `pg_isready`, `SELECT` inventory/counts, `prisma migrate status`) using existing configuration, without printing secrets.
+
+The intended Reachloom runtime setup is a user-controlled local PostgreSQL, database `reachloom`, a least-privilege application role (`reachloom_app`) created by the user, and credentials stored only in the gitignored `backend/.env`. The application must not use the `postgres` superuser in normal runtime configuration once the user has created `reachloom_app`.
+
 ## Scope and sequencing
 
 - Phase 0 is documentation only: no source code, no dependency installs, no scaffolding, no migrations, no deployments.
