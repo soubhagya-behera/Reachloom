@@ -9,19 +9,47 @@ export const healthSchema = z.object({
 });
 export type HealthResponse = z.infer<typeof healthSchema>;
 
-export type FactKind = 'education' | 'experience' | 'skill' | 'interest';
+export type FactKind = 'education' | 'experience' | 'skill' | 'interest' | 'project' | 'certification' | 'opensource';
 
 export interface ProfileFact {
   id: string;
   kind: FactKind;
   label: string;
   detail: string | null;
+  organization?: string | null;
+  category?: string | null;
+  employmentType?: string | null;
+  description?: string | null;
+  grade?: string | null;
+  location?: string | null;
+  url?: string | null;
+  startLabel?: string | null;
+  endLabel?: string | null;
+  technologies?: string[];
   confidence: number;
   confirmed: boolean;
   normalizedLabel?: string;
   extractionBatchId?: string | null;
   conflictsWithFactId?: string | null;
 }
+
+export interface FactInputPayload {
+  kind: FactKind;
+  label: string;
+  detail?: string;
+  organization?: string;
+  category?: string;
+  employmentType?: string;
+  description?: string;
+  grade?: string;
+  location?: string;
+  url?: string;
+  startLabel?: string;
+  endLabel?: string;
+  technologies?: string[];
+}
+
+export type FactPatchPayload = Partial<FactInputPayload> & { confirmed?: boolean };
 
 export interface CvExtractionBatch {
   id: string;

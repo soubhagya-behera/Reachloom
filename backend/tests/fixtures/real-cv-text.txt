@@ -1,0 +1,65 @@
+Jane Developer
+Java Full Stack Developer — Backend Engineering — AI-Enabled Applications
+Bhubaneswar, Odisha | +91 9000000000 | jane@example.com
+linkedin.com/in/example | github.com/example | Portfolio
+Professional Summary
+Java Full Stack Developer and 2026 MCA graduate with internship experience building secure backend services and full-stack
+applications. Strong in Java, Spring Boot, REST API design, relational data systems, concurrency control, and automated testing.
+Merged contributions to Kestra and Streamshub Console, with additional open pull requests across Quarkus and Java ecosystem
+projects.
+Professional Experience
+Java Full Stack Developer Intern — Seeree Services Pvt. Ltd. Oct. 2025 – Apr. 2026
+Bhubaneswar, Odisha Onsite
+• Built Spring Boot banking workflows supporting 100+ users, integrating MySQL persistence, account and transaction business
+logic, and role-based access control.
+• Designed 25+ RESTful APIs and secured sensitive endpoints using Spring Security and JWT; achieved 80%+ unit-test
+coverage with JUnit and Mockito.
+Open-Source Contributor (Independent) Sep. 2026 – Present
+Kestra, Streamshub Console, Quarkus, MCP Java Testkit Remote
+• Merged contributions to Kestra PR #423 for nullable Avro union handling and Streamshub PR #3118 and #3119 for Kafka
+topic-leader and replica-storage readiness, with regression and integration tests.
+• Submitted further contributions to Quarkus #57221, Quarkus #58226, and MCP Java Testkit #25, covering test-host handling,
+Qute configuration documentation, and Spring AI WebMVC/WebFlux regression testing; these remain under review.
+Projects
+Systivex – Software System Twin & Change Intelligence | § Code PR #27 PR #29
+Java 21, Spring Boot 4, Spring AI, Ollama, PostgreSQL, React, Vite
+• Architected a modular-monolith control plane and PostgreSQL-backed System Twin to observe four independently deployable
+Spring Boot microservices (gateway, order, inventory, payment) through read-only repository synchronization and runtime
+telemetry.
+• Implemented dependency-graph impact and risk analysis, hypothetical change simulation, advisory policy evaluation,
+role-gated proposal governance, and hash-chained audit verification.
+• Integrated evidence-grounded LLM claim generation with bounded prompts, strict JSON parsing, and deterministic validation;
+passed 101 focused model and generation tests.
+FlashReserve – High-Concurrency Reservation Engine | § Code  Live Demo
+Java 17, Spring Boot, PostgreSQL, Redis/Redisson, Docker, React, Razorpay
+• Prevented seat overselling with five-minute reservation holds, Redisson distributed locks, and PostgreSQL optimistic locking; a
+six-user stress race produced one successful reservation and five conflicts.
+• Enforced distributed rate limiting at 10 requests/second per user and serialized payment transitions, with HMAC-verified
+Razorpay webhooks and SSE-based seat updates.
+DevScout AI – GitHub Developer Intelligence Platform | § Code  Live Demo
+Java 17, Spring Boot, React 19, GitHub REST API, Gemini API
+• Analyzed up to 100 public GitHub repositories using README, dependency-manifest, language, and topic signals to calculate
+developer skill scores on a 0–100 scale.
+• Augmented developer reports with Gemini 2.5 Flash insights, strengths, improvement areas, role-fit assessments, and
+downloadable PDF recruiter reports, with a deterministic fallback for model unavailability.
+SoubhNiyam – Policy Change Intelligence Platform | § Code
+Java 17, Spring Boot 4, PostgreSQL, Spring Security, Flyway, Jsoup
+• Secured policy ingestion with DNS/IP-based SSRF protection, redirect blocking, explicit timeouts, and bounded 1 MiB
+response streaming.
+• Derived immutable policy versions, SHA-256 change detection, persisted LCS-based diffs, SimHash similarity signals, concept
+matching, and weighted impact scores.
+Technical Skills
+Languages : Java, Python, JavaScript, TypeScript, SQL
+Backend : Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Hibernate, Node.js, REST APIs, Microservices
+Frontend : React.js, Angular, HTML5, CSS3, Tailwind CSS
+AI & GenAI : Generative AI, Gemini API, LLM Integration, AI Agents, Agentic AI, MCP, Spring AI
+Databases & Distributed Systems : MySQL, PostgreSQL, Redis, Redisson, Distributed Locking, Optimistic Locking,
+Concurrency Control, Rate Limiting, Transaction Processing
+Cloud, DevOps & Tools : Microsoft Azure, AWS EC2, AWS S3, Docker, CI/CD, Git, GitHub, Maven, Postman
+Core CS & Testing : OOP, Data Structures, Algorithms, Multithreading, System Design, Agile, SDLC, JUnit, Mockito, Exception
+Handling, Secure Coding
+Education
+United School of Business Management Bhubaneswar, Odisha
+Master of Computer Applications (MCA) – CGPA: 8.3 2024 – 2026
+Certifications
+Cloud Computing – NPTEL; Introduction to Generative AI – Google Cloud (Coursera)

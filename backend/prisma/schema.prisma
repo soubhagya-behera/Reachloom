@@ -12,6 +12,9 @@ enum FactKind {
   experience
   skill
   interest
+  project
+  certification
+  opensource
 }
 
 enum ProfileSource {
@@ -113,6 +116,21 @@ model ProfileFact {
   // with known aliases folded (nodejs -> node.js). See canonicalLabel().
   normalizedLabel     String            @db.VarChar(200)
   detail              String?           @db.VarChar(500)
+  // Structured Resume-to-Profile fields (all nullable; historical facts
+  // extracted before these existed keep NULL and display via label/detail).
+  // label stays the primary title (degree, job title, project name, skill,
+  // certificate, contribution, topic); organization is the institution,
+  // company, issuer or open-source organisation/project.
+  organization        String?           @db.VarChar(160)
+  category            String?           @db.VarChar(80)
+  employmentType      String?           @db.VarChar(40)
+  description         String?           @db.VarChar(2000)
+  grade               String?           @db.VarChar(40)
+  location            String?           @db.VarChar(120)
+  url                 String?           @db.VarChar(500)
+  startLabel          String?           @db.VarChar(60)
+  endLabel            String?           @db.VarChar(60)
+  technologies        String[]
   confidence          Float
   confirmed           Boolean           @default(false)
   extractionBatchId   String?

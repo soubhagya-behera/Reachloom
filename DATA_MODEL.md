@@ -56,9 +56,11 @@ Exactly one profile per anonymous workspace, enforced by the unique `sessionId` 
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `profileId` | UUID FK → UserProfile | Cascade delete |
-| `kind` | enum `education|experience|skill|interest` | Required |
-| `label` | String(200) | Required |
-| `detail` | String(500)? | Optional context, e.g. dates |
+| `kind` | enum `education|experience|skill|interest|project|certification|opensource` | Required; only the first four kinds feed matching/draft grounding |
+| `label` | String(200) | Required; canonical identity (degree, job title at company, project name, skill, certificate, contribution, topic) |
+| `detail` | String(500)? | Optional context, e.g. dates (legacy) |
+| `organization`, `category`, `employmentType`, `description`, `grade`, `location`, `url`, `startLabel`, `endLabel` | String? (bounded) | Structured Resume-to-Profile fields (migration `20261206213000_structured_profile_facts`); all nullable — historical facts keep NULL and display via label/detail; dates are verbatim extracted text, never invented |
+| `technologies` | String[] | Project technologies (canonical skill labels); empty for other kinds |
 | `confidence` | Float 0..1 | Extraction confidence; manual = 1 |
 | `confirmed` | Boolean | User confirmation; default false for extracted facts |
 | `normalizedLabel` | String(200) | Canonical dedupe key (trimmed, whitespace-collapsed, lowercased, trailing punctuation removed, aliases folded: `nodejs→node.js`, `postgres→postgresql`); see `canonicalLabel()` in `profileService.ts` |

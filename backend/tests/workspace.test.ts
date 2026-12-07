@@ -2,7 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import type { ProfileFact } from '@prisma/client';
 import { createApp } from '../src/app.js';
+import { scoreCandidate } from '../src/services/matchingService.js';
 import { prisma } from '../src/db/client.js';
 import {
   deleteFact,
@@ -323,6 +325,62 @@ describe('persistence across uploads (H) and isolation (F)', () => {
     expect(drafts.body.map((item: { id: string }) => item.id)).toEqual([draft.body.id]);
     const rows = await prisma.cvExtractionBatch.findMany({ where: { profileId: created.body.id }, orderBy: { createdAt: 'desc' } });
     expect(rows.map((row) => row.fileName)).toEqual(['evil.pdf', 'jane-cv-2026.pdf', 'Jane Doe CV.pdf']);
+  });
+
+  it('structured CV sections persist as proposed records, never feed matching, and manual structured edits work', async () => {
+    const { sessionId, token } = await newWorkspace();
+    const structured = `Education
+B.Tech Computer Science | IIT Delhi | 2020 - 2024
+Experience
+Software Engineer at Acme Technologies | Jan 2023 - Present
+Projects
+Reachloom | React, TypeScript, PostgreSQL | https://github.com/jane/reachloom
+Skills
+TypeScript
+Certifications
+AWS Certified Cloud Practitioner by Amazon Web Services | 2024
+Interests
+fintech`;
+
+    const ingested = await ingestResumeText(sessionId, structured);
+    const byKind = (kind: string) => ingested.profile.facts.filter((fact) => fact.kind === kind);
+    expect(ingested.profile.facts.every((fact) => !fact.confirmed)).toBe(true);
+    expect(byKind('education')[0]).toMatchObject({ organization: 'IIT Delhi', startLabel: '2020', endLabel: '2024' });
+    expect(byKind('experience')[0].label).toContain('Acme Technologies');
+    expect(byKind('project')[0]).toMatchObject({ label: 'Reachloom', url: 'https://github.com/jane/reachloom' });
+    expect(byKind('project')[0].technologies).toEqual(expect.arrayContaining(['React.js', 'TypeScript', 'PostgreSQL']));
+    expect(byKind('certification')[0]).toMatchObject({ organization: 'Amazon Web Services', startLabel: '2024' });
+
+    for (const fact of [...byKind('skill'), ...byKind('project'), ...byKind('certification')]) {
+      await updateFact(sessionId, fact.id, { confirmed: true });
+    }
+
+    // Projects/certifications must not change matching: identical score and
+    // reasons with and without the new-kind facts present.
+    const founder = await prisma.founder.findFirstOrThrow({ include: { startup: { include: { source: true } }, source: true } });
+    const confirmed = (await findProfileBySession(sessionId))!.facts.filter((fact) => fact.confirmed) as ProfileFact[];
+    const matchingKinds = confirmed.filter((fact) => ['education', 'experience', 'skill', 'interest'].includes(fact.kind));
+    const withNewKinds = scoreCandidate(confirmed, 'Pune', founder);
+    const withoutNewKinds = scoreCandidate(matchingKinds, 'Pune', founder);
+    expect(withNewKinds.score).toBe(withoutNewKinds.score);
+    expect(withNewKinds.reasons.map((reason) => reason.label)).toEqual(withoutNewKinds.reasons.map((reason) => reason.label));
+
+    // Re-ingesting the same CV duplicates nothing.
+    const again = await ingestResumeText(sessionId, structured);
+    expect(again.addedCount).toBe(0);
+    expect(again.profile.id).toBe(ingested.profile.id);
+
+    // Manual structured create + edit (including clearing a field) via HTTP.
+    const agent = request.agent(app).set('Cookie', `reachloom_session=${token}`);
+    const createdFact = await agent
+      .post('/api/profile/facts')
+      .send({ kind: 'project', label: 'Apollo', description: 'Realtime dashboard', technologies: ['React', 'WebSockets'], url: 'https://example.com/apollo' })
+      .expect(201);
+    expect(createdFact.body).toMatchObject({ kind: 'project', label: 'Apollo', description: 'Realtime dashboard', url: 'https://example.com/apollo' });
+    expect(createdFact.body.technologies).toEqual(['React', 'WebSockets']);
+    const edited = await agent.patch(`/api/profile/facts/${createdFact.body.id}`).send({ description: 'Updated dashboard', url: '' }).expect(200);
+    expect(edited.body.description).toBe('Updated dashboard');
+    expect(edited.body.url).toBeNull();
   });
 
   it('two workspaces cannot read or modify each other’s facts or drafts', async () => {

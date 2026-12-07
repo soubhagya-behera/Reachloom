@@ -40,7 +40,10 @@ export function createApp() {
 
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(cors({ origin: corsOrigin, credentials: true }));
+  // x-reachloom-workspace is read by the frontend (lost-workspace notice
+  // gating); without exposing it, cross-origin JS cannot read the header
+  // even though it arrives on the wire.
+  app.use(cors({ origin: corsOrigin, credentials: true, exposedHeaders: ['x-reachloom-workspace'] }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookieParser());
