@@ -1,8 +1,6 @@
 import { env } from './config/env.js';
-import { createApp } from './app.js';
+import app from './app.js';
 import { prisma } from './db/client.js';
-
-const app = createApp();
 
 export default app;
 
