@@ -4,6 +4,8 @@ import { prisma } from './db/client.js';
 
 const app = createApp();
 
+export default app;
+
 const server = app.listen(env.PORT, () => {
   console.log(`[reachloom] API listening on http://localhost:${env.PORT}`);
 });

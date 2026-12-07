@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { healthRouter } from './routes/health.js';
@@ -12,6 +12,7 @@ import { outreachRouter } from './routes/outreach.js';
 import { sessionScope } from './middleware/session.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
+const helmet = helmetModule.default;
 const configuredOrigins = env.CORS_ORIGIN.split(',').map((value) => value.trim()).filter(Boolean);
 const LOOPBACK_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 
